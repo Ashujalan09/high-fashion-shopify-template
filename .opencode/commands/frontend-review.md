@@ -17,8 +17,11 @@ Target: $ARGUMENTS
 4. Pay special attention to:
    - `useEffect` used for derived state, event responses, prop resets, or initial data;
    - dependency arrays, cleanup, and state set inside effects;
-   - Suspense and hydration fallback parity at 1440 and 390;
-   - server/client boundaries and client bundle growth;
+   - keys, nested component definitions, and `key`-driven remounts;
+   - hydration: `typeof window`, randomness, time, locale formatting, and fallback parity;
+   - explicit button types, labels, nested interactive elements, and restricted Next imports;
+   - `any`, `@ts-ignore`, `as unknown as`, empty catches, and lint suppressions without a reason;
+   - server/client boundaries, secrets, serializable props, and client bundle growth;
    - keyboard paths, focus return, accessible names, and 36px targets.
 5. Report findings ordered by severity. Each finding names `file:line`, the evidence, and the
    concrete fix. Say "no findings" when the diff is clean. Do not edit files.
