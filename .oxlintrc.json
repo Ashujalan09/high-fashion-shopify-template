@@ -17,8 +17,12 @@
   "rules": {
     "no-underscore-dangle": ["warn", { "allow": ["__typename"] }],
     "no-unused-vars": "off",
+    "react/exhaustive-effect-dependencies": "error",
     "react/no-danger": "error",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "react/set-state-in-effect": "error",
+    "react-hooks/exhaustive-deps": "error",
+    "react-hooks/rules-of-hooks": "error"
   },
   "settings": {
     "jsx-a11y": {

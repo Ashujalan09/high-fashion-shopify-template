@@ -19,18 +19,29 @@ first; add a model only for judgment calls.
 
 ## What runs today
 
-| Check                     | Command                           | Catches                                                                    | Gate          |
-| ------------------------- | --------------------------------- | -------------------------------------------------------------------------- | ------------- |
-| Lint + design drift       | `pnpm lint`                       | oxlint rules, formatting, token/utility drift (`scripts/check-design.mjs`) | Every change  |
-| Types                     | `pnpm typecheck`                  | TypeScript and route types                                                 | Every change  |
-| Design contracts          | `pnpm test:design`                | computed type, 36px targets, ARIA wiring, reduced motion, key flows        | Every change  |
-| Reference measurements    | `pnpm audit:reference`            | live reference geometry versus ours                                        | UI changes    |
-| axe                       | see below                         | WCAG and best-practice violations in the rendered page                     | UI changes    |
-| Knip                      | see below                         | unused files, exports, types, dependencies, cycles                         | Monthly       |
-| jscpd                     | see below                         | copy-paste drift                                                           | Monthly       |
-| SiteOne Crawler           | see below                         | whole-site 404s, metadata, heading tree, slow URLs                         | Before launch |
-| Lighthouse / Unlighthouse | see below                         | per-route performance, a11y, SEO budgets                                   | Perf changes  |
-| `next analyze`            | `pnpm exec next analyze --output` | Turbopack bundle composition and import chains                             | Perf changes  |
+| Check                     | Command                           | Catches                                                                                                                       | Gate          |
+| ------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Lint + design drift       | `pnpm lint`                       | oxlint rules (warnings fail, including React effect/hook rules), formatting, token/utility drift (`scripts/check-design.mjs`) | Every change  |
+| Types                     | `pnpm typecheck`                  | TypeScript and route types                                                                                                    | Every change  |
+| Design contracts          | `pnpm test:design`                | computed type, 36px targets, ARIA wiring, reduced motion, key flows                                                           | Every change  |
+| Reference measurements    | `pnpm audit:reference`            | live reference geometry versus ours                                                                                           | UI changes    |
+| axe                       | see below                         | WCAG and best-practice violations in the rendered page                                                                        | UI changes    |
+| Knip                      | see below                         | unused files, exports, types, dependencies, cycles                                                                            | Monthly       |
+| jscpd                     | see below                         | copy-paste drift                                                                                                              | Monthly       |
+| SiteOne Crawler           | see below                         | whole-site 404s, metadata, heading tree, slow URLs                                                                            | Before launch |
+| Lighthouse / Unlighthouse | see below                         | per-route performance, a11y, SEO budgets                                                                                      | Perf changes  |
+| `next analyze`            | `pnpm exec next analyze --output` | Turbopack bundle composition and import chains                                                                                | Perf changes  |
+
+### Effect and hydration guardrails
+
+`pnpm lint` runs oxlint with `--deny-warnings`, so a warning fails the gate. The React rules covering
+effect misuse are `react/set-state-in-effect`, `react-hooks/rules-of-hooks`,
+`react-hooks/exhaustive-deps`, and `react/exhaustive-effect-dependencies`.
+
+Writing guidance lives in `.agents/skills/frontend-implementation/SKILL.md`; `/frontend-review`
+applies it to a diff. `tests/design/fallback-parity.spec.ts` freezes the stream after the nav
+boundary and asserts the cart fallback matches the resolved control at 1440 and 390, so the bag
+icon-to-text flash cannot return.
 
 ### axe
 
