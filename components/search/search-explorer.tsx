@@ -1,10 +1,18 @@
 "use client";
 
 import { PredictiveSearchProvider } from "@shopify/hydrogen/react";
+import { cn } from "cn";
 import { Search as SearchIcon, X as CloseIcon } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 
 import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
@@ -293,6 +301,79 @@ interface SuggestionOptionRowProps {
   term: string;
 }
 
+interface SuggestionProductRowProps {
+  active: boolean;
+  id: string;
+  image: ImageType | null;
+  onActivate: () => void;
+  onSelect: () => void;
+  price: Money;
+  term: string;
+  title: string;
+}
+
+// A suggestion is one line of result, so revealing its title ahead of its photograph reads as a
+// missing thumbnail. The row holds its space and appears when the picture it carries can paint.
+function SuggestionProductRow({
+  active,
+  id,
+  image,
+  onActivate,
+  onSelect,
+  price,
+  term,
+  title,
+}: SuggestionProductRowProps) {
+  const [ready, setReady] = useState(!image);
+  const markReady = useCallback(() => setReady(true), []);
+  // A photograph already in the browser cache completes before React can attach `onLoad`.
+  const measureImage = useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete) setReady(true);
+  }, []);
+
+  return (
+    <button
+      aria-selected={active}
+      className={cn(
+        SUGGESTION_ROW_CLASS,
+        "gap-4 py-2 transition-opacity duration-(--motion-fast) ease-(--ease-standard) motion-reduce:transition-none",
+        !ready && "pointer-events-none opacity-0",
+      )}
+      id={id}
+      onClick={onSelect}
+      onMouseEnter={onActivate}
+      role="option"
+      tabIndex={-1}
+      type="button"
+    >
+      <span className="relative size-10 shrink-0 overflow-hidden bg-surface">
+        {image ? (
+          <Image
+            alt=""
+            className="object-cover"
+            fill
+            onError={markReady}
+            onLoad={markReady}
+            ref={measureImage}
+            sizes="40px"
+            src={image.url}
+          />
+        ) : (
+          <ImagePlaceholder className="size-full" />
+        )}
+      </span>
+      <span className="min-w-0 flex-1 truncate">
+        <Highlight parts={buildTermParts(title, term)} />
+      </span>
+      <Price
+        amount={price.amount}
+        className="shrink-0 text-ink-muted"
+        currencyCode={price.currencyCode}
+      />
+    </button>
+  );
+}
+
 function SuggestionOptionRow({
   active,
   id,
@@ -303,38 +384,16 @@ function SuggestionOptionRow({
 }: SuggestionOptionRowProps) {
   if (option.kind === "product") {
     return (
-      <button
-        aria-selected={active}
-        className="type-h3 focus-ring flex w-full cursor-pointer items-center gap-4 py-2 text-left"
+      <SuggestionProductRow
+        active={active}
         id={id}
-        onClick={onSelect}
-        onMouseEnter={onActivate}
-        role="option"
-        tabIndex={-1}
-        type="button"
-      >
-        <span className="relative size-10 shrink-0 overflow-hidden bg-surface">
-          {option.featuredImage ? (
-            <Image
-              alt=""
-              className="object-cover"
-              fill
-              sizes="40px"
-              src={option.featuredImage.url}
-            />
-          ) : (
-            <ImagePlaceholder className="size-full" />
-          )}
-        </span>
-        <span className="min-w-0 flex-1 truncate">
-          <Highlight parts={buildTermParts(option.title, term)} />
-        </span>
-        <Price
-          amount={option.price.amount}
-          className="shrink-0 text-ink-muted"
-          currencyCode={option.price.currencyCode}
-        />
-      </button>
+        image={option.featuredImage}
+        onActivate={onActivate}
+        onSelect={onSelect}
+        price={option.price}
+        term={term}
+        title={option.title}
+      />
     );
   }
   if (option.kind === "collection") {
