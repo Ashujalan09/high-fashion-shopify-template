@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type PointerEvent, useEffect } from "react";
 
 import { SearchExplorer } from "@/components/search/search-explorer";
 import { Container } from "@/components/ui/container";
@@ -12,8 +12,19 @@ import { NAV_ITEM_CLASS } from "./nav-chip";
 const SEARCH_SIBLING_DIM_CLASS =
   "group-has-[nav:focus-within]/navleft:text-ink-muted group-has-[nav:hover]/navleft:text-ink-muted";
 
-export function SearchModal() {
-  const [open, setOpen] = useState(false);
+interface SearchModalProps {
+  onOpenChange: (open: boolean) => void;
+  onTriggerPointerEnter?: (event: PointerEvent<HTMLButtonElement>) => void;
+  onTriggerPointerLeave?: (event: PointerEvent<HTMLButtonElement>) => void;
+  open: boolean;
+}
+
+export function SearchModal({
+  onOpenChange,
+  onTriggerPointerEnter,
+  onTriggerPointerLeave,
+  open,
+}: SearchModalProps) {
   const pathname = usePathname();
   const onSearchPage = pathname === "/search";
 
@@ -25,12 +36,17 @@ export function SearchModal() {
         document.getElementById("search-input")?.focus();
         return;
       }
-      setOpen((previous) => !previous);
+      onOpenChange(!open);
     }
     document.addEventListener("keydown", handleShortcut);
     return () => document.removeEventListener("keydown", handleShortcut);
-  }, [onSearchPage]);
+  }, [onSearchPage, open, onOpenChange]);
 
+  useEffect(() => {
+    if (onSearchPage && open) onOpenChange(false);
+  }, [onSearchPage, open, onOpenChange]);
+
+  // The search page is the search experience; the nav item yields to its input.
   if (onSearchPage) {
     return (
       <button
@@ -44,11 +60,13 @@ export function SearchModal() {
   }
 
   return (
-    <Dialog.Root onOpenChange={setOpen} open={open}>
+    <Dialog.Root onOpenChange={onOpenChange} open={open}>
       <Dialog.Trigger
         render={
           <button
             className={`${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS} ${open ? "invisible pointer-events-none" : ""}`}
+            onPointerEnter={onTriggerPointerEnter}
+            onPointerLeave={onTriggerPointerLeave}
             type="button"
           >
             Search
@@ -63,12 +81,8 @@ export function SearchModal() {
           role="dialog"
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
-          <Container className="pt-(--page-top) pb-10 desktop:pt-10 desktop:pb-20">
-            <SearchExplorer
-              closeOnNavigate
-              inputId="search-drawer-input"
-              onClose={() => setOpen(false)}
-            />
+          <Container className="max-w-[1440px] pt-(--page-top) pb-10 desktop:pt-20 desktop:pb-20">
+            <SearchExplorer inputId="search-drawer-input" onClose={() => onOpenChange(false)} />
           </Container>
         </Dialog.Popup>
       </Dialog.Portal>

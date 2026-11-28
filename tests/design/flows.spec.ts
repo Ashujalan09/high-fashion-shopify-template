@@ -6,7 +6,7 @@ test.describe("shell and commerce flows", () => {
     await page.waitForTimeout(500);
     const trigger = page
       .getByRole("navigation", { name: "Menu" })
-      .getByRole("button", { name: "Woman" });
+      .getByRole("link", { name: "Woman" });
     await trigger.hover();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const panel = page.locator("#nav-panel");
