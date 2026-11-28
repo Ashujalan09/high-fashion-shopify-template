@@ -174,7 +174,7 @@ export function DesktopNav({
         <Dialog.Backdrop className="fixed inset-0 z-(--z-overlay) bg-black/20 transition-opacity duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
           aria-label={`${navLabel(item.label)} menu`}
-          className="fixed inset-y-0 left-0 z-(--z-overlay) hidden h-dvh w-[709px] max-w-full flex-col bg-paper outline-none transition-[clip-path] duration-(--motion-long) ease-(--ease-standard) motion-reduce:transition-none [clip-path:inset(0_0_0_0)] data-ending-style:[clip-path:inset(0_100%_0_0)] data-starting-style:[clip-path:inset(0_100%_0_0)] desktop:flex"
+          className="group/navpanel fixed inset-y-0 left-0 z-(--z-overlay) hidden h-dvh w-[709px] max-w-full flex-col outline-none desktop:flex"
           id="nav-panel"
           onPointerEnter={(event) => {
             if (event.pointerType !== "mouse") return;
@@ -187,58 +187,74 @@ export function DesktopNav({
           ref={panelRef}
           tabIndex={-1}
         >
-          <div className="flex h-[74px] shrink-0 items-center justify-between px-6">
-            <div className="relative flex items-center gap-6" ref={brandBarRef}>
-              {MAIN_NAV.map((entry, index) => (
+          <div className="flex h-full min-h-0 flex-col bg-paper transition-[clip-path] duration-(--motion-long) ease-(--ease-standard) motion-reduce:transition-none [clip-path:inset(0_0_0_0)] group-data-ending-style/navpanel:[clip-path:inset(0_100%_0_0)] group-data-starting-style/navpanel:[clip-path:inset(0_100%_0_0)]">
+            <div className="flex h-[74px] shrink-0 items-center justify-between px-6">
+              <div className="relative flex items-center gap-6" ref={brandBarRef}>
+                {MAIN_NAV.map((entry, index) => (
+                  <Link
+                    aria-pressed={index === activeIndex}
+                    className={`${NAV_PANEL_ITEM_CLASS} data-[active=true]:text-ink`}
+                    data-active={index === activeIndex}
+                    href={entry.href}
+                    key={entry.label}
+                    onFocus={() => onActiveIndexChange(index)}
+                    onClick={() => onOpenChange(false)}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "mouse") onActiveIndexChange(index);
+                    }}
+                    ref={(element) => {
+                      brandRefs.current[index] = element;
+                    }}
+                  >
+                    {navLabel(entry.label)}
+                  </Link>
+                ))}
                 <Link
-                  aria-pressed={index === activeIndex}
-                  className={`${NAV_PANEL_ITEM_CLASS} data-[active=true]:text-ink`}
-                  data-active={index === activeIndex}
-                  href={entry.href}
-                  key={entry.label}
-                  onFocus={() => onActiveIndexChange(index)}
+                  className={NAV_PANEL_LINK_CLASS}
+                  href="/search"
                   onClick={() => onOpenChange(false)}
-                  onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse") onActiveIndexChange(index);
-                  }}
-                  ref={(element) => {
-                    brandRefs.current[index] = element;
-                  }}
                 >
-                  {navLabel(entry.label)}
+                  Search
                 </Link>
-              ))}
-              <Link
-                className={NAV_PANEL_LINK_CLASS}
-                href="/search"
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2 left-0 h-px bg-ink transition-[width,transform] duration-(--motion-underline) ease-(--ease-standard) motion-reduce:transition-none"
+                  style={{ transform: `translateX(${underline.left}px)`, width: underline.width }}
+                />
+              </div>
+              <button
+                aria-label="Close menu"
+                className="focus-ring flex size-9 items-center justify-center"
                 onClick={() => onOpenChange(false)}
+                type="button"
               >
-                Search
-              </Link>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 left-0 h-px bg-ink transition-[width,transform] duration-(--motion-underline) ease-(--ease-standard) motion-reduce:transition-none"
-                style={{ transform: `translateX(${underline.left}px)`, width: underline.width }}
-              />
+                <X className="size-4" strokeWidth={1.25} />
+              </button>
             </div>
-            <button
-              aria-label="Close menu"
-              className="focus-ring flex size-9 items-center justify-center"
-              onClick={() => onOpenChange(false)}
-              type="button"
-            >
-              <X className="size-4" strokeWidth={1.25} />
-            </button>
-          </div>
 
-          <div className="grid min-h-0 flex-1 grid-cols-2">
-            <div className="flex min-h-0 flex-col">
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
-                <ul className="grid gap-4" role="list">
-                  {item.columns?.[0]?.links.map((link) => (
+            <div className="grid min-h-0 flex-1 grid-cols-2">
+              <div className="flex min-h-0 flex-col">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
+                  <ul className="grid gap-4" role="list">
+                    {item.columns?.[0]?.links.map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          className={`${PANEL_LINK_CLASS} text-ink`}
+                          href={link.href}
+                          onClick={() => onOpenChange(false)}
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <ul className="grid shrink-0 gap-3 px-6 py-6" role="list">
+                  {UTILITY_LINKS.map((link) => (
                     <li key={link.label}>
                       <Link
-                        className={`${PANEL_LINK_CLASS} text-ink`}
+                        className={`${PANEL_LINK_CLASS} text-ink-muted`}
                         href={link.href}
                         onClick={() => onOpenChange(false)}
                       >
@@ -249,41 +265,27 @@ export function DesktopNav({
                 </ul>
               </div>
 
-              <ul className="grid shrink-0 gap-3 px-6 py-6" role="list">
-                {UTILITY_LINKS.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      className={`${PANEL_LINK_CLASS} text-ink-muted`}
-                      href={link.href}
-                      onClick={() => onOpenChange(false)}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
+              <div className="min-h-0 overflow-y-auto overscroll-contain">
+                {item.tiles?.map((tile) => (
+                  <Link
+                    className="relative block aspect-[354/442] shrink-0 overflow-hidden bg-surface"
+                    href={tile.href}
+                    key={`${tile.href}-${tile.label}`}
+                    onClick={() => onOpenChange(false)}
+                  >
+                    <Image
+                      alt=""
+                      className="object-cover"
+                      fill
+                      sizes="(min-width: 1100px) 355px, 100vw"
+                      src={tile.image}
+                    />
+                    <span className="type-nav absolute bottom-6 left-6 text-inverse uppercase">
+                      {tile.label}
+                    </span>
+                  </Link>
                 ))}
-              </ul>
-            </div>
-
-            <div className="min-h-0 overflow-y-auto overscroll-contain">
-              {item.tiles?.map((tile) => (
-                <Link
-                  className="relative block aspect-[354/442] shrink-0 overflow-hidden bg-surface"
-                  href={tile.href}
-                  key={`${tile.href}-${tile.label}`}
-                  onClick={() => onOpenChange(false)}
-                >
-                  <Image
-                    alt=""
-                    className="object-cover"
-                    fill
-                    sizes="(min-width: 1100px) 355px, 100vw"
-                    src={tile.image}
-                  />
-                  <span className="type-nav absolute bottom-6 left-6 text-inverse uppercase">
-                    {tile.label}
-                  </span>
-                </Link>
-              ))}
+              </div>
             </div>
           </div>
         </Dialog.Popup>

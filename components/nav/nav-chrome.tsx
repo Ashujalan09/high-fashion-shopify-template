@@ -21,6 +21,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
   const [searchOpen, setSearchOpen] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimers = useCallback(() => {
     if (openTimerRef.current !== null) {
@@ -30,6 +31,10 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
     if (closeTimerRef.current !== null) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
+    }
+    if (searchOpenTimerRef.current !== null) {
+      clearTimeout(searchOpenTimerRef.current);
+      searchOpenTimerRef.current = null;
     }
   }, []);
 
@@ -68,6 +73,23 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
   const handleTriggerPointerDown = useCallback(() => {
     clearTimers();
   }, [clearTimers]);
+
+  const handleSearchTriggerPointerEnter = useCallback(() => {
+    if (searchOpen) return;
+    clearTimers();
+    searchOpenTimerRef.current = setTimeout(() => {
+      searchOpenTimerRef.current = null;
+      setMenuOpen(false);
+      setSearchOpen(true);
+    }, HOVER_OPEN_DELAY_MS);
+  }, [clearTimers, searchOpen]);
+
+  const handleSearchTriggerPointerLeave = useCallback(() => {
+    if (searchOpenTimerRef.current !== null) {
+      clearTimeout(searchOpenTimerRef.current);
+      searchOpenTimerRef.current = null;
+    }
+  }, []);
 
   const handlePanelPointerEnter = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -123,10 +145,10 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
           <SearchModal
             onOpenChange={handleSearchOpenChange}
             onTriggerPointerEnter={(event) => {
-              if (event.pointerType === "mouse") handleTriggerPointerEnter();
+              if (event.pointerType === "mouse") handleSearchTriggerPointerEnter();
             }}
             onTriggerPointerLeave={(event) => {
-              if (event.pointerType === "mouse") handleTriggerPointerLeave();
+              if (event.pointerType === "mouse") handleSearchTriggerPointerLeave();
             }}
             open={searchOpen}
           />

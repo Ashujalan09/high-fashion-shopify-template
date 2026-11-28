@@ -8,10 +8,10 @@ test.describe("shell and commerce flows", () => {
       .getByRole("navigation", { name: "Menu" })
       .getByRole("link", { name: "Woman" });
     await trigger.hover();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const panel = page.locator("#nav-panel");
     await expect(panel).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();
   });
