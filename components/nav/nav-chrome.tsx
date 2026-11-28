@@ -21,7 +21,6 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
   const [searchOpen, setSearchOpen] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const searchOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimers = useCallback(() => {
     if (openTimerRef.current !== null) {
@@ -32,17 +31,12 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    if (searchOpenTimerRef.current !== null) {
-      clearTimeout(searchOpenTimerRef.current);
-      searchOpenTimerRef.current = null;
-    }
   }, []);
 
   useEffect(() => clearTimers, [clearTimers]);
 
   const handleTriggerPointerEnter = useCallback(
     (index?: number) => {
-      if (searchOpen) return;
       if (closeTimerRef.current !== null) {
         clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
@@ -60,7 +54,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
         setMenuOpen(true);
       }, HOVER_OPEN_DELAY_MS);
     },
-    [menuOpen, searchOpen],
+    [menuOpen],
   );
 
   const handleTriggerPointerLeave = useCallback(() => {
@@ -73,23 +67,6 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
   const handleTriggerPointerDown = useCallback(() => {
     clearTimers();
   }, [clearTimers]);
-
-  const handleSearchTriggerPointerEnter = useCallback(() => {
-    if (searchOpen) return;
-    clearTimers();
-    searchOpenTimerRef.current = setTimeout(() => {
-      searchOpenTimerRef.current = null;
-      setMenuOpen(false);
-      setSearchOpen(true);
-    }, HOVER_OPEN_DELAY_MS);
-  }, [clearTimers, searchOpen]);
-
-  const handleSearchTriggerPointerLeave = useCallback(() => {
-    if (searchOpenTimerRef.current !== null) {
-      clearTimeout(searchOpenTimerRef.current);
-      searchOpenTimerRef.current = null;
-    }
-  }, []);
 
   const handlePanelPointerEnter = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -142,16 +119,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
       mobileActions={mobileActions}
       search={
         searchEnabled ? (
-          <SearchModal
-            onOpenChange={handleSearchOpenChange}
-            onTriggerPointerEnter={(event) => {
-              if (event.pointerType === "mouse") handleSearchTriggerPointerEnter();
-            }}
-            onTriggerPointerLeave={(event) => {
-              if (event.pointerType === "mouse") handleSearchTriggerPointerLeave();
-            }}
-            open={searchOpen}
-          />
+          <SearchModal onOpenChange={handleSearchOpenChange} open={searchOpen} />
         ) : null
       }
       searchOpen={searchOpen}
