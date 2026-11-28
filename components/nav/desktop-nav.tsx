@@ -28,7 +28,7 @@ const TILE_IMAGE_PROPS = {
   alt: "",
   className: "object-cover",
   fill: true,
-  sizes: "(min-width: 1100px) 355px, 100vw",
+  sizes: "355px",
 } as const;
 
 // A save-data or 2G connection must not spend a menu's worth of bytes on a pointer passing by.

@@ -445,8 +445,10 @@ Interaction rules:
 
 ## 8. Performance
 
-- Every image uses `next/image` with reserved dimensions or a reserved aspect ratio. `sizes="100vw"`
-  is the repository rule; do not tune it per surface.
+- Every image uses `next/image` with reserved dimensions or a reserved aspect ratio, and a `sizes`
+  value naming the box it fills: `100vw` only for full-bleed media, the grid fraction for cards, the
+  rendered pixel width for fixed thumbnails. `sizes` drives rendition selection, so an overstated box
+  buys bytes no screen ever draws.
 - `deviceSizes: [1320, 1920]` and `imageSizes: []` are intentional; every surface reuses the same two
   asset widths.
 - Preload only the LCP image. On the homepage that is the hero; the wordmark is an SVG and should not

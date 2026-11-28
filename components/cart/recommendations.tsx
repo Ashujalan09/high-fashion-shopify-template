@@ -24,6 +24,7 @@ async function CartRecommendationsContent() {
         <ProductCard
           captionLayout="row"
           className={CARD_CLASS}
+          imageSizes="(min-width: 1100px) 250px, 181px"
           key={product.id}
           loading="lazy"
           product={product}

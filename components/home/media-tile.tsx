@@ -31,7 +31,7 @@ export function MediaTile({
         fetchPriority={priority ? "high" : undefined}
         loading={priority ? "eager" : "lazy"}
         quality={quality}
-        sizes="100vw"
+        sizes="(min-width: 750px) 50vw, 100vw"
         src={image}
       />
       {label ? (

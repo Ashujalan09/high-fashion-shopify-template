@@ -30,7 +30,7 @@ export function CollectionCard({
             alt={thumbnail.altText || title}
             className="object-cover"
             fill
-            sizes="100vw"
+            sizes="(min-width: 1100px) 25vw, (min-width: 750px) 33vw, 50vw"
             src={thumbnail.url}
           />
         ) : (

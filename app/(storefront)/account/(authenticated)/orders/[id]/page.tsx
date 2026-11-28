@@ -180,7 +180,7 @@ function OrderLineItemRow({ item }: { item: OrderLineItem }) {
             alt={item.image.altText}
             className="object-cover"
             fill
-            sizes="100vw"
+            sizes="64px"
             src={item.image.url}
           />
         </div>

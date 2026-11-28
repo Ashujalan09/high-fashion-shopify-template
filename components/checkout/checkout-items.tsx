@@ -72,7 +72,7 @@ function CheckoutItem({ line }: { line: CartLine }) {
       alt={image.altText || title}
       className="object-cover"
       fill
-      sizes="100vw"
+      sizes="123px"
       src={image.url}
     />
   ) : (

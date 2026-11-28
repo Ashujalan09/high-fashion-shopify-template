@@ -37,9 +37,8 @@ export function Swatch({
         {image ? (
           <Image
             src={image}
-            width={200}
-            height={200}
-            sizes="100vw"
+            width={28}
+            height={28}
             alt={label}
             className="size-full object-cover"
           />

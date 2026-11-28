@@ -22,7 +22,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
             alt={article.image.altText}
             className="object-cover transition-transform duration-(--motion-image) ease-(--ease-standard) group-hover:scale-[1.03]"
             fill
-            sizes="100vw"
+            sizes="(min-width: 1100px) 33vw, (min-width: 750px) 50vw, 100vw"
             src={article.image.url}
           />
         ) : (

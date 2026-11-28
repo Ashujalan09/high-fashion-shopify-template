@@ -20,41 +20,35 @@ function mediaKey(item: MediaSlot) {
 }
 
 // `preload` alone does not set high fetch priority; other images stay lazy so the hidden carousel or grid never downloads.
-const LCP_IMAGE_PROPS = { fetchPriority: "high", loading: "eager", preload: true } as const;
+const LCP_IMAGE_PROPS = { fetchPriority: "high", loading: "eager" } as const;
 
 const LAZY_IMAGE_PROPS = { decoding: "async", fetchPriority: "low", loading: "lazy" } as const;
 
 // Tailwind `lg`, where the stacked gallery replaces the carousel.
 const DESKTOP_MEDIA = "(min-width: 1100px)";
-// Only the first stacked image is above the fold; later images stay lazy on both layouts.
-const DESKTOP_GRID_PRELOAD_COUNT = 1;
+const MOBILE_MEDIA = "(max-width: 1099.98px)";
 // Design I draws a 800x1432 hero over two 2-up rows; the rest stay available in the mobile carousel.
 const DESKTOP_GRID_LIMIT = 5;
 
-// The preload must share the <img>'s srcset and sizes, or the browser downloads the tile twice.
-function preloadDesktopGridImage(image: ImageType) {
-  const { props } = getImageProps({
-    src: image.url,
-    alt: "",
-    fill: true,
-    sizes: "100vw",
-  });
+const HERO_IMAGE_SIZES = "(min-width: 1100px) 800px, 100vw";
+const SLIDE_IMAGE_SIZES = "100vw";
+const TILE_IMAGE_SIZES = "(min-width: 1100px) 400px, 100vw";
+
+// Both layouts are in the HTML, so a preload is matched by srcset: each one carries the sizes and the
+// viewport of the layout that shows it, or the hidden layout's rendition wins and doubles the download.
+function preloadMediaImage(image: ImageType, sizes: string, media: string) {
+  const { props } = getImageProps({ src: image.url, alt: "", fill: true, sizes });
   preload(props.src, {
     as: "image",
     imageSrcSet: props.srcSet,
     imageSizes: props.sizes,
-    media: DESKTOP_MEDIA,
+    media,
   });
 }
 
 // The next gallery image is often the first swipe; warm the optimizer after the LCP image settles.
-function prefetchMediaImage(image: ImageType) {
-  const { props } = getImageProps({
-    src: image.url,
-    alt: "",
-    fill: true,
-    sizes: "100vw",
-  });
+function prefetchMediaImage(image: ImageType, sizes: string) {
+  const { props } = getImageProps({ src: image.url, alt: "", fill: true, sizes });
   const imageElement = new window.Image();
   imageElement.decoding = "async";
   imageElement.setAttribute("fetchpriority", "low");
@@ -126,12 +120,14 @@ function MediaImage({
   title,
   idx,
   priority,
+  sizes,
   className,
 }: {
   item: Extract<MediaItem, { image: ImageType; type: "image" }>;
   title: string;
   idx: number;
   priority: boolean;
+  sizes: string;
   className?: string;
 }) {
   return (
@@ -141,7 +137,7 @@ function MediaImage({
       height={item.image.height}
       width={item.image.width}
       className={cn("absolute inset-0 size-full object-cover", className)}
-      sizes="100vw"
+      sizes={sizes}
       {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
       draggable={false}
     />
@@ -176,6 +172,9 @@ function MediaVideo({
 }
 
 function Carousel({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string }) {
+  const first = mediaItems[0];
+  if (first?.type === "image") preloadMediaImage(first.image, SLIDE_IMAGE_SIZES, MOBILE_MEDIA);
+
   return (
     <div
       aria-label={`${title} images`}
@@ -191,6 +190,7 @@ function Carousel({ mediaItems, title }: { mediaItems: MediaSlot[]; title: strin
           title={title}
           idx={idx}
           priority={idx === 0}
+          sizes={idx === 0 ? HERO_IMAGE_SIZES : TILE_IMAGE_SIZES}
         />
       ))}
     </div>
@@ -221,7 +221,13 @@ function GridItem({
         <ImagePlaceholder className="size-full" />
       ) : (
         <LightboxTrigger image={item.image}>
-          <MediaImage item={item} title={title} idx={idx} priority={priority} />
+          <MediaImage
+            item={item}
+            title={title}
+            idx={idx}
+            priority={priority}
+            sizes={TILE_IMAGE_SIZES}
+          />
         </LightboxTrigger>
       )}
     </div>
@@ -233,11 +239,13 @@ function CarouselSlide({
   title,
   idx,
   priority,
+  sizes,
 }: {
   item: MediaSlot;
   title: string;
   idx: number;
   priority: boolean;
+  sizes: string;
 }) {
   const [ref, near] = useNearViewport(priority);
   return (
@@ -252,7 +260,7 @@ function CarouselSlide({
       ) : item.type === "placeholder" ? (
         <ImagePlaceholder className="size-full" />
       ) : (
-        <MediaImage item={item} title={title} idx={idx} priority={priority} />
+        <MediaImage item={item} title={title} idx={idx} priority={priority} sizes={sizes} />
       )}
     </div>
   );
@@ -260,13 +268,8 @@ function CarouselSlide({
 
 function Grid({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string }) {
   const visible = mediaItems.slice(0, DESKTOP_GRID_LIMIT);
-  for (const [idx, item] of visible.entries()) {
-    if (idx >= DESKTOP_GRID_PRELOAD_COUNT) break;
-    // Tile 0 is the LCP image and already preloaded via next/image's `preload` prop.
-    if (idx > 0 && item.type === "image") preloadDesktopGridImage(item.image);
-  }
-
   const [hero, ...tiles] = visible;
+  if (hero?.type === "image") preloadMediaImage(hero.image, HERO_IMAGE_SIZES, DESKTOP_MEDIA);
   return (
     <Lightbox label={title}>
       <div className="grid grid-cols-2 gap-0">
@@ -278,7 +281,7 @@ function Grid({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string })
               <ImagePlaceholder className="size-full" />
             ) : (
               <LightboxTrigger image={hero.image}>
-                <MediaImage item={hero} title={title} idx={0} priority />
+                <MediaImage item={hero} title={title} idx={0} priority sizes={HERO_IMAGE_SIZES} />
               </LightboxTrigger>
             )
           ) : null}
@@ -330,7 +333,10 @@ export function ProductMedia({
     let timeoutHandle: number | undefined;
     const prefetch = () => {
       if (!cancelled && document.visibilityState === "visible") {
-        prefetchMediaImage(next.image);
+        prefetchMediaImage(
+          next.image,
+          window.matchMedia(DESKTOP_MEDIA).matches ? TILE_IMAGE_SIZES : SLIDE_IMAGE_SIZES,
+        );
       }
     };
     const schedule = () => {

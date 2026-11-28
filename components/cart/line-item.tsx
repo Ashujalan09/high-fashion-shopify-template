@@ -88,7 +88,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
       className="object-cover"
       fill
       fetchPriority={priority ? "high" : undefined}
-      sizes="100vw"
+      sizes="123px"
       src={image.url}
     />
   ) : (

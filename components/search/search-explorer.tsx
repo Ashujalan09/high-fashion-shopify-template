@@ -319,7 +319,7 @@ function SuggestionOptionRow({
               alt=""
               className="object-cover"
               fill
-              sizes="100vw"
+              sizes="40px"
               src={option.featuredImage.url}
             />
           ) : (

@@ -128,7 +128,7 @@ export function NotifyMe({
                         alt=""
                         className="object-cover"
                         fill
-                        sizes="100vw"
+                        sizes="123px"
                         src={product.image.url}
                       />
                     ) : (

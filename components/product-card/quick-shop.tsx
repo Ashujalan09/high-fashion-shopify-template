@@ -310,7 +310,13 @@ function QuickShopLayout({ children, image, title }: QuickShopLayoutProps) {
     <div className="grid min-h-0 tablet:aspect-[2/1] tablet:grid-cols-2 tablet:grid-rows-[auto_minmax(0,1fr)]">
       <div className="relative aspect-square overflow-hidden tablet:row-span-2">
         {image ? (
-          <Image alt={title} className="object-cover" fill sizes="100vw" src={image} />
+          <Image
+            alt={title}
+            className="object-cover"
+            fill
+            sizes="(min-width: 750px) 384px, calc(100vw - 40px)"
+            src={image}
+          />
         ) : (
           <ImagePlaceholder className="size-full" />
         )}

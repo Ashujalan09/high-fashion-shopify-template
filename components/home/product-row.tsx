@@ -65,6 +65,7 @@ async function ProductRowContent({
         <ProductCard
           captionLayout="row"
           className={DEFAULT_CARD_CLASS}
+          imageSizes="(min-width: 1100px) 25vw, 46.4vw"
           key={product.id}
           loading={index === 0 ? "eager" : "lazy"}
           product={product}
@@ -97,7 +98,7 @@ function HomeProductCard({
             className="object-cover"
             fill
             loading={loading}
-            sizes="100vw"
+            sizes="(min-width: 1100px) 244px, (min-width: 750px) 25vw, 50vw"
             src={product.featuredImage.url}
           />
         ) : (

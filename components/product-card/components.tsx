@@ -66,7 +66,7 @@ function ProductCardImage({
           {...(width && height ? { height, width } : { fill: true })}
           className="absolute inset-0 size-full object-cover"
           loading={loading}
-          sizes="100vw"
+          sizes="(min-width: 1100px) 357px, 100vw"
         />
       ) : (
         <ImagePlaceholder className="size-full" />

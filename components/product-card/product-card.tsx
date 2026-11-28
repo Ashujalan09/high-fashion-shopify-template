@@ -12,9 +12,13 @@ import { getColorSwatch } from "@/lib/product/color-swatches";
 import { isSizeOption } from "@/lib/product/sizes";
 import type { ProductCard as ProductCardType } from "@/lib/product/types";
 
+// The default assumes the 2/3/4-column product grid; a surface with a different box passes its own.
+const CARD_IMAGE_SIZES = "(min-width: 1100px) 25vw, (min-width: 750px) 33vw, 50vw";
+
 export interface ProductCardProps {
   captionLayout?: "compact" | "row" | "stack";
   className?: string;
+  imageSizes?: string;
   loading?: "eager" | "lazy";
   mediaAspect?: "2/3" | "5/9";
   outOfStockText?: string;
@@ -73,6 +77,7 @@ function cardSwatch(value: { name: string; swatch?: { color?: string; image?: st
 export function ProductCard({
   captionLayout = "stack",
   className,
+  imageSizes = CARD_IMAGE_SIZES,
   loading = "lazy",
   mediaAspect = "2/3",
   outOfStockText = "Out of stock",
@@ -125,6 +130,7 @@ export function ProductCard({
             featuredImage={product.featuredImage}
             hoverImage={product.hoverImage}
             href={href}
+            imageSizes={imageSizes}
             loading={loading}
             priority={priority}
             sizes={sizeHrefs}
@@ -139,7 +145,7 @@ export function ProductCard({
                 fill
                 fetchPriority={priority ? "high" : undefined}
                 loading={loading}
-                sizes="100vw"
+                sizes={imageSizes}
                 src={product.featuredImage.url}
               />
             ) : (

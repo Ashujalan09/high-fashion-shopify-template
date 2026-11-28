@@ -33,7 +33,7 @@ export function ReturnItemCard({ item, onSelect, selected }: ReturnItemCardProps
             alt={item.image.altText}
             className="object-cover"
             fill
-            sizes="100vw"
+            sizes="90px"
             src={item.image.url}
           />
         ) : null}

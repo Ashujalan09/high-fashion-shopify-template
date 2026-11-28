@@ -22,6 +22,7 @@ interface BrowseProductMediaProps {
   featuredImage: StorefrontImage | null;
   hoverImage?: StorefrontImage | null;
   href: string;
+  imageSizes: string;
   loading: "eager" | "lazy";
   priority?: boolean;
   sizes: BrowseProductSize[];
@@ -60,6 +61,7 @@ export function BrowseProductMedia({
   featuredImage,
   hoverImage,
   href,
+  imageSizes,
   loading,
   priority,
   sizes,
@@ -72,6 +74,7 @@ export function BrowseProductMedia({
       featuredImage={featuredImage}
       hoverImage={hoverImage}
       href={href}
+      imageSizes={imageSizes}
       loading={loading}
       priority={priority}
       sizes={sizes}
@@ -85,6 +88,7 @@ function BrowseProductMediaGallery({
   featuredImage,
   hoverImage,
   href,
+  imageSizes,
   loading,
   priority,
   sizes,
@@ -221,7 +225,7 @@ function BrowseProductMediaGallery({
             onLoad={sampleOnLoad}
             fetchPriority={priority && activeIndex === 0 ? "high" : undefined}
             ref={imageRef}
-            sizes="100vw"
+            sizes={imageSizes}
             src={activeImage.url}
           />
         ) : (

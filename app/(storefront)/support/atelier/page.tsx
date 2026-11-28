@@ -48,7 +48,7 @@ export default function AtelierPage() {
               alt="Tailoring tools and pattern pieces on a workbench"
               className="object-cover"
               fill
-              sizes="100vw"
+              sizes="(min-width: 1440px) 592px, (min-width: 1100px) 512px, 100vw"
               src="/reference/clone/about-craftsmanship.png"
             />
           </div>
@@ -78,7 +78,7 @@ export default function AtelierPage() {
           fetchPriority="high"
           fill
           loading="eager"
-          sizes="100vw"
+          sizes="(min-width: 1100px) 768px, 100vw"
           src="/reference/clone/about-atelier.png"
         />
       </div>
