@@ -54,7 +54,6 @@ export default function HomePage() {
             fetchPriority="high"
             loading="eager"
             preload
-            quality={78}
             sizes="100vw"
             src="/reference/design-i/home/hero-desktop.jpg"
           />
