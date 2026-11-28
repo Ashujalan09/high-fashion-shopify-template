@@ -21,6 +21,23 @@ const UTILITY_LINKS = [
 
 const PANEL_LINK_CLASS = "type-h4 focus-ring flex transition-colors hover:text-ink-muted";
 const HOVER_CLOSE_DELAY_MS = 180;
+const HOVER_WARM_DELAY_MS = 60;
+const IDLE_WARM_DELAY_MS = 1200;
+
+const TILE_IMAGE_PROPS = {
+  alt: "",
+  className: "object-cover",
+  fill: true,
+  sizes: "(min-width: 1100px) 355px, 100vw",
+} as const;
+
+// A save-data or 2G connection must not spend a menu's worth of bytes on a pointer passing by.
+function canWarmPanel() {
+  const connection = (
+    navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }
+  ).connection;
+  return !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType ?? "");
+}
 
 interface DesktopNavProps {
   activeIndex: number;
@@ -54,6 +71,8 @@ export function DesktopNav({
   const brandRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const brandBarRef = useRef<HTMLDivElement>(null);
   const hoverCloseTimer = useRef<number | undefined>(undefined);
+  const warmTimer = useRef<number | undefined>(undefined);
+  const [warmedSections, setWarmedSections] = useState<number[]>([]);
   const restoreFocusRef = useRef(false);
   const dimmedIndex = hoveredIndex ?? focusedIndex ?? (open ? activeIndex : null);
 
@@ -71,9 +90,67 @@ export function DesktopNav({
     }, HOVER_CLOSE_DELAY_MS);
   }, [clearHoverClose, onOpenChange]);
 
+  // Settling on a section warms its tiles before the panel is asked to open; a mouse sweeping past does not.
+  const warmSection = useCallback((index: number) => {
+    if (warmTimer.current !== undefined) window.clearTimeout(warmTimer.current);
+    if (!canWarmPanel()) return;
+    warmTimer.current = window.setTimeout(() => {
+      warmTimer.current = undefined;
+      setWarmedSections((current) => (current.includes(index) ? current : [...current, index]));
+    }, HOVER_WARM_DELAY_MS);
+  }, []);
+
+  const cancelWarm = useCallback(() => {
+    if (warmTimer.current === undefined) return;
+    window.clearTimeout(warmTimer.current);
+    warmTimer.current = undefined;
+  }, []);
+
   useEffect(() => {
     return () => {
       if (hoverCloseTimer.current !== undefined) window.clearTimeout(hoverCloseTimer.current);
+      if (warmTimer.current !== undefined) window.clearTimeout(warmTimer.current);
+    };
+  }, []);
+
+  // The panel images are the only thing a hover has to wait for, so they arrive while the page sits idle.
+  // A phone never renders this nav, a slow or metered connection keeps the bytes, and the first paint and
+  // interaction are already done before the callback runs.
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 1100px)").matches) return;
+    if (!canWarmPanel()) return;
+
+    let cancelled = false;
+    let idleHandle: number | undefined;
+    let timeoutHandle: number | undefined;
+
+    const warmAll = () => {
+      if (cancelled) return;
+      setWarmedSections(MAIN_NAV.map((_, index) => index));
+    };
+
+    const schedule = () => {
+      if (cancelled) return;
+      if (typeof window.requestIdleCallback === "function") {
+        idleHandle = window.requestIdleCallback(warmAll, { timeout: 2500 });
+      } else {
+        timeoutHandle = window.setTimeout(warmAll, 1200);
+      }
+    };
+
+    // Give the first paint, the hero and any hydration work a window of their own before the menu's bytes.
+    const startAfterLoad = () => {
+      timeoutHandle = window.setTimeout(schedule, IDLE_WARM_DELAY_MS);
+    };
+
+    if (document.readyState === "complete") startAfterLoad();
+    else window.addEventListener("load", startAfterLoad, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", startAfterLoad);
+      if (idleHandle !== undefined) window.cancelIdleCallback(idleHandle);
+      if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
     };
   }, []);
 
@@ -151,11 +228,14 @@ export function DesktopNav({
                 onPointerEnter={(event) => {
                   clearHoverClose();
                   setHoveredIndex(index);
-                  if (event.pointerType === "mouse") onTriggerPointerEnter(index);
+                  if (event.pointerType !== "mouse") return;
+                  onTriggerPointerEnter(index);
+                  warmSection(index);
                 }}
                 onPointerLeave={(event) => {
                   setHoveredIndex(null);
                   if (event.pointerType !== "mouse") return;
+                  cancelWarm();
                   onTriggerPointerLeave();
                   scheduleHoverClose();
                 }}
@@ -169,6 +249,27 @@ export function DesktopNav({
           ))}
         </ul>
       </nav>
+
+      {open
+        ? null
+        : warmedSections.flatMap((index) =>
+            (MAIN_NAV[index].tiles ?? []).map((tile) => (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none fixed top-0 left-0 h-px w-px overflow-hidden opacity-0"
+                key={`${index}-${tile.href}`}
+              >
+                <div className="relative h-px w-px">
+                  <Image
+                    {...TILE_IMAGE_PROPS}
+                    fetchPriority="low"
+                    loading="eager"
+                    src={tile.image}
+                  />
+                </div>
+              </div>
+            )),
+          )}
 
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-(--z-overlay) bg-black/20 transition-opacity duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0" />
@@ -276,13 +377,7 @@ export function DesktopNav({
                     key={`${tile.href}-${tile.label}`}
                     onClick={() => onOpenChange(false)}
                   >
-                    <Image
-                      alt=""
-                      className="object-cover"
-                      fill
-                      sizes="(min-width: 1100px) 355px, 100vw"
-                      src={tile.image}
-                    />
+                    <Image {...TILE_IMAGE_PROPS} loading="eager" src={tile.image} />
                     <span className="type-nav absolute bottom-6 left-6 text-inverse uppercase">
                       {tile.label}
                     </span>
