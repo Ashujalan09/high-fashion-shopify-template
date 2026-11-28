@@ -9,6 +9,7 @@ import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { useCart, useCartForm } from "@/lib/cart/client";
+import { cartLineImageUrl } from "@/lib/cart/index";
 import type { Cart, CartLine } from "@/lib/cart/types";
 
 interface CheckoutItemsProps {
@@ -73,7 +74,7 @@ function CheckoutItem({ line }: { line: CartLine }) {
       className="object-cover"
       fill
       sizes="123px"
-      src={image.url}
+      src={cartLineImageUrl(image)}
     />
   ) : (
     <ImagePlaceholder className="size-full" />

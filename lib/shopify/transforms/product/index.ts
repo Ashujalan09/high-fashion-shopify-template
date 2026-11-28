@@ -27,7 +27,7 @@ import type {
 
 const MAX_IMAGE_WIDTH = 1920;
 
-function resizedImageUrl(url: string, width: number) {
+export function resizedImageUrl(url: string, width: number) {
   if (
     width <= MAX_IMAGE_WIDTH ||
     !/cdn\.shopify\.com|politesocietyshop\.com\/cdn\/shop/.test(url)

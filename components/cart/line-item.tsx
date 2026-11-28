@@ -8,6 +8,7 @@ import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { useCart } from "@/lib/cart/client";
+import { cartLineImageUrl } from "@/lib/cart/index";
 import type { CartLine } from "@/lib/cart/types";
 
 import { CartLineForm } from "./line-form";
@@ -89,7 +90,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
       fill
       fetchPriority={priority ? "high" : undefined}
       sizes="123px"
-      src={image.url}
+      src={cartLineImageUrl(image)}
     />
   ) : (
     <ImagePlaceholder className="size-full" />
