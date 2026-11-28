@@ -449,8 +449,9 @@ Interaction rules:
   value naming the box it fills: `100vw` only for full-bleed media, the grid fraction for cards, the
   rendered pixel width for fixed thumbnails. `sizes` drives rendition selection, so an overstated box
   buys bytes no screen ever draws.
-- `deviceSizes: [1320, 1920]` and `imageSizes: []` are intentional; every surface reuses the same two
-  asset widths.
+- `deviceSizes: [640, 828, 1080, 1320, 1600, 1920]` and `imageSizes: [96, 128, 200, 256, 355, 400,
+  512]` are one ladder for the whole site; a width added there becomes a cache entry on every
+  surface. A surface whose box has no rung within 20% says so, rather than reaching for a new one.
 - Preload only the LCP image. On the homepage that is the hero; the wordmark is an SVG and should not
   be preloaded twice.
 - Product grids load the first row eagerly and the rest lazily. Hover images load lazily.
