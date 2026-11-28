@@ -35,7 +35,7 @@ export function CartLineForm({
       })}
       {...props}
     >
-      <button {...register("set")} />
+      <button {...register("set")} type="submit" />
       <input type="hidden" {...register("lineId", { value: lineId })} />
       {children(register)}
     </form>

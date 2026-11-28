@@ -15,11 +15,39 @@
   ],
   "plugins": ["typescript", "react", "nextjs"],
   "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "next/link", "message": "Use @/components/ui/link." },
+          { "name": "next/router", "message": "Use the App Router navigation APIs." },
+          { "name": "next/head", "message": "Use generateMetadata or a server head path." }
+        ]
+      }
+    ],
     "no-underscore-dangle": ["warn", { "allow": ["__typename"] }],
     "no-unused-vars": "off",
+    "nextjs/no-img-element": "error",
+    "react/button-has-type": "error",
+    "react/exhaustive-effect-dependencies": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-target-blank": "error",
     "react/no-danger": "error",
-    "react/react-in-jsx-scope": "off"
+    "react/no-unstable-nested-components": "error",
+    "react/react-in-jsx-scope": "off",
+    "react/set-state-in-effect": "error",
+    "react-hooks/exhaustive-deps": "error",
+    "react-hooks/rules-of-hooks": "error",
+    "typescript/no-explicit-any": "error"
   },
+  "overrides": [
+    {
+      "files": ["components/ui/link.tsx"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
   "settings": {
     "jsx-a11y": {
       "components": {

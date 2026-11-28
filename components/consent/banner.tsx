@@ -2,48 +2,45 @@
 
 import { cn } from "cn";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
-import { type ConsentChoice, readConsent, writeConsent } from "@/lib/consent";
+import { CONSENT_EVENT, type ConsentChoice, readConsent, writeConsent } from "@/lib/consent";
+
+const subscribeNever = () => () => {};
+
+function subscribeConsent(onChange: () => void) {
+  window.addEventListener(CONSENT_EVENT, onChange);
+  return () => window.removeEventListener(CONSENT_EVENT, onChange);
+}
 
 export function ConsentBanner() {
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
-  const [raised, setRaised] = useState(false);
+  // The consent cookie is client-only: render nothing on the server and during hydration, then read it.
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  const consent = useSyncExternalStore(subscribeConsent, readConsent, () => null);
 
-  useEffect(() => {
-    if (readConsent()) return;
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const frame = window.requestAnimationFrame(() => setRaised(true));
-    return () => window.cancelAnimationFrame(frame);
-  }, [mounted]);
+  if (!hydrated || consent !== null) return null;
 
   function choose(choice: ConsentChoice) {
     writeConsent(choice);
-    setMounted(false);
   }
-
-  if (!mounted) return null;
 
   return (
     <section
       aria-describedby="consent-description"
-      aria-hidden={raised ? undefined : true}
       aria-labelledby="consent-title"
       aria-live="polite"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-(--z-header) border-t border-rule bg-paper px-6 pt-10 pb-10 transition-transform duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none desktop:px-10 desktop:pt-10 desktop:pb-20",
-        raised ? "translate-y-0" : "translate-y-full",
+        "fixed inset-x-0 bottom-0 z-(--z-header) animate-in border-t border-rule bg-paper px-6 pt-10 pb-10 slide-in-from-bottom duration-(--motion-base) ease-(--ease-standard) motion-reduce:animate-none desktop:px-10 desktop:pt-10 desktop:pb-20",
         pathname === "/cart" && "max-desktop:hidden",
       )}
       data-slot="consent-banner"
-      inert={!raised}
     >
       <div className="flex flex-col gap-10 desktop:flex-row desktop:items-center desktop:gap-8">
         <div className="grid flex-1 gap-4">

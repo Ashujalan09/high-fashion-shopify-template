@@ -10,7 +10,7 @@
     "audit:reference": "node scripts/compare-reference.mjs",
     "format": "oxfmt",
     "import:catalog": "node --env-file=.env.local scripts/import-live-catalog.mjs",
-    "lint": "oxlint . && oxfmt --check && node scripts/check-design.mjs",
+    "lint": "oxlint --deny-warnings . && oxfmt --check && node scripts/check-design.mjs",
     "lint:design": "node scripts/check-design.mjs",
     "seed:catalog": "node --env-file=.env.local scripts/seed-catalog.mjs",
     "seed:content": "node --env-file=.env.local scripts/seed-content.mjs",
