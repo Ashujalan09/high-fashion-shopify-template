@@ -39,7 +39,7 @@ function WishlistCard({ index, item }: WishlistCardProps) {
             className="object-cover"
             fill
             loading={index === 0 ? "eager" : "lazy"}
-            sizes="100vw"
+            sizes="(min-width: 750px) 33vw, 50vw"
             src={product.featuredImage.url}
           />
         ) : (

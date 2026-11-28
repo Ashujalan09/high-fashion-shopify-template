@@ -152,7 +152,7 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
         render={
           <button
             aria-label={`${label}: ${title}`}
-            className="focus-ring absolute right-2 bottom-2 z-10 flex size-9 cursor-pointer items-center justify-center bg-paper/90 text-ink opacity-0 backdrop-blur-sm transition-opacity duration-(--motion-base) group-focus-within/card:opacity-100 group-hover/card:opacity-100 hover:bg-paper focus-visible:opacity-100 pointer-coarse:opacity-100"
+            className="focus-ring absolute right-2 bottom-2 z-10 flex size-9 cursor-pointer items-center justify-center bg-paper/90 text-ink opacity-0 backdrop-blur-sm transition-opacity duration-(--motion-base) group-has-[:focus-visible]/card:opacity-100 group-hover/card:opacity-100 hover:bg-paper focus-visible:opacity-100 pointer-coarse:opacity-100"
             onClick={load}
             type="button"
           >
@@ -310,7 +310,13 @@ function QuickShopLayout({ children, image, title }: QuickShopLayoutProps) {
     <div className="grid min-h-0 tablet:aspect-[2/1] tablet:grid-cols-2 tablet:grid-rows-[auto_minmax(0,1fr)]">
       <div className="relative aspect-square overflow-hidden tablet:row-span-2">
         {image ? (
-          <Image alt={title} className="object-cover" fill sizes="100vw" src={image} />
+          <Image
+            alt={title}
+            className="object-cover"
+            fill
+            sizes="(min-width: 750px) 384px, calc(100vw - 40px)"
+            src={image}
+          />
         ) : (
           <ImagePlaceholder className="size-full" />
         )}

@@ -33,14 +33,7 @@ function SwatchVisual({
       title={label}
     >
       {image ? (
-        <Image
-          alt=""
-          className="size-full object-cover"
-          height={64}
-          sizes="100vw"
-          src={image}
-          width={64}
-        />
+        <Image alt="" className="size-full object-cover" height={32} src={image} width={32} />
       ) : (
         <span
           className="block size-full bg-surface"

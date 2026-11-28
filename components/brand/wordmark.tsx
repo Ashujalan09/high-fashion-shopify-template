@@ -33,7 +33,6 @@ export function Wordmark({ className, variant }: WordmarkProps) {
         alt={shopConfig.site.name}
         className={cn("h-auto max-w-full", VARIANT_CLASS[variant])}
         height={HEIGHT}
-        sizes="100vw"
         src={SRC}
         unoptimized
         width={WIDTH}

@@ -68,7 +68,7 @@ export interface ProductCard {
   maxPrice: Money;
   options?: Array<{
     name: string;
-    values: Array<{ name: string; swatch?: OptionValueSwatch }>;
+    values: Array<{ available?: boolean; name: string; swatch?: OptionValueSwatch }>;
   }>;
   price: Money;
   productType?: string;

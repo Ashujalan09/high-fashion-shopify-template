@@ -17,23 +17,32 @@ const UNAVAILABLE_CODES = new Set([
 ]);
 
 export function CartWarnings({ lineId }: CartWarningsProps) {
+  return lineId ? <LineWarning lineId={lineId} /> : <CartLevelWarnings />;
+}
+
+// A row only needs its own error group, so it reads that one entry and no cart-wide state.
+function LineWarning({ lineId }: { lineId: string }) {
+  const group = useCart((state) => state.errors.lines.get(lineId));
+  if (!group) return null;
+  return <CartWarningMessages key={JSON.stringify([lineId, group])} group={group} />;
+}
+
+function CartLevelWarnings() {
   const errors = useCart((state) => state.errors);
   const lines = useCart((state) => state.data.lines.nodes);
   const visibleLineIds = new Set(lines.filter((line) => line.quantity > 0).map((line) => line.id));
-  const groups = lineId
-    ? [errors.lines.get(lineId)]
-    : [
-        errors.cart,
-        ...Array.from(errors.lines.entries())
-          .filter(([id]) => !visibleLineIds.has(id))
-          .map(([, group]) => group),
-      ];
+  const groups = [
+    errors.cart,
+    ...Array.from(errors.lines.entries())
+      .filter(([id]) => !visibleLineIds.has(id))
+      .map(([, group]) => group),
+  ];
   const group = {
     userErrors: groups.flatMap((entry) => entry?.userErrors ?? []),
     warnings: groups.flatMap((entry) => entry?.warnings ?? []),
   };
   if (!group.userErrors.length && !group.warnings.length) return null;
-  return <CartWarningMessages key={JSON.stringify([lineId, group])} group={group} />;
+  return <CartWarningMessages key={JSON.stringify([null, group])} group={group} />;
 }
 
 function CartWarningMessages({ group }: { group: CartErrorGroup }) {

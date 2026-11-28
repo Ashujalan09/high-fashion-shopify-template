@@ -66,7 +66,7 @@ export function ArticlePage({ article }: ArticlePageProps) {
                 fill
                 loading="eager"
                 preload
-                sizes="100vw"
+                sizes="(min-width: 1100px) 848px, 100vw"
                 src={article.image.url}
               />
             </div>

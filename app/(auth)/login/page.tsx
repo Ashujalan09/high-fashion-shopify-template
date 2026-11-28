@@ -45,7 +45,7 @@ export default function LoginPage() {
             alt=""
             className="object-cover object-[62%_50%]"
             fill
-            sizes="100vw"
+            sizes="(min-width: 1100px) 50vw, 100vw"
             src="/reference/design-i/login/model-duo.jpg"
           />
         </div>

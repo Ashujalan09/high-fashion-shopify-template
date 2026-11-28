@@ -319,7 +319,7 @@ function AgentVariantPicker({ isLatest, product }: AgentVariantPickerProps) {
                 alt={product.title}
                 className="object-cover"
                 fill
-                sizes="100vw"
+                sizes="44px"
                 src={product.image}
               />
             ) : (

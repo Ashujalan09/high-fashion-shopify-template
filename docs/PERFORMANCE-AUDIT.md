@@ -16,8 +16,8 @@ affect routes that are intentionally live.
 | 4   | `scripts/perf/measure.mjs` is the documented measurement harness.                                | Reproducible TTFB, DCL, load, LCP, CLS, long tasks, bytes, request count, and slowest requests.                                                                                                  |
 
 Safety: all commerce data still comes from Shopify; cached wrappers, tags, and owners are
-unchanged. The hero uses the `next/image` API and the same `sizes="100vw"` / `1320|1920`
-policy. The hover image stays `next/image` with the same srcset and sizes, and only its
+unchanged. The hero uses the `next/image` API and, at the time, the same `sizes="100vw"` /
+`1320|1920` policy as every other surface. The hover image stays `next/image` with the same srcset and sizes, and only its
 `display` is gated; touch devices never downloaded it in practice, and the first hover on a
 cold cache reveals the image once it arrives. The PDP change passes the same cached promise
 (`getProductRecommendations`) into the same Suspense boundary, so the skeleton and cache tags
@@ -125,12 +125,14 @@ into the request budget.
    a dynamic PDP runs product + recommendations in parallel (~345 ms each). These routes are
    intentionally uncached. The PDP fix removes one serial ~350 ms hop for non-prerendered
    products.
-6. **Oversized images remain the largest byte cost.** The storefront intentionally uses
-   `sizes="100vw"` and `deviceSizes: [1320, 1920]`, so a card displayed at ~330–360 px still
-   receives a 1920 px asset (1320 px on mobile). At ~60–100 kB per image, a 27-image grid is
-   ~2.5 MB. `components/product-card/product-card.tsx` still triggers Next's own dev warning
-   about `fill` + `sizes="100vw"` not matching the rendered width. Changing this requires an
-   owner decision on the image policy, not a local tweak.
+6. **Oversized images were the largest byte cost.** `sizes="100vw"` with
+   `deviceSizes: [1320, 1920]` gave every surface the same two renditions, so a 360 px card, a
+   123 px cart thumbnail and a 355 px menu tile all received a 1320 or 1920 px file. The policy
+   changed after this audit: each surface declares the box it fills and the ladder is
+   `[640, 828, 1080, 1320, 1600, 1920]` with `[96, 128, 200, 256, 355, 400, 512]`. Re-measured
+   at 1440, DPR 1 (and 2 where it differs), menu warm-up excluded: `/collections/all` 941 → 93 kB
+   (285 kB), PDP 1394 → 149 kB (296 kB), `/` 961 → 291 kB, `/collections` 642 → 53 kB, `/cart`
+   617 → 23 kB, blog 161 → 59 kB. No raster is under-sampled at either DPR.
 7. **HTML/RSC and JS payload.** `/collections/all` is 720 kB uncompressed (144 kB compressed)
    because 40 product cards are prerendered and serialized for the client grid; initial JS is
    ~1 MB uncompressed (~285 kB compressed first-party, plus 177 kB GA). Reducing the initial
@@ -157,10 +159,11 @@ into the request budget.
 
 ## What remains
 
-- **Per-image width/quality** (biggest remaining lever): requires relaxing
-  `sizes="100vw"`/`deviceSizes` or reducing quality; both are explicit design-policy
-  decisions. Current throttled-mobile LCP is ~2.2 s for `/`, ~1.2 s for
-  `/collections/corsets`, and ~5.0 s for `/collections/all` (first card decode dominates).
+- **Source assets smaller than their box**: `hero-desktop.jpg` is 1252 px wide for a 1440 px
+  box, `banner.jpg` 825 px for 1392 px, and `collection-denim.jpg` 678 px for 684 px. A
+  rendition cannot exceed its source, so these need new exports, not a delivery change. A third
+  of the homepage's image bytes also belongs to the two category tiles, whose sources sit at
+  678–1258 px for a 684 px box.
 - **Initial 40-product grid**: the HTML/RSC payload and the number of images to decode. A
   smaller first page or an architecture that sends fewer card props would cut it, but both
   change how the catalog is presented.

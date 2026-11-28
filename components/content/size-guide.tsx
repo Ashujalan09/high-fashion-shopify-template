@@ -345,7 +345,7 @@ export function SizeGuide({ defaultCategory }: { defaultCategory?: string } = {}
           alt="Body diagram showing measurement points A to F"
           className="h-auto w-full border border-rule"
           height={1200}
-          sizes="100vw"
+          sizes="(min-width: 1100px) 768px, 100vw"
           src="/reference/clone/size-diagram.png"
           width={1200}
         />
