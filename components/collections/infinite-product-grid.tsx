@@ -4,6 +4,7 @@ import { useCollection } from "@shopify/hydrogen/react";
 import { LoaderCircleIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { CardViewProvider } from "@/components/collections/card-view-provider";
 import { ProductCard, type ProductCardProps } from "@/components/product-card/product-card";
 import { Button } from "@/components/ui/button";
 import { getBrowseSearch } from "@/lib/collections";
@@ -98,15 +99,17 @@ export function InfiniteProductGrid({
     >
       <h2 className="sr-only">Products</h2>
       <div className={gridClassName}>
-        {children}
-        {additionalProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            outOfStockText="Out of stock"
-            {...cardProps}
-            product={product}
-          />
-        ))}
+        <CardViewProvider>
+          {children}
+          {additionalProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              outOfStockText="Out of stock"
+              {...cardProps}
+              product={product}
+            />
+          ))}
+        </CardViewProvider>
       </div>
 
       <p aria-live="polite" className="sr-only" role="status">

@@ -75,8 +75,9 @@ export default function AtelierPage() {
         <Image
           alt="Tailors working at sewing machines in the atelier"
           className="object-cover"
+          fetchPriority="high"
           fill
-          priority
+          loading="eager"
           sizes="100vw"
           src="/reference/clone/about-atelier.png"
         />

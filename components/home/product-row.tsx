@@ -53,11 +53,7 @@ async function ProductRowContent({
     return (
       <div className={HOME_ROW_CLASS}>
         {products.slice(0, limit).map((product, index) => (
-          <HomeProductCard
-            key={product.id}
-            loading={index === 0 ? "eager" : "lazy"}
-            product={product}
-          />
+          <HomeProductCard key={product.id} loading="lazy" product={product} />
         ))}
       </div>
     );

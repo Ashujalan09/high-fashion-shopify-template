@@ -23,7 +23,7 @@ export function CartLineItems({ lines }: CartLineItemsProps) {
   return (
     <ul aria-label="Cart items" className="grid gap-8">
       {visibleLines.map((line, index) => (
-        <CartLineItem item={line} key={keys[index]} />
+        <CartLineItem item={line} key={keys[index]} priority={index === 0} />
       ))}
     </ul>
   );
@@ -45,9 +45,10 @@ function getLineRowKeys(lines: CartLine[]) {
 
 interface CartLineItemProps {
   item: CartLine;
+  priority?: boolean;
 }
 
-function CartLineItem({ item }: CartLineItemProps) {
+function CartLineItem({ item, priority }: CartLineItemProps) {
   const isPending = useCart((state) => state.pending.lines.has(item.id));
   const { cost, merchandise, quantity } = item;
   const instructions = "instructions" in item ? item.instructions : undefined;
@@ -86,6 +87,7 @@ function CartLineItem({ item }: CartLineItemProps) {
       alt={image.altText || productTitle}
       className="object-cover"
       fill
+      fetchPriority={priority ? "high" : undefined}
       sizes="100vw"
       src={image.url}
     />

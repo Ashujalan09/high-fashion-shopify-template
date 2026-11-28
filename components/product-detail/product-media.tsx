@@ -72,6 +72,42 @@ function canPrefetchMedia() {
   return !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType ?? "");
 }
 
+type NearCallback = () => void;
+
+const nearObservers = new Map<
+  string,
+  { callbacks: Map<Element, NearCallback>; observer: IntersectionObserver }
+>();
+
+// One observer per root margin, shared by every photograph in the gallery.
+function observeNear(node: Element, rootMargin: string, onNear: NearCallback) {
+  let shared = nearObservers.get(rootMargin);
+  if (!shared) {
+    const callbacks = new Map<Element, NearCallback>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const callback = callbacks.get(entry.target);
+          if (!callback) continue;
+          callbacks.delete(entry.target);
+          observer.unobserve(entry.target);
+          callback();
+        }
+      },
+      { rootMargin },
+    );
+    shared = { callbacks, observer };
+    nearObservers.set(rootMargin, shared);
+  }
+  shared.callbacks.set(node, onNear);
+  shared.observer.observe(node);
+  return () => {
+    shared.callbacks.delete(node);
+    shared.observer.unobserve(node);
+  };
+}
+
 function useNearViewport(enabled: boolean, rootMargin = "300px 0px") {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(enabled);
@@ -79,17 +115,7 @@ function useNearViewport(enabled: boolean, rootMargin = "300px 0px") {
   useEffect(() => {
     const node = ref.current;
     if (enabled || near || !node) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
+    return observeNear(node, rootMargin, () => setNear(true));
   }, [enabled, near, rootMargin]);
 
   return [ref, enabled || near] as const;

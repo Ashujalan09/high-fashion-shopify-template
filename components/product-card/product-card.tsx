@@ -18,6 +18,7 @@ export interface ProductCardProps {
   loading?: "eager" | "lazy";
   mediaAspect?: "2/3" | "5/9";
   outOfStockText?: string;
+  priority?: boolean;
   product: ProductCardType;
   showActions?: boolean;
   showPrice?: boolean;
@@ -75,6 +76,7 @@ export function ProductCard({
   loading = "lazy",
   mediaAspect = "2/3",
   outOfStockText = "Out of stock",
+  priority = false,
   product,
   showActions = true,
   showPrice = true,
@@ -124,6 +126,7 @@ export function ProductCard({
             hoverImage={product.hoverImage}
             href={href}
             loading={loading}
+            priority={priority}
             sizes={sizeHrefs}
             title={product.title}
           />
@@ -134,6 +137,7 @@ export function ProductCard({
                 alt={product.featuredImage.altText || product.title}
                 className="object-cover"
                 fill
+                fetchPriority={priority ? "high" : undefined}
                 loading={loading}
                 sizes="100vw"
                 src={product.featuredImage.url}

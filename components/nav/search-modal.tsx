@@ -1,13 +1,19 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { type PointerEvent, useEffect } from "react";
 
-import { SearchExplorer } from "@/components/search/search-explorer";
 import { Container } from "@/components/ui/container";
 
 import { NAV_ITEM_CLASS } from "./nav-chip";
+
+// The explorer and its predictive-search provider stay out of the shell bundle until the panel opens.
+const SearchExplorer = dynamic(
+  () => import("@/components/search/search-explorer").then((module) => module.SearchExplorer),
+  { ssr: false },
+);
 
 const SEARCH_SIBLING_DIM_CLASS =
   "group-has-[nav:focus-within]/navleft:text-ink-muted group-has-[nav:hover]/navleft:text-ink-muted";
@@ -77,12 +83,15 @@ export function SearchModal({
         <Dialog.Popup
           aria-modal="true"
           className="fixed inset-x-0 top-(--header-bar-h) bottom-0 z-(--z-overlay) flex flex-col overflow-y-auto overscroll-contain bg-paper outline-none"
-          initialFocus={() => document.getElementById("search-drawer-input")}
           role="dialog"
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           <Container className="max-w-[1440px] pt-(--page-top) pb-10 desktop:pt-20 desktop:pb-20">
-            <SearchExplorer inputId="search-drawer-input" onClose={() => onOpenChange(false)} />
+            <SearchExplorer
+              autoFocus
+              inputId="search-drawer-input"
+              onClose={() => onOpenChange(false)}
+            />
           </Container>
         </Dialog.Popup>
       </Dialog.Portal>

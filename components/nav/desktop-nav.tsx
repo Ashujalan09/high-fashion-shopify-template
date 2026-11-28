@@ -218,8 +218,11 @@ export function DesktopNav({
                 </Link>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-2 left-0 h-px bg-ink transition-[width,transform] duration-(--motion-underline) ease-(--ease-standard) motion-reduce:transition-none"
-                  style={{ transform: `translateX(${underline.left}px)`, width: underline.width }}
+                  className="pointer-events-none absolute bottom-2 left-0 h-px w-px bg-ink transition-transform duration-(--motion-underline) ease-(--ease-standard) motion-reduce:transition-none"
+                  style={{
+                    transform: `translateX(${underline.left}px) scaleX(${underline.width})`,
+                    transformOrigin: "left",
+                  }}
                 />
               </div>
               <button

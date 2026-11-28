@@ -5,9 +5,9 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useCardViewValue } from "@/components/collections/card-view-provider";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
-import { useCardView } from "@/lib/collections/client";
 import type { CardView } from "@/lib/collections/types";
 import { type EdgeTones, readEdgeTones } from "@/lib/media/tone/client";
 import type { Image as StorefrontImage } from "@/lib/media/types";
@@ -23,6 +23,7 @@ interface BrowseProductMediaProps {
   hoverImage?: StorefrontImage | null;
   href: string;
   loading: "eager" | "lazy";
+  priority?: boolean;
   sizes: BrowseProductSize[];
   title: string;
 }
@@ -60,18 +61,19 @@ export function BrowseProductMedia({
   hoverImage,
   href,
   loading,
+  priority,
   sizes,
   title,
 }: BrowseProductMediaProps) {
-  const view = useCardView();
+  const view = useCardViewValue();
 
   return (
     <BrowseProductMediaGallery
       featuredImage={featuredImage}
       hoverImage={hoverImage}
       href={href}
-      key={view}
       loading={loading}
+      priority={priority}
       sizes={sizes}
       title={title}
       view={view}
@@ -84,6 +86,7 @@ function BrowseProductMediaGallery({
   hoverImage,
   href,
   loading,
+  priority,
   sizes,
   title,
   view,
@@ -92,6 +95,12 @@ function BrowseProductMediaGallery({
     (image): image is StorefrontImage => image !== null && image !== undefined,
   );
   const [index, setIndex] = useState(view === "image" && images.length > 1 ? 1 : 0);
+  // A view change re-picks its opening photo without remounting the gallery and losing the measured tone.
+  const [lastView, setLastView] = useState(view);
+  if (lastView !== view) {
+    setLastView(view);
+    setIndex(view === "image" && images.length > 1 ? 1 : 0);
+  }
   const activeIndex = Math.min(index, Math.max(images.length - 1, 0));
   const activeImage = images[activeIndex];
   const hasGallery = images.length > 1;
@@ -210,6 +219,7 @@ function BrowseProductMediaGallery({
             fill
             loading={activeIndex === 0 ? loading : "lazy"}
             onLoad={sampleOnLoad}
+            fetchPriority={priority && activeIndex === 0 ? "high" : undefined}
             ref={imageRef}
             sizes="100vw"
             src={activeImage.url}

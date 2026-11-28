@@ -12,6 +12,7 @@ const PRODUCT_ID = /^gid:\/\/shopify\/Product\/\d+$/;
 const STORAGE_KEY = "wishlist";
 
 let cache: WishlistItem[] | null = null;
+let idCache: Set<string> | null = null;
 const listeners = new Set<() => void>();
 let listening = false;
 
@@ -116,6 +117,7 @@ function notify() {
 function onStorage(event: StorageEvent) {
   if (event.key !== null && event.key !== STORAGE_KEY) return;
   cache = null;
+  idCache = null;
   notify();
 }
 
@@ -136,6 +138,7 @@ function subscribe(listener: () => void) {
 
 function write(items: WishlistItem[]) {
   cache = items;
+  idCache = new Set(items.map((item) => item.product.id));
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   } catch {
@@ -203,10 +206,16 @@ export function toggleWishlist(product: ProductCard) {
   ]);
 }
 
+function savedIds(): Set<string> {
+  read();
+  idCache ??= new Set((cache ?? EMPTY).map((item) => item.product.id));
+  return idCache;
+}
+
 export function useIsWishlisted(id: string): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => read().some((item) => item.product.id === id),
+    () => savedIds().has(id),
     () => false,
   );
 }
