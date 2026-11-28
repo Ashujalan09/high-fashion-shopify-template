@@ -26,7 +26,7 @@ export function MediaTile({
     <Link className={cn("group relative block overflow-hidden bg-surface", className)} href={href}>
       <Image
         alt=""
-        className="object-cover transition-transform duration-(--motion-image) ease-(--ease-standard) group-focus-within:scale-[1.03] group-hover:scale-[1.03] motion-reduce:transform-none"
+        className="object-cover transition-transform duration-(--motion-image) ease-(--ease-standard) group-has-[:focus-visible]:scale-[1.03] group-hover:scale-[1.03] motion-reduce:transform-none"
         fill
         loading={priority ? "eager" : "lazy"}
         priority={priority}

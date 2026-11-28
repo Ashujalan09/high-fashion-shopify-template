@@ -216,6 +216,7 @@ function transformProductCard(
     ),
     options: product.options?.map((option) => {
       const values = option.optionValues.map((value) => ({
+        available: value.firstSelectableVariant?.availableForSale ?? true,
         name: value.name,
         swatch: transformSwatch(value.swatch),
       }));

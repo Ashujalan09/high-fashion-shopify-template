@@ -256,3 +256,29 @@ Measured values quoted above come from `getComputedStyle`, `getBoundingClientRec
 rules on those pages, not from the images. Mango durations are
 `--motion-duration-short1/3`, `medium2` (`.1s`, `.3s`, `.5s`), `--motion-easing-calm`
 (`cubic-bezier(.3,.85,.5,1)`) and `--motion-easing-accent` (`cubic-bezier(.5,0,0,1)`).
+
+## Re-measured 29 November 2026 — PLP card controls
+
+Repeat pass on `https://shop.mango.com/in/en/c/women/dresses-and-jumpsuits/e6bb8705` at 1440 × 900,
+plus a touch-emulated 390 × 844 pass on our build. Three findings above were stale:
+
+| Control         | Earlier note                       | Re-measured                                                                                                                 |
+| --------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Size chip hover | "Hovering one size fills it black" | Background `#dadada`, text `#434343`, no underline, no fill, `transition: all`                                              |
+| Size chip click | not recorded                       | Adds the size to the bag from the card (`sizePickerAddToBagButton`), no PDP navigation                                      |
+| Arrows          | one glyph, ink                     | Two stacked glyphs per arrow: `onlightimage` `#131313` and `ondarkimage` `#fdfdfd`, so a dark photograph gets a light arrow |
+
+Other measured values:
+
+- Size strip: `position: absolute` flush to the media bottom, white, `16px` padding, `8px` gap,
+  `transform 0.5s cubic-bezier(.5, 0, 0, 1)`; chips are `34 × 24`, `cursor: pointer`, available sizes
+  ink and unavailable sizes grey.
+- Arrows: `44 × 44`, `opacity 0 → 1` over `0.3s ease-in-out` under `@media (hover: hover)`, focus
+  gets `box-shadow: 0 0 0 6px #fff` with the ink colour, and `@media (pointer: coarse)` sets
+  `display: none` — on touch Mango relies on swipe instead of arrows.
+- Wishlist sits in the caption row beside the title, not on the photograph.
+
+Our PLP keeps the arrows on coarse pointers so the gallery is discoverable without a gesture, and a
+size click navigates to the product page with that size selected rather than writing to the cart from
+a grid card: the card carries no variant ids, and a one-tap cart write from a listing needs stock
+revalidation the grid cannot do.

@@ -207,6 +207,7 @@ export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
           }
         }
         firstSelectableVariant {
+          availableForSale
           image {
             url
         altText

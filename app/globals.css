@@ -198,6 +198,7 @@
   --target-min: 36px;
   --border-hair: 1px;
   --ease-standard: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --ease-accent: cubic-bezier(0.5, 0, 0, 1);
   --motion-fast: 100ms;
   --motion-base: 300ms;
   --motion-long: 500ms;

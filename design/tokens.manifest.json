@@ -163,6 +163,7 @@
     "--radius-control": "4px"
   },
   "motion": {
+    "--ease-accent": "cubic-bezier(0.5, 0, 0, 1)",
     "--ease-standard": "cubic-bezier(0.2, 0.6, 0.2, 1)",
     "--motion-base": "300ms",
     "--motion-fast": "100ms",

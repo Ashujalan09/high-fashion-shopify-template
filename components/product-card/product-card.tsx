@@ -9,6 +9,7 @@ import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { buildProductUrl } from "@/lib/product";
 import { getColorSwatch } from "@/lib/product/color-swatches";
+import { isSizeOption } from "@/lib/product/sizes";
 import type { ProductCard as ProductCardType } from "@/lib/product/types";
 
 export interface ProductCardProps {
@@ -25,9 +26,33 @@ export interface ProductCardProps {
 }
 
 export const PRODUCT_TITLE_MARK_CLASS =
-  "underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--motion-underline) ease-(--ease-standard) group-focus-within/card:decoration-current group-hover/card:decoration-current focus-visible:decoration-current motion-reduce:transition-none";
+  "underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--motion-underline) ease-(--ease-standard) group-has-[:focus-visible]/card:decoration-current group-hover/card:decoration-current focus-visible:decoration-current motion-reduce:transition-none";
 
 export const PRODUCT_TITLE_LINK_CLASS = `focus-ring ${PRODUCT_TITLE_MARK_CLASS}`;
+
+// `truncate` on the heading cannot reach an atomic inline child, so the label carries its own ellipsis.
+function ProductTitleLink({
+  className,
+  href,
+  title,
+}: {
+  className?: string;
+  href: string;
+  title: string;
+}) {
+  return (
+    <Link
+      className={cn(
+        PRODUCT_TITLE_LINK_CLASS,
+        "inline-flex min-h-9 max-w-full items-center overflow-hidden",
+        className,
+      )}
+      href={href}
+    >
+      <span className="truncate">{title}</span>
+    </Link>
+  );
+}
 
 function swatchStyle(swatch: { color?: string; image?: string } | undefined) {
   if (!swatch) return undefined;
@@ -63,8 +88,18 @@ export function ProductCard({
     option.values.some((value) => cardSwatch(value)),
   );
   const colorValues = colorOption?.values.filter((value) => cardSwatch(value)).slice(0, 4) ?? [];
-  const sizeOption = product.options?.find((option) => option.name.toLowerCase().includes("size"));
-  const sizes = sizeOption?.values.map((value) => value.name).slice(0, 6) ?? [];
+  const sizeOption = product.options?.find((option) => isSizeOption(option.name));
+  const sizeHrefs =
+    sizeOption?.values.slice(0, 5).map((value) => ({
+      available: value.available ?? true,
+      href: buildProductUrl(product.handle, [
+        ...(product.defaultVariantSelectedOptions ?? []).filter(
+          (option) => option.name.toLowerCase() !== sizeOption.name.toLowerCase(),
+        ),
+        { name: sizeOption.name, value: value.name },
+      ]),
+      name: value.name,
+    })) ?? [];
 
   return (
     <article
@@ -89,7 +124,7 @@ export function ProductCard({
             hoverImage={product.hoverImage}
             href={href}
             loading={loading}
-            sizes={sizes}
+            sizes={sizeHrefs}
             title={product.title}
           />
         ) : (
@@ -131,7 +166,7 @@ export function ProductCard({
 
         {showActions ? (
           <>
-            <WishlistButton product={product} />
+            {!isBrowse ? <WishlistButton product={product} /> : null}
             {!isBrowse ? (
               <QuickShop
                 handle={product.handle}
@@ -148,15 +183,11 @@ export function ProductCard({
       {isCart ? (
         <div className="flex h-12 items-center justify-between gap-2 px-2 desktop:h-auto desktop:flex-col desktop:items-start desktop:gap-2 desktop:px-6 desktop:pt-6">
           <h3 className="type-meta-semibold min-w-0 truncate text-ink desktop:type-h4">
-            <Link
-              className={cn(
-                PRODUCT_TITLE_LINK_CLASS,
-                "-my-2.5 flex min-h-9 items-center desktop:my-0 desktop:min-h-0",
-              )}
+            <ProductTitleLink
+              className="-my-2.5 desktop:my-0 desktop:min-h-0"
               href={href}
-            >
-              {product.title}
-            </Link>
+              title={product.title}
+            />
           </h3>
           {showPrice ? (
             <Price
@@ -168,14 +199,12 @@ export function ProductCard({
         </div>
       ) : isBrowse ? (
         <div className="grid gap-1 px-6 pt-2 desktop:pt-6">
-          <h3 className="type-caption min-w-0 truncate text-ink">
-            <Link
-              className={cn(PRODUCT_TITLE_LINK_CLASS, "inline-flex min-h-9 items-center")}
-              href={href}
-            >
-              {product.title}
-            </Link>
-          </h3>
+          <div className="flex min-w-0 items-start justify-between gap-2">
+            <h3 className="type-caption min-w-0 flex-1 text-ink">
+              <ProductTitleLink href={href} title={product.title} />
+            </h3>
+            {showActions ? <WishlistButton product={product} variant="inline" /> : null}
+          </div>
           {showPrice ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">
               {product.maxPrice.amount !== product.price.amount ? (
@@ -196,21 +225,16 @@ export function ProductCard({
               ) : null}
             </div>
           ) : null}
-          {sizes.length > 0 ? (
-            <p className="type-label hidden truncate text-ink-muted pointer-coarse:block">
-              Sizes {sizes.join(" ")}
+          {sizeHrefs.length > 0 ? (
+            <p className="type-label truncate text-ink-muted tablet:hidden">
+              Sizes {sizeHrefs.map((size) => size.name).join(" ")}
             </p>
           ) : null}
         </div>
       ) : captionLayout === "compact" ? (
         <div className="grid gap-1 px-3 pt-3 desktop:px-6 desktop:pt-6">
           <h3 className="type-caption min-w-0 truncate text-ink">
-            <Link
-              className={cn(PRODUCT_TITLE_LINK_CLASS, "inline-flex min-h-9 items-center")}
-              href={href}
-            >
-              {product.title}
-            </Link>
+            <ProductTitleLink href={href} title={product.title} />
           </h3>
           {showPrice ? (
             <Price
@@ -223,12 +247,7 @@ export function ProductCard({
       ) : captionLayout === "row" ? (
         <div className="flex items-center justify-between gap-3 px-6 py-1.5">
           <h3 className="type-caption min-w-0 truncate text-ink">
-            <Link
-              className={cn(PRODUCT_TITLE_LINK_CLASS, "inline-flex min-h-9 items-center")}
-              href={href}
-            >
-              {product.title}
-            </Link>
+            <ProductTitleLink href={href} title={product.title} />
           </h3>
           {showPrice ? (
             <Price
@@ -241,12 +260,7 @@ export function ProductCard({
       ) : (
         <div className="grid gap-1 px-2 pt-2 pb-2">
           <h3 className="type-caption min-w-0 truncate text-ink">
-            <Link
-              className={cn(PRODUCT_TITLE_LINK_CLASS, "inline-flex min-h-9 items-center")}
-              href={href}
-            >
-              {product.title}
-            </Link>
+            <ProductTitleLink href={href} title={product.title} />
           </h3>
           {showPrice ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">
@@ -268,8 +282,10 @@ export function ProductCard({
               ) : null}
             </div>
           ) : null}
-          {sizes.length > 0 ? (
-            <p className="type-body-sm truncate text-ink-muted">{sizes.join(" ")}</p>
+          {sizeHrefs.length > 0 ? (
+            <p className="type-body-sm truncate text-ink-muted">
+              {sizeHrefs.map((size) => size.name).join(" ")}
+            </p>
           ) : null}
         </div>
       )}
