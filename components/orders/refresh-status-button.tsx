@@ -11,11 +11,12 @@ export function RefreshStatusButton() {
 
   return (
     <Button
-      className="h-12 w-full border-ink-strong text-ink-strong"
+      className="w-full"
       disabled={isPending}
       onClick={() => startTransition(() => router.refresh())}
+      size="xl"
       type="button"
-      variant="outline"
+      variant="outlineStrong"
     >
       {isPending ? "Refreshing…" : "Refresh Status"}
     </Button>

@@ -1,19 +1,19 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
+import { formatOrderDate, getOrderItemSummary, getOrderMeta } from "@/lib/customer";
 import type { CustomerOrderListRow } from "@/lib/customer/types";
 import { formatPrice } from "@/lib/money";
-import {
-  formatOrderDate,
-  getOrderDeliveredAt,
-  getOrderItemSummary,
-  getOrderStage,
-  getOrderStageLabel,
-} from "@/lib/orders";
+import { getOrderDeliveredAt, getOrderStage } from "@/lib/orders";
 
-export function OrderCard({ order }: { order: CustomerOrderListRow }) {
+interface OrderCardProps {
+  order: CustomerOrderListRow;
+  primaryAction?: boolean;
+}
+
+export function OrderCard({ order, primaryAction = false }: OrderCardProps) {
   const stage = getOrderStage(order);
   const deliveredAt = getOrderDeliveredAt(order);
-  const meta = `${formatOrderDate(order.processedAt)} · ${getOrderStageLabel(stage)}`;
+  const meta = getOrderMeta(order);
   const itemSummary = [
     getOrderItemSummary(order),
     stage === "delivered" && deliveredAt ? `Delivered ${formatOrderDate(deliveredAt)}` : null,
@@ -33,9 +33,10 @@ export function OrderCard({ order }: { order: CustomerOrderListRow }) {
         <span className="type-body-sm text-ink-strong">{formatPrice(order.totalPrice)}</span>
       </div>
       <Button
-        className="h-12 w-full border-ink-strong text-ink-strong"
+        className="w-full"
         render={<Link href={`/account/orders/${encodeURIComponent(order.id)}`} />}
-        variant="outline"
+        size="xl"
+        variant={primaryAction ? "emphasis" : "outlineStrong"}
       >
         {stage === "cancelled" ? "View Order" : "Track Order"}
       </Button>

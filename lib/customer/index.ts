@@ -4,6 +4,7 @@ import { formatPrice } from "@/lib/money";
 import type {
   CustomerAddress,
   CustomerMarketingState,
+  CustomerOrderListRow,
   CustomerOrderSummary,
   CustomerStoreCreditTransaction,
 } from "./types";
@@ -44,9 +45,11 @@ const TRANSACTION_EVENT_LABELS: Record<string, string> = {
 };
 
 export function formatOrderDate(iso: string): string {
-  return new Intl.DateTimeFormat(shopConfig.localization.locale, { dateStyle: "medium" }).format(
-    new Date(iso),
-  );
+  return new Intl.DateTimeFormat(shopConfig.localization.locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(iso));
 }
 
 export function formatOrderStatus(status: string): string {
@@ -104,55 +107,18 @@ export function getOrderMeta(order: CustomerOrderSummary, placed = false): strin
   return segments.join(" · ");
 }
 
-export function getOrderItemSummary(order: CustomerOrderSummary): string {
-  if (order.previewLineItems.length === 1) {
-    const item = order.previewLineItems[0];
-    return [item.title, item.variantTitle].filter(Boolean).join(" · ");
-  }
+export function getOrderItemSummary(order: CustomerOrderListRow): string {
+  const count = `${order.totalQuantity}${order.lineItemsTruncated ? "+" : ""} ${order.totalQuantity === 1 ? "item" : "items"}`;
+  const first = order.lineItems[0];
+  if (!first) return count;
 
-  const quantity = order.previewLineItems.reduce((total, item) => total + item.quantity, 0);
-  const openReturn = getOpenReturn(order.returns);
-  const closedReturn = getClosedReturn(order.returns);
-
-  if (closedReturn) {
-    return `${pluralizeItems(quantity)} · ${formatReturnStatus(closedReturn.status)}`;
-  }
-
-  if (openReturn) {
-    return `${pluralizeItems(quantity)} · ${formatReturnStatus(openReturn.status)}`;
-  }
-
-  return `${pluralizeItems(quantity)} · ${formatOrderStatus(order.fulfillmentStatus)}`;
-}
-
-export interface OrderAction {
-  external: boolean;
-  href: string;
-  label: string;
-}
-
-export function getOrderAction(order: CustomerOrderSummary): OrderAction {
-  if (getOpenReturn(order.returns)) {
-    return {
-      external: false,
-      href: `/account/orders/${encodeURIComponent(order.id)}#return`,
-      label: "View return request",
-    };
-  }
-
-  if (order.fulfillmentStatus === "FULFILLED") {
-    return {
-      external: false,
-      href: `/account/orders/${encodeURIComponent(order.id)}`,
-      label: "View order",
-    };
-  }
-
-  return {
-    external: true,
-    href: order.statusPageUrl,
-    label: "Track order",
-  };
+  const variant =
+    first.variantOptions.length > 0
+      ? first.variantOptions.map((option) => option.value).join(" / ")
+      : first.variantTitle;
+  const line = variant ? `${first.title} · ${variant}` : first.title;
+  if (order.totalQuantity <= 1) return line;
+  return `${count} · ${line}`;
 }
 
 export function getTransactionLabel(transaction: CustomerStoreCreditTransaction): string {

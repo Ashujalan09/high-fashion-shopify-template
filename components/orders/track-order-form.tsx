@@ -11,7 +11,11 @@ import type { OrderLookupResult } from "@/lib/orders/types";
 
 const INITIAL_STATE: OrderLookupResult | null = null;
 
-export function TrackOrderForm() {
+interface TrackOrderFormProps {
+  lookupAvailable: boolean;
+}
+
+export function TrackOrderForm({ lookupAvailable }: TrackOrderFormProps) {
   const [state, formAction, isPending] = useActionState(lookupOrderAction, INITIAL_STATE);
   const [orderReference, setOrderReference] = useState("");
   const [email, setEmail] = useState("");
@@ -26,7 +30,7 @@ export function TrackOrderForm() {
         status.
       </p>
 
-      {state?.status === "unavailable" ? (
+      {!lookupAvailable || state?.status === "unavailable" ? (
         <div className="grid gap-2 border border-ink-strong p-4" role="status">
           <p className="type-h4 text-ink-strong">Order lookup is unavailable</p>
           <p className="type-body-sm text-ink-muted">
@@ -51,7 +55,7 @@ export function TrackOrderForm() {
           value={orderReference}
         />
         {fieldErrors.orderReference ? (
-          <p className="type-body-sm text-error-rule" id="orderReference-error">
+          <p className="type-body-sm text-error-rule" id="orderReference-error" role="alert">
             {fieldErrors.orderReference}
           </p>
         ) : null}
@@ -74,7 +78,7 @@ export function TrackOrderForm() {
           value={email}
         />
         {fieldErrors.email ? (
-          <p className="type-body-sm text-error-rule" id="email-error">
+          <p className="type-body-sm text-error-rule" id="email-error" role="alert">
             {fieldErrors.email}
           </p>
         ) : null}
@@ -83,21 +87,19 @@ export function TrackOrderForm() {
       <p className="type-body-sm text-ink-muted">
         Find your order reference in your order confirmation email.
       </p>
-      <Button
-        className="h-12 w-full bg-ink-strong hover:bg-ink-strong/80"
-        disabled={isPending}
-        type="submit"
-      >
+      <Button className="w-full" disabled={isPending} size="xl" type="submit" variant="emphasis">
         {isPending ? "Tracking…" : "Track Order"}
       </Button>
       <Link
-        className="type-body-sm inline-flex min-h-9 items-center text-ink-strong hover:underline"
+        className="type-body-sm focus-ring inline-flex min-h-9 items-center text-ink-strong hover:underline"
         href="/pages/contact-us"
       >
         Need help? Contact support
       </Link>
       <p className="type-body-sm text-ink-muted">
-        Your order details are only shown when both entries match.
+        {lookupAvailable
+          ? "Your order details are only shown when both entries match."
+          : "Order lookup by reference is not available yet. Contact support and we’ll share the latest delivery status."}
       </p>
     </form>
   );

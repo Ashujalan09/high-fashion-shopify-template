@@ -8,10 +8,9 @@ export const ORDER_SUMMARY_FRAGMENT = gql(`#graphql
     cancelledAt
     financialStatus
     fulfillmentStatus
-    fulfillments(first: 2) {
+    fulfillments(first: 10) {
       nodes {
         createdAt
-        estimatedDeliveryAt
         latestShipmentStatus
         status
         trackingInformation {
@@ -19,24 +18,26 @@ export const ORDER_SUMMARY_FRAGMENT = gql(`#graphql
           number
           url
         }
-        events(first: 10, reverse: true) {
+        events(first: 10, sortKey: HAPPENED_AT) {
+          nodes {
+            happenedAt
+            status
+          }
+        }
+        recentEvents: events(last: 5, sortKey: HAPPENED_AT) {
           nodes {
             happenedAt
             status
           }
         }
       }
+      pageInfo {
+        hasNextPage
+      }
     }
     id
     name
     number
-    previewLineItems: lineItems(first: 10) {
-      nodes {
-        quantity
-        title
-        variantTitle
-      }
-    }
     processedAt
     returns(first: 5) {
       nodes {
@@ -181,7 +182,7 @@ export const ORDER_FRAGMENT = gql(
       }
       hasEditableLineItems
     }
-    requestedOrderEdits(first: 5) {
+    requestedOrderEdits(last: 5) {
       nodes {
         id
         status
@@ -231,7 +232,6 @@ export const ORDER_FRAGMENT = gql(
       }
       id
       kind
-      processedAt
       status
       transactionAmount {
         presentmentMoney {

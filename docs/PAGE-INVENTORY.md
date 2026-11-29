@@ -57,6 +57,7 @@ action does not link to `/checkout/address` yet.
 | Login / register gate | `/login`                                  | Header Account, cart Sign in, account redirects                                               |
 | Shopify sign-in       | `/account/login?return_to=…&login_hint=…` | Generated when the gate submits; Hydrogen OAuth handoff, not a page                           |
 | Sign-in failed        | `/account/sign-in-failed`                 | Shopify redirect after a failed sign-in                                                       |
+| Public order tracking | `/track`                                  | Orders empty state "Track an order"; `noindex`, form returns the unavailable state            |
 | Account overview      | `/account`                                | Account links while signed in; signed out redirects to `/login?return_to=%2Faccount`          |
 | Orders                | `/account/orders`                         | Account navigation; order cards with fulfillment, cancellation and return state               |
 | Order detail          | `/account/orders/[id]`                    | An order in the orders list; progress, items, totals, payment trail, cancellation and returns |
@@ -121,4 +122,3 @@ Shopify policies:
 
 - OTP, password and new-user registration screens; Shopify's hosted flow owns them
 - A storefront payment page
-- Order confirmation, tracking, cancellation, returns and wallet pages

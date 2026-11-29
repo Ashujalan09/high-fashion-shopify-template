@@ -16,14 +16,16 @@ export function OrdersEmpty() {
           Explore the collection and find your first piece.
         </p>
         <Button
-          className="h-12 w-full bg-ink-strong hover:bg-ink-strong/80"
+          className="w-full"
           render={<Link href="/collections/all" />}
+          size="xl"
+          variant="emphasis"
         >
           Discover the Collection
         </Button>
         <p className="type-body-sm text-ink-strong">
           Placed an order as a guest?{" "}
-          <Link className="underline underline-offset-4 hover:opacity-60" href="/track">
+          <Link className="focus-ring underline underline-offset-4 hover:opacity-60" href="/track">
             Track an order
           </Link>
         </p>
@@ -31,7 +33,7 @@ export function OrdersEmpty() {
       <p className="type-body-sm text-ink-muted">
         Need help finding an order?{" "}
         <Link
-          className="text-ink-strong underline underline-offset-4 hover:opacity-60"
+          className="focus-ring text-ink-strong underline underline-offset-4 hover:opacity-60"
           href="/pages/contact-us"
         >
           Contact us

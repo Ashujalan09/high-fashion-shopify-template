@@ -18,7 +18,7 @@ export function SidebarClient({ links }: { links: AccountLink[] }) {
           <Link
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "type-body-sm flex min-h-10 items-center px-3 py-3 transition-colors",
+              "type-body-sm focus-ring flex min-h-10 items-center px-3 py-3 transition-colors",
               isActive
                 ? "bg-ink-strong text-inverse"
                 : "text-ink hover:bg-surface hover:text-ink-strong",

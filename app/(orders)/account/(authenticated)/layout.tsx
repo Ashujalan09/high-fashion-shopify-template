@@ -4,7 +4,7 @@ import { type ReactNode, Suspense } from "react";
 
 import { ACCOUNT_LINKS } from "@/components/account/links";
 import { AccountMobileMenu } from "@/components/account/mobile-menu";
-import { AccountSidebar } from "@/components/account/sidebar";
+import { SidebarClient } from "@/components/account/sidebar-client";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,7 +29,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
               <AccountLabel />
             </Suspense>
             <Suspense fallback={<SidebarSkeleton />}>
-              <AccountSidebar links={ACCOUNT_LINKS} />
+              <SidebarClient links={ACCOUNT_LINKS} />
             </Suspense>
             <div className="grid gap-6">
               <hr className="border-rule" />
@@ -89,7 +89,7 @@ function AccountLabelSkeleton() {
 function SidebarSkeleton() {
   return (
     <div className="flex flex-col gap-1">
-      {Array.from({ length: 7 }).map((_, index) => (
+      {Array.from({ length: ACCOUNT_LINKS.length }).map((_, index) => (
         <Skeleton className="h-10 w-full rounded-none" key={index} />
       ))}
     </div>

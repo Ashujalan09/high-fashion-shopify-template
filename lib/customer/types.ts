@@ -3,11 +3,7 @@ import type { CustomerAddressInput as ShopifyCustomerAddressInput } from "@shopi
 import type { Image } from "@/lib/media/types";
 import type { Money } from "@/lib/money/types";
 import type { PageInfo } from "@/lib/pagination/types";
-import type {
-  ReturnNonReturnableSummary,
-  ReturnSelectedOption,
-  ReturnSummary,
-} from "@/lib/returns/types";
+import type { ReturnNonReturnableSummary, ReturnSummary } from "@/lib/returns/types";
 
 export interface AccountActionResult {
   error?: string;
@@ -32,32 +28,29 @@ export interface CustomerProfile {
   phoneNumber: string | null;
 }
 
-export interface OrderLinePreview {
-  quantity: number;
-  title: string;
-  variantTitle: string | null;
-}
-
 export interface OrderFulfillmentEvent {
   happenedAt: string;
   status: string;
 }
 
-export interface OrderFulfillment {
+export interface OrderShipmentTracking {
   carrier: string | null;
+  number: string | null;
+  url: string | null;
+}
+
+export interface OrderFulfillment {
   createdAt: string;
-  estimatedDeliveryAt: string | null;
   events: OrderFulfillmentEvent[];
   latestShipmentStatus: string | null;
+  recentEvents: OrderFulfillmentEvent[];
   status: string | null;
-  trackingNumber: string | null;
-  trackingUrl: string | null;
+  tracking: OrderShipmentTracking[];
 }
 
 export interface OrderLineItem {
   id: string;
   image: Image | null;
-  options: ReturnSelectedOption[];
   productId: string | null;
   quantity: number;
   title: string;
@@ -79,10 +72,10 @@ export interface CustomerOrderSummary {
   financialStatus: string | null;
   fulfillmentStatus: string;
   fulfillments: OrderFulfillment[];
+  fulfillmentsTruncated: boolean;
   id: string;
   name: string;
   number: number;
-  previewLineItems: OrderLinePreview[];
   processedAt: string;
   returns: CustomerOrderReturn[];
   statusPageUrl: string;
@@ -136,7 +129,6 @@ export interface OrderTransaction {
 
 export interface CustomerOrder extends Omit<CustomerOrderSummary, "returns"> {
   cancelReason: string | null;
-  createdAt: string;
   discounts: OrderDiscount[];
   editableLineItems: OrderEditableLineItem[];
   hasEditableLineItems: boolean;

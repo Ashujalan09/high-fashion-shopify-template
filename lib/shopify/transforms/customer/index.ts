@@ -14,7 +14,6 @@ import type {
   OrderTransaction,
 } from "@/lib/customer/types";
 import type { Money } from "@/lib/money/types";
-import type { ReturnSelectedOption } from "@/lib/returns/types";
 import type {
   ShopifyCustomerAddress,
   ShopifyCustomerProfile,
@@ -59,20 +58,23 @@ export function transformCustomerAddress(
 }
 
 function transformFulfillment(fulfillment: ShopifyFulfillment): OrderFulfillment {
-  const tracking = fulfillment.trackingInformation[0];
-
   return {
-    carrier: tracking?.company ?? null,
     createdAt: fulfillment.createdAt,
-    estimatedDeliveryAt: fulfillment.estimatedDeliveryAt ?? null,
     events: fulfillment.events.nodes.map((event) => ({
       happenedAt: event.happenedAt,
       status: event.status,
     })),
     latestShipmentStatus: fulfillment.latestShipmentStatus ?? null,
+    recentEvents: fulfillment.recentEvents.nodes.map((event) => ({
+      happenedAt: event.happenedAt,
+      status: event.status,
+    })),
     status: fulfillment.status ?? null,
-    trackingNumber: tracking?.number ?? null,
-    trackingUrl: tracking?.url ?? null,
+    tracking: fulfillment.trackingInformation.map((tracking) => ({
+      carrier: tracking.company ?? null,
+      number: tracking.number ?? null,
+      url: tracking.url ?? null,
+    })),
   };
 }
 
@@ -82,14 +84,10 @@ export function transformOrderSummary(order: ShopifyOrderSummary): CustomerOrder
     financialStatus: order.financialStatus ?? null,
     fulfillmentStatus: order.fulfillmentStatus,
     fulfillments: order.fulfillments.nodes.map(transformFulfillment),
+    fulfillmentsTruncated: order.fulfillments.pageInfo.hasNextPage,
     id: order.id,
     name: order.name,
     number: order.number,
-    previewLineItems: order.previewLineItems.nodes.map((item) => ({
-      quantity: item.quantity,
-      title: item.title,
-      variantTitle: item.variantTitle ?? null,
-    })),
     processedAt: order.processedAt,
     returns: order.returns.nodes.map((entry) => ({
       createdAt: entry.createdAt ?? null,
@@ -102,17 +100,10 @@ export function transformOrderSummary(order: ShopifyOrderSummary): CustomerOrder
   };
 }
 
-function transformLineItemOptions(
-  options: ShopifyLineItem["variantOptions"],
-): ReturnSelectedOption[] {
-  return options?.map((option) => ({ name: option.name, value: option.value })) ?? [];
-}
-
 function transformLineItem(item: ShopifyLineItem): OrderLineItem {
   return {
     id: item.id,
     image: transformImage(item.image),
-    options: transformLineItemOptions(item.variantOptions),
     productId: item.productId ?? null,
     quantity: item.quantity,
     title: item.title,
@@ -183,7 +174,6 @@ export function transformOrder(order: ShopifyOrder): CustomerOrder {
   return {
     ...transformOrderSummary(order),
     cancelReason: order.cancelReason ?? null,
-    createdAt: order.createdAt,
     discounts: order.discountApplications.nodes.map(transformOrderDiscount),
     editableLineItems: order.requestedEditInformation.editableLineItems.nodes.map((item) => ({
       lineItemId: item.lineItem.id,

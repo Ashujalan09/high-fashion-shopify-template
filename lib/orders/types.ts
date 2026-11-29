@@ -1,3 +1,5 @@
+import type { OrderShipmentTracking } from "@/lib/customer/types";
+
 export type OrderStage = "cancelled" | "delivered" | "dispatched" | "packed" | "processing";
 
 export type TrackingStepState = "complete" | "current" | "upcoming";
@@ -29,20 +31,16 @@ export type OrderCancellation =
   | { status: "available"; refund: CancellationRefund }
   | { status: "cancelled" }
   | { status: "closed" }
-  | { status: "declined"; requestId: string }
-  | { status: "pending"; requestId: string };
+  | { status: "declined" }
+  | { status: "pending" };
 
 export interface OrderTrackingView {
   cancellation: OrderCancellation;
-  carrier: string | null;
-  deliveredAt: string | null;
-  dispatchedAt: string | null;
   stage: OrderStage;
   statusDetail: string;
   statusTitle: string;
   steps: TrackingStep[];
-  trackingNumber: string | null;
-  trackingUrl: string | null;
+  tracking: OrderShipmentTracking[];
 }
 
 export type OrderCancellationResult =

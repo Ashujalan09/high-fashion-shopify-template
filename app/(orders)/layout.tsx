@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { CartUI } from "@/components/cart/cart-ui";
 import { BrandBar } from "@/components/shell/brand-bar";
 
 export default function OrdersLayout({ children }: { children: ReactNode }) {
@@ -9,6 +10,7 @@ export default function OrdersLayout({ children }: { children: ReactNode }) {
       <main className="flex min-w-0 flex-1 flex-col" id="main-content">
         {children}
       </main>
+      <CartUI />
     </>
   );
 }

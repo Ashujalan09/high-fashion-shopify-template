@@ -1,7 +1,9 @@
 "use server";
 
+import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
+import { isOrderCancellationAvailable } from "@/lib/orders";
 import type {
   OrderCancellationResult,
   OrderLookupFieldErrors,
@@ -23,7 +25,7 @@ const lookupSchema = z.strictObject({
 
 function formValue(formData: FormData, key: string): string {
   const value = formData.get(key);
-  return typeof value === "string" ? value : "";
+  return typeof value === "string" ? value.trim() : "";
 }
 
 export async function cancelOrderAction(input: {
@@ -32,22 +34,27 @@ export async function cancelOrderAction(input: {
   const parsed = cancellationSchema.safeParse(input);
   if (!parsed.success) return { status: "unavailable" };
 
-  const order = await fetchCustomerOrder(parsed.data.orderId);
-  if (!order || order.cancelledAt) return { status: "unavailable" };
-  if (order.requestedEdits.some((request) => request.status === "REQUESTED")) {
-    return { status: "unavailable" };
-  }
-  if (!order.hasEditableLineItems || order.editableLineItems.length === 0) {
-    return { status: "unavailable" };
-  }
+  try {
+    const order = await fetchCustomerOrder(parsed.data.orderId);
+    if (!order || !isOrderCancellationAvailable(order)) return { status: "unavailable" };
 
-  const result = await requestCustomerOrderCancellation(order.id, order.editableLineItems);
-  if (result.errors.length > 0) {
-    return { status: "error", message: result.errors[0].message };
-  }
-  if (!result.requestId) return { status: "unavailable" };
+    const result = await requestCustomerOrderCancellation(order.id, order.editableLineItems);
+    if (result.errors.length > 0 || !result.requestId) {
+      return {
+        status: "error",
+        message: "We could not start this cancellation. Try again, or contact support.",
+      };
+    }
 
-  return { status: "requested" };
+    return { status: "requested" };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("orders.cancellation.failed", error);
+    return {
+      status: "error",
+      message: "We could not reach Shopify. Try again in a moment.",
+    };
+  }
 }
 
 export async function lookupOrderAction(

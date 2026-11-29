@@ -1,10 +1,12 @@
-import { shopConfig } from "@/lib/config";
+import { formatOrderDate } from "@/lib/customer";
 import type {
   CustomerOrder,
-  CustomerOrderListRow,
+  CustomerOrderSummary,
   OrderFulfillment,
+  OrderShipmentTracking,
   OrderTransaction,
 } from "@/lib/customer/types";
+import type { Money } from "@/lib/money/types";
 import type {
   CancellationRefund,
   OrderCancellation,
@@ -23,11 +25,13 @@ const DISPATCH_STATUSES = new Set([
   "LABEL_PURCHASED",
   "OUT_FOR_DELIVERY",
 ]);
+const NO_REFUND_STATUSES = new Set(["EXPIRED", "REFUNDED", "VOIDED"]);
 
 export const ORDER_CAPABILITIES = {
   addressChange: "unavailable",
   cancellation: "available",
   invoices: "unavailable",
+  lookup: "unavailable",
   returns: "available",
 } as const satisfies Record<string, "available" | "unavailable">;
 
@@ -35,14 +39,6 @@ export type OrderCapability = keyof typeof ORDER_CAPABILITIES;
 
 export function isOrderCapabilityAvailable(capability: OrderCapability): boolean {
   return ORDER_CAPABILITIES[capability] === "available";
-}
-
-export function formatOrderDate(iso: string): string {
-  return new Intl.DateTimeFormat(shopConfig.localization.locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
 }
 
 function humanizeCancelReason(reason: string): string {
@@ -57,7 +53,7 @@ function humanizeCancelReason(reason: string): string {
   return labels[reason] ?? "Cancelled";
 }
 
-const PAYMENT_KINDS = new Set(["AUTHORIZATION", "CAPTURE", "SALE"]);
+const PAYMENT_KINDS = new Set(["CAPTURE", "SALE"]);
 
 const PAYMENT_TYPE_LABELS: Record<string, string> = {
   ACH: "Bank transfer",
@@ -112,9 +108,24 @@ function getGiftCardLabel(payments: OrderTransaction[]): string {
   return `Gift cards ${last4s.map((last4) => `••••${last4}`).join(", ")}`;
 }
 
+function isDelivered(fulfillment: OrderFulfillment): boolean {
+  return (
+    DELIVERED_STATUSES.has(fulfillment.latestShipmentStatus ?? "") ||
+    fulfillment.recentEvents.some((event) => DELIVERED_STATUSES.has(event.status))
+  );
+}
+
+function isDispatched(fulfillment: OrderFulfillment): boolean {
+  return (
+    fulfillment.tracking.length > 0 ||
+    DISPATCH_STATUSES.has(fulfillment.latestShipmentStatus ?? "") ||
+    fulfillment.events.some((event) => DISPATCH_STATUSES.has(event.status))
+  );
+}
+
 function findDeliveredAt(fulfillments: OrderFulfillment[]): string | null {
   const events = fulfillments.flatMap((fulfillment) =>
-    fulfillment.events.filter((event) => DELIVERED_STATUSES.has(event.status)),
+    fulfillment.recentEvents.filter((event) => DELIVERED_STATUSES.has(event.status)),
   );
   if (events.length === 0) return null;
   return events.reduce(
@@ -128,10 +139,7 @@ function findDispatchedAt(fulfillments: OrderFulfillment[]): string | null {
     fulfillment.events.filter((event) => DISPATCH_STATUSES.has(event.status)),
   );
   if (events.length === 0) {
-    return (
-      fulfillments.find((fulfillment) => fulfillment.trackingNumber || fulfillment.trackingUrl)
-        ?.createdAt ?? null
-    );
+    return fulfillments.find((fulfillment) => fulfillment.tracking.length > 0)?.createdAt ?? null;
   }
   return events.reduce(
     (earliest, event) =>
@@ -140,30 +148,22 @@ function findDispatchedAt(fulfillments: OrderFulfillment[]): string | null {
   );
 }
 
-export function getOrderStage(order: CustomerOrder | CustomerOrderListRow): OrderStage {
+type OrderStageSource = Pick<
+  CustomerOrderSummary,
+  "cancelledAt" | "fulfillments" | "fulfillmentsTruncated"
+>;
+
+export function getOrderStage(order: OrderStageSource): OrderStage {
   if (order.cancelledAt) return "cancelled";
 
-  const fulfillments = order.fulfillments;
-  if (
-    findDeliveredAt(fulfillments) ||
-    fulfillments.some((fulfillment) =>
-      DELIVERED_STATUSES.has(fulfillment.latestShipmentStatus ?? ""),
-    )
-  ) {
-    return "delivered";
-  }
+  const fulfillments = order.fulfillments.filter(
+    (fulfillment) => fulfillment.status !== "RESTOCKED",
+  );
+  if (fulfillments.length === 0) return "processing";
 
-  if (fulfillments.length > 0) {
-    const dispatched = fulfillments.some(
-      (fulfillment) =>
-        Boolean(fulfillment.trackingNumber || fulfillment.trackingUrl) ||
-        DISPATCH_STATUSES.has(fulfillment.latestShipmentStatus ?? "") ||
-        fulfillment.events.some((event) => DISPATCH_STATUSES.has(event.status)),
-    );
-    return dispatched ? "dispatched" : "packed";
-  }
+  if (!order.fulfillmentsTruncated && fulfillments.every(isDelivered)) return "delivered";
 
-  return "processing";
+  return fulfillments.some(isDispatched) ? "dispatched" : "packed";
 }
 
 function buildSteps(stage: OrderStage): TrackingStep[] {
@@ -193,7 +193,8 @@ function buildSteps(stage: OrderStage): TrackingStep[] {
 function getStatusCopy(stage: OrderStage, order: CustomerOrder): { detail: string; title: string } {
   const deliveredAt = findDeliveredAt(order.fulfillments);
   const dispatchedAt = findDispatchedAt(order.fulfillments);
-  const carrier = order.fulfillments.find((fulfillment) => fulfillment.carrier)?.carrier ?? null;
+  const carrier =
+    order.fulfillments.flatMap((fulfillment) => fulfillment.tracking)[0]?.carrier ?? null;
 
   if (stage === "cancelled") {
     const cancelledAt = order.cancelledAt ? formatOrderDate(order.cancelledAt) : null;
@@ -267,7 +268,7 @@ function withOutstanding(note: string, outstanding: number): string {
     : note;
 }
 
-export function getCancellationRefund(order: CustomerOrder, now = new Date()): CancellationRefund {
+function getCancellationRefund(order: CustomerOrder, now = new Date()): CancellationRefund {
   const paid = Number(order.payment.paid.amount);
   const outstanding = Number(order.payment.outstanding.amount);
   const payments = getOrderPayments(order);
@@ -287,6 +288,19 @@ export function getCancellationRefund(order: CustomerOrder, now = new Date()): C
   const hasStoreCredit = storeCreditPayments.length > 0;
   const withinCardWindow =
     now.getTime() - new Date(order.processedAt).getTime() <= CANCELLATION_WINDOW_MS;
+
+  if (
+    NO_REFUND_STATUSES.has(order.payment.status ?? "") ||
+    NO_REFUND_STATUSES.has(order.financialStatus ?? "")
+  ) {
+    return {
+      cta: "Request Cancellation",
+      destination: "No refund due",
+      kind: "none",
+      note: "The payment on this order has already been refunded or voided. Cancelling it does not refund anything further.",
+      timing: null,
+    };
+  }
 
   if (order.payment.status === "AUTHORIZED" || order.financialStatus === "AUTHORIZED") {
     return {
@@ -397,84 +411,65 @@ export function getCancellationRefund(order: CustomerOrder, now = new Date()): C
   };
 }
 
-export function getOrderCancellation(order: CustomerOrder, now = new Date()): OrderCancellation {
+export function getCancellableTotal(order: CustomerOrder): Money {
+  const amount = order.editableLineItems.reduce((total, editable) => {
+    const line = order.lineItems.find((item) => item.id === editable.lineItemId);
+    if (!line?.totalPrice) return total;
+    const unit = Number(line.totalPrice.amount) / Math.max(line.quantity, 1);
+    return total + unit * editable.quantity;
+  }, 0);
+
+  return {
+    amount: String(Math.round(amount)),
+    currencyCode: order.totalPrice.currencyCode,
+  };
+}
+
+export function isOrderCancellationAvailable(order: CustomerOrder): boolean {
+  return (
+    !order.cancelledAt &&
+    order.hasEditableLineItems &&
+    order.editableLineItems.length > 0 &&
+    !order.requestedEdits.some((request) => request.status === "REQUESTED")
+  );
+}
+
+function getOrderCancellation(order: CustomerOrder, now = new Date()): OrderCancellation {
   if (order.cancelledAt) return { status: "cancelled" };
 
-  const pending = order.requestedEdits.find((request) => request.status === "REQUESTED");
-  if (pending) return { status: "pending", requestId: pending.id };
+  if (order.requestedEdits.some((request) => request.status === "REQUESTED")) {
+    return { status: "pending" };
+  }
 
   if (order.hasEditableLineItems) {
     return { status: "available", refund: getCancellationRefund(order, now) };
   }
 
-  const declined = order.requestedEdits.find((request) => request.status === "DECLINED");
-  if (declined) return { status: "declined", requestId: declined.id };
+  if (order.requestedEdits.some((request) => request.status === "DECLINED")) {
+    return { status: "declined" };
+  }
 
   return { status: "closed" };
 }
 
-export function getTrackingDetails(order: CustomerOrder): {
-  carrier: string | null;
-  trackingNumber: string | null;
-  trackingUrl: string | null;
-} {
-  for (const fulfillment of order.fulfillments) {
-    if (fulfillment.carrier || fulfillment.trackingNumber || fulfillment.trackingUrl) {
-      return {
-        carrier: fulfillment.carrier,
-        trackingNumber: fulfillment.trackingNumber,
-        trackingUrl: fulfillment.trackingUrl ?? order.statusPageUrl,
-      };
-    }
-  }
-
-  return { carrier: null, trackingNumber: null, trackingUrl: null };
+function getTrackingDetails(order: CustomerOrder): OrderShipmentTracking[] {
+  return order.fulfillments.flatMap((fulfillment) => fulfillment.tracking);
 }
 
 export function buildOrderTrackingView(order: CustomerOrder, now = new Date()): OrderTrackingView {
   const stage = getOrderStage(order);
   const status = getStatusCopy(stage, order);
-  const tracking = getTrackingDetails(order);
 
   return {
     cancellation: getOrderCancellation(order, now),
-    carrier: tracking.carrier,
-    deliveredAt: findDeliveredAt(order.fulfillments),
-    dispatchedAt: findDispatchedAt(order.fulfillments),
     stage,
     statusDetail: status.detail,
     statusTitle: status.title,
     steps: buildSteps(stage),
-    trackingNumber: tracking.trackingNumber,
-    trackingUrl: tracking.trackingUrl,
+    tracking: getTrackingDetails(order),
   };
 }
 
-export function getOrderItemSummary(order: CustomerOrderListRow): string {
-  const first = order.lineItems[0];
-  const countLabel = `${order.totalQuantity}${order.lineItemsTruncated ? "+" : ""} ${
-    order.totalQuantity === 1 ? "item" : "items"
-  }`;
-  if (!first) return countLabel;
-
-  const variant =
-    first.variantOptions.length > 0
-      ? first.variantOptions.map((option) => option.value).join(" / ")
-      : first.variantTitle;
-
-  const line = variant ? `${first.title} · ${variant}` : first.title;
-  if (order.totalQuantity <= 1) return line;
-  return `${countLabel} · ${line}`;
-}
-
-export function getOrderDeliveredAt(order: CustomerOrder | CustomerOrderListRow): string | null {
+export function getOrderDeliveredAt(order: OrderStageSource): string | null {
   return findDeliveredAt(order.fulfillments);
-}
-
-export function getOrderStageLabel(stage: OrderStage): string {
-  if (stage === "cancelled") return "Cancelled";
-  if (stage === "delivered") return "Delivered";
-  if (stage === "dispatched") return "Dispatched";
-  if (stage === "packed") return "Packed";
-  return "Preparing";
 }

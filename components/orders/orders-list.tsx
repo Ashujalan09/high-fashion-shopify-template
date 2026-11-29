@@ -1,3 +1,5 @@
+import { cn } from "cn";
+
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import type { CustomerOrderListRow } from "@/lib/customer/types";
@@ -24,38 +26,37 @@ export function OrdersList({ orders, pageInfo }: OrdersListProps) {
       </ul>
       <p className="type-body-sm text-ink-muted">
         Showing {orders.length} {orders.length === 1 ? "order" : "orders"}
-        {pageInfo.hasNextPage ? "" : " · End of list"}
       </p>
       {hasPages ? (
-        <nav aria-label="Order pages" className="flex items-center justify-between gap-4">
+        <nav
+          aria-label="Order pages"
+          className={cn(
+            "flex items-center justify-between gap-4",
+            !pageInfo.hasPreviousPage && "justify-end",
+          )}
+        >
           {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
             <Button
-              className="border-ink-strong text-ink-strong"
               render={
                 <Link href={`/account/orders?before=${encodeURIComponent(pageInfo.startCursor)}`} />
               }
               size="sm"
-              variant="outline"
+              variant="outlineStrong"
             >
               Newer
             </Button>
-          ) : (
-            <span />
-          )}
+          ) : null}
           {pageInfo.hasNextPage && pageInfo.endCursor ? (
             <Button
-              className="border-ink-strong text-ink-strong"
               render={
                 <Link href={`/account/orders?after=${encodeURIComponent(pageInfo.endCursor)}`} />
               }
               size="sm"
-              variant="outline"
+              variant="outlineStrong"
             >
               Older
             </Button>
-          ) : (
-            <span />
-          )}
+          ) : null}
         </nav>
       ) : null}
     </div>

@@ -24,6 +24,9 @@ interface CancelOrderDialogProps {
   refund: CancellationRefund;
 }
 
+const TEXT_LINK_CLASS =
+  "type-body-sm focus-ring inline-flex min-h-9 items-center justify-center text-ink-strong hover:underline";
+
 export function CancelOrderDialog({
   amount,
   email,
@@ -45,25 +48,25 @@ export function CancelOrderDialog({
         ? "This order can no longer be cancelled online. Contact support for help."
         : null;
 
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      setResult(null);
+      router.refresh();
+    }
+  }
+
   function handleRequest() {
     startTransition(async () => {
-      const next = await cancelOrderAction({ orderId });
-      setResult(next);
-      if (next.status === "requested") router.refresh();
+      setResult(await cancelOrderAction({ orderId }));
     });
   }
 
   return (
-    <Dialog
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) setResult(null);
-      }}
-      open={open}
-    >
+    <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogTrigger
         render={
-          <Button className="h-12 w-full border-ink-strong text-ink-strong" variant="outline">
+          <Button className="w-full" size="xl" variant="outlineStrong">
             Cancel Order
           </Button>
         }
@@ -74,18 +77,20 @@ export function CancelOrderDialog({
         showCloseButton={false}
       >
         <div className="flex justify-end">
-          <DialogClose className="type-body-sm flex min-h-9 items-center text-ink-strong hover:underline">
+          <DialogClose className="type-body-sm focus-ring flex min-h-9 items-center text-ink-strong hover:underline">
             Close
           </DialogClose>
         </div>
 
         {isRequested ? (
           <>
-            <DialogTitle className="type-h2 text-ink-strong">Cancellation requested</DialogTitle>
+            <DialogTitle autoFocus className="type-h2 text-ink-strong" tabIndex={-1}>
+              Cancellation requested
+            </DialogTitle>
             <DialogDescription className="type-body-sm text-ink-muted">
               Order reference: {orderName}
             </DialogDescription>
-            <p className="type-body-sm text-ink-strong">
+            <p className="type-body-sm text-ink-strong" role="status">
               We’ve sent your request to cancel the eligible items on this order. Our team will
               review it and email you the outcome.{" "}
               {refund.kind === "none"
@@ -97,15 +102,12 @@ export function CancelOrderDialog({
             <div className="grid gap-3">
               <DialogClose
                 render={
-                  <Button className="h-12 w-full bg-ink-strong hover:bg-ink-strong/80">
+                  <Button className="w-full" size="xl" variant="emphasis">
                     Back to order
                   </Button>
                 }
               />
-              <Link
-                className="type-body-sm inline-flex min-h-9 items-center justify-center text-ink-strong hover:underline"
-                href="/pages/contact-us"
-              >
+              <Link className={TEXT_LINK_CLASS} href="/pages/contact-us">
                 Contact support
               </Link>
             </div>
@@ -118,7 +120,7 @@ export function CancelOrderDialog({
             </DialogDescription>
             {refund.timing ? <p className="type-body-sm text-ink-strong">{refund.timing}</p> : null}
             <div className="grid gap-2 border border-ink-strong p-4">
-              <p className="type-h4 text-ink-strong">Order total: {amount}</p>
+              <p className="type-h4 text-ink-strong">Eligible amount: {amount}</p>
               <p className="type-body-sm text-ink-strong">
                 {isNoRefund ? refund.destination : `Refund destination: ${refund.destination}`}
               </p>
@@ -144,20 +146,18 @@ export function CancelOrderDialog({
             ) : null}
             <div className="grid gap-3">
               <Button
-                className="h-12 w-full bg-ink-strong hover:bg-ink-strong/80"
+                className="w-full"
                 disabled={isPending}
                 onClick={handleRequest}
+                size="xl"
                 type="button"
+                variant="emphasis"
               >
                 {isPending ? "Sending request…" : refund.cta}
               </Button>
               <DialogClose
                 render={
-                  <Button
-                    className="h-12 w-full border-ink-strong text-ink-strong"
-                    type="button"
-                    variant="outline"
-                  >
+                  <Button className="w-full" size="xl" type="button" variant="outlineStrong">
                     Keep My Order
                   </Button>
                 }

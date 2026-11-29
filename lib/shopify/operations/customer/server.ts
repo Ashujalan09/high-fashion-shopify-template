@@ -571,12 +571,7 @@ export async function requestCustomerOrderCancellation(
     operation: "orderRequestEdit",
     returnTo: `/account/orders/${encodeURIComponent(orderId)}`,
     variables: {
-      lineItems: {
-        removals: removals.map((removal) => ({
-          lineItemId: removal.lineItemId,
-          quantity: removal.quantity,
-        })),
-      },
+      lineItems: { removals },
       orderId,
     },
   });
@@ -586,7 +581,7 @@ export async function requestCustomerOrderCancellation(
     return { errors: [{ message: "Shopify returned no cancellation request." }], requestId: null };
 
   return {
-    errors: toUserErrors(payload.userErrors ?? []),
+    errors: toUserErrors(payload.userErrors),
     requestId: payload.requestedOrderEdit?.id ?? null,
   };
 }

@@ -26,7 +26,7 @@ export function AccountMobileMenu({ links, signOut }: AccountMobileMenuProps) {
       <button
         aria-controls="account-menu"
         aria-expanded={isOpen}
-        className="type-body-sm min-h-9 w-fit cursor-pointer text-left text-ink-strong"
+        className="type-body-sm focus-ring min-h-9 w-fit cursor-pointer text-left text-ink-strong"
         onClick={() => setIsOpen((current) => !current)}
         type="button"
       >
@@ -41,8 +41,8 @@ export function AccountMobileMenu({ links, signOut }: AccountMobileMenuProps) {
               aria-current={isActive ? "page" : undefined}
               className={
                 isActive
-                  ? "type-body-sm flex min-h-10 items-center bg-ink-strong px-3 py-3 text-inverse"
-                  : "type-body-sm flex min-h-10 items-center px-3 py-3 text-ink hover:bg-surface"
+                  ? "type-body-sm focus-ring flex min-h-10 items-center bg-ink-strong px-3 py-3 text-inverse"
+                  : "type-body-sm focus-ring flex min-h-10 items-center px-3 py-3 text-ink hover:bg-surface"
               }
               href={link.href}
               key={link.href}
