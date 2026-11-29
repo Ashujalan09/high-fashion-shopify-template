@@ -26,6 +26,7 @@ export function OrdersList({ orders, pageInfo }: OrdersListProps) {
       </ul>
       <p className="type-body-sm text-ink-muted">
         Showing {orders.length} {orders.length === 1 ? "order" : "orders"}
+        {!pageInfo.hasNextPage && !pageInfo.hasPreviousPage ? " · End of list" : ""}
       </p>
       {hasPages ? (
         <nav

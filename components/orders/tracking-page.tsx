@@ -37,7 +37,7 @@ export function TrackingPage({ email, order, view }: TrackingPageProps) {
             <Link className={TEXT_LINK_CLASS} href="/account/orders">
               Back to my orders
             </Link>
-            <h1 className="type-h2 text-ink-strong">Track your order</h1>
+            <h1 className="type-h3 text-ink-strong">Track your order</h1>
             <p className="type-body-sm text-ink-muted">Order reference: {order.name}</p>
           </div>
           <div className="grid gap-4">
@@ -118,13 +118,13 @@ function StageBox({ order, view }: { order: CustomerOrder; view: OrderTrackingVi
   if (view.stage === "packed") {
     return (
       <section className="grid gap-3 border border-ink-strong p-5">
-        <h3 className="type-h4 text-ink-strong">Dispatch lock notice</h3>
+        <h3 className="type-h4 text-ink-strong">Changes are no longer available</h3>
         <p className="type-body-sm text-ink-muted">
           This order is locked for dispatch. The shipping address can no longer be modified and the
           order can no longer be cancelled.
         </p>
         <p className="type-body-sm text-ink-muted">
-          Contact support if you need help with this order.
+          Courier tracking will update after the first scan.
         </p>
       </section>
     );
@@ -190,64 +190,89 @@ function ReturnPanel({
   const nonReturnableMessage = order.nonReturnableSummary
     ? getNonReturnableMessage(order.nonReturnableSummary.reasons)
     : null;
+  const windowExpired = order.nonReturnableSummary?.reasons.includes("RETURN_WINDOW_EXPIRED");
 
   return (
     <section className="grid gap-3 border border-ink-strong p-5">
-      <h3 className="type-h4 text-ink-strong">Return eligibility</h3>
-      {hasReturns ? (
-        <ul className="grid gap-2">
-          {order.returns.map((request) => (
-            <li className="flex flex-wrap items-center justify-between gap-2" key={request.id}>
-              <span className="type-body-sm text-ink">
-                {request.name} · {getReturnStatusLabel(request.status)}
-              </span>
-              <Link
-                className={TEXT_LINK_CLASS}
-                href={`/returns/${encodedOrderId}/request/${encodeURIComponent(request.id)}`}
-              >
-                View return
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {canRequest ? (
+      {!hasReturns && !canRequest && windowExpired ? (
         <>
-          <h4 className="type-h4 text-ink-strong">
-            {hasReturns ? "Return another item" : "Return window open"}
-          </h4>
+          <h3 className="type-h4 text-ink-strong">Return window closed</h3>
           <p className="type-body-sm text-ink-muted">
-            You can request a return while this order is within the return window. Eligibility is
-            subject to the Returns & Exchange policy.
+            The return window for this order has ended. A return can no longer be requested online.
+          </p>
+          <Button className="w-full" disabled size="xl" type="button" variant="secondary">
+            Request Return — Unavailable
+          </Button>
+          <p className="type-body-sm text-ink-muted">
+            For an issue with your delivery or item, contact support.
           </p>
           <Button
             className="w-full"
-            render={<Link href={`/returns/${encodedOrderId}`} />}
+            render={<Link href="/pages/contact-us" />}
             size="xl"
             variant="outlineStrong"
           >
-            {hasReturns ? "Request another return" : "Request return"}
+            Contact Support
           </Button>
         </>
-      ) : null}
-      {!hasReturns && !canRequest && order.nonReturnableSummary ? (
+      ) : (
         <>
-          <h4 className="type-h4 text-ink-strong">Returns are not available for this order</h4>
-          <p className="type-body-sm text-ink-muted">
-            {nonReturnableMessage ??
-              "This order is not eligible for return under the current policy."}
-          </p>
+          {hasReturns ? (
+            <ul className="grid gap-2">
+              {order.returns.map((request) => (
+                <li className="flex flex-wrap items-center justify-between gap-2" key={request.id}>
+                  <span className="type-body-sm text-ink">
+                    {request.name} · {getReturnStatusLabel(request.status)}
+                  </span>
+                  <Link
+                    className={TEXT_LINK_CLASS}
+                    href={`/returns/${encodedOrderId}/request/${encodeURIComponent(request.id)}`}
+                  >
+                    View return
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {canRequest ? (
+            <>
+              <h4 className="type-h4 text-ink-strong">
+                {hasReturns ? "Return another item" : "Return window open"}
+              </h4>
+              <p className="type-body-sm text-ink-muted">
+                You can request a return while this order is within the return window. Eligibility
+                is subject to the Returns & Exchange policy.
+              </p>
+              <Button
+                className="w-full"
+                render={<Link href={`/returns/${encodedOrderId}`} />}
+                size="xl"
+                variant="outlineStrong"
+              >
+                {hasReturns ? "Request another return" : "Request Return"}
+              </Button>
+            </>
+          ) : null}
+          {!hasReturns && !canRequest && order.nonReturnableSummary ? (
+            <>
+              <h4 className="type-h4 text-ink-strong">Returns are not available for this order</h4>
+              <p className="type-body-sm text-ink-muted">
+                {nonReturnableMessage ??
+                  "This order is not eligible for return under the current policy."}
+              </p>
+            </>
+          ) : null}
+          {!hasReturns && !canRequest && !order.nonReturnableSummary ? (
+            <p className="type-body-sm text-ink-muted">
+              Return eligibility depends on the items in your order. Contact support and we’ll
+              confirm whether this order can be returned.
+            </p>
+          ) : null}
+          <Link className={TEXT_LINK_CLASS} href="/pages/returns-exchanges">
+            View Returns & Exchange Policy
+          </Link>
         </>
-      ) : null}
-      {!hasReturns && !canRequest && !order.nonReturnableSummary ? (
-        <p className="type-body-sm text-ink-muted">
-          Return eligibility depends on the items in your order. Contact support and we’ll confirm
-          whether this order can be returned.
-        </p>
-      ) : null}
-      <Link className={TEXT_LINK_CLASS} href="/pages/returns-exchanges">
-        View Returns & Exchange Policy
-      </Link>
+      )}
     </section>
   );
 }

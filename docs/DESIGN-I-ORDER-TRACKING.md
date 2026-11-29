@@ -120,11 +120,16 @@ control is either built or absent, so the UI never renders a control that cannot
   designed mismatch alert would claim a lookup that did not run.
 - The orders-list filter is omitted. The Customer Account orders query takes no search argument; the
   deleted filter was client-side over one page, so a dead select is worse than no filter.
-- The two delivered frames collapse into one return-eligibility panel driven by
-  `returnInformation` and `returns`. It lists every return on the order with a View return link,
-  offers Request return while `returnableLineItemCount` is nonzero, and reuses the `lib/returns`
-  non-returnable messages. The policy link is the storefront's `/pages/returns-exchanges`. Shopify
-  exposes returnable line items, not a return-window end date.
+- The two delivered frames split into one return panel driven by `returnInformation` and `returns`.
+  `Return window open` offers `Request Return` while `returnableLineItemCount` is nonzero; a
+  `RETURN_WINDOW_EXPIRED` reason renders `Return window closed` with the disabled
+  `Request Return — Unavailable` and `Contact Support`. Existing returns are listed above either
+  state with a View return link, and the other non-returnable reasons reuse the `lib/returns`
+  messages. The policy link is the storefront's `/pages/returns-exchanges`. Shopify exposes
+  returnable line items, not a return-window end date.
+- The pre-delivery frame's `Estimated dispatch` line has no source: the Customer Account API rejects
+  a delivery-date field and the promise is merchant-owned. The box keeps the tracking copy and
+  Refresh Status, and a courier line appears once a fulfillment carries one.
 - Type roles replace the export's raw line heights: 18/23 for 18/25.2, 14/18 for 14/19.6, 12/16 for
   12/16.8. Controls are 48px, not 47px. The design's 2px list CTA radius normalizes to the 4px
   `rounded-control` primitive.

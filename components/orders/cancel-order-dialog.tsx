@@ -120,7 +120,9 @@ export function CancelOrderDialog({
             </DialogDescription>
             {refund.timing ? <p className="type-body-sm text-ink-strong">{refund.timing}</p> : null}
             <div className="grid gap-2 border border-ink-strong p-4">
-              <p className="type-h4 text-ink-strong">Eligible amount: {amount}</p>
+              <p className="type-h4 text-ink-strong">
+                {isNoRefund ? "Amount affected" : "Refund amount"}: {amount}
+              </p>
               <p className="type-body-sm text-ink-strong">
                 {isNoRefund ? refund.destination : `Refund destination: ${refund.destination}`}
               </p>

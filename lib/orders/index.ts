@@ -233,7 +233,7 @@ function getStatusCopy(stage: OrderStage, order: CustomerOrder): { detail: strin
   }
 
   return {
-    detail: "Your order is confirmed. We’re preparing your items for dispatch.",
+    detail: "Your payment is confirmed. We’re preparing your items for dispatch.",
     title: "Preparing your order",
   };
 }
