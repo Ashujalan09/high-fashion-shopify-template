@@ -147,6 +147,7 @@ async function SearchResults({
               <SearchProductCard
                 key={product.id}
                 loading={index < 4 ? "eager" : "lazy"}
+                priority={index === 0}
                 product={product}
               />
             ))}
@@ -160,9 +161,11 @@ async function SearchResults({
 
 function SearchProductCard({
   loading,
+  priority,
   product,
 }: {
   loading?: "eager" | "lazy";
+  priority?: boolean;
   product: BrowseResults["products"][number];
 }) {
   return (
@@ -170,6 +173,7 @@ function SearchProductCard({
       captionLayout="compact"
       className="[&>div:first-child]:aspect-[348/447]"
       loading={loading}
+      priority={priority}
       product={product}
       showActions={false}
       showSwatches={false}

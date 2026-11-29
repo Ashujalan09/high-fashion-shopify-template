@@ -20,12 +20,13 @@ async function CartRecommendationsContent() {
   if (products.length === 0) return null;
   return (
     <div className={ROW_CLASS}>
-      {products.slice(0, 4).map((product, index) => (
+      {products.slice(0, 4).map((product) => (
         <ProductCard
           captionLayout="row"
           className={CARD_CLASS}
+          imageSizes="(min-width: 1100px) 250px, 181px"
           key={product.id}
-          loading={index === 0 ? "eager" : "lazy"}
+          loading="lazy"
           product={product}
           showActions={false}
           showSwatches={false}

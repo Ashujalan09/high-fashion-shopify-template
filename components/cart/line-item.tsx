@@ -8,6 +8,7 @@ import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { useCart } from "@/lib/cart/client";
+import { cartLineImageUrl } from "@/lib/cart/index";
 import type { CartLine } from "@/lib/cart/types";
 
 import { CartLineForm } from "./line-form";
@@ -23,7 +24,7 @@ export function CartLineItems({ lines }: CartLineItemsProps) {
   return (
     <ul aria-label="Cart items" className="grid gap-8">
       {visibleLines.map((line, index) => (
-        <CartLineItem item={line} key={keys[index]} />
+        <CartLineItem item={line} key={keys[index]} priority={index === 0} />
       ))}
     </ul>
   );
@@ -45,9 +46,10 @@ function getLineRowKeys(lines: CartLine[]) {
 
 interface CartLineItemProps {
   item: CartLine;
+  priority?: boolean;
 }
 
-function CartLineItem({ item }: CartLineItemProps) {
+function CartLineItem({ item, priority }: CartLineItemProps) {
   const isPending = useCart((state) => state.pending.lines.has(item.id));
   const { cost, merchandise, quantity } = item;
   const instructions = "instructions" in item ? item.instructions : undefined;
@@ -86,8 +88,9 @@ function CartLineItem({ item }: CartLineItemProps) {
       alt={image.altText || productTitle}
       className="object-cover"
       fill
-      sizes="100vw"
-      src={image.url}
+      fetchPriority={priority ? "high" : undefined}
+      sizes="123px"
+      src={cartLineImageUrl(image)}
     />
   ) : (
     <ImagePlaceholder className="size-full" />

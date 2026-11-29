@@ -39,6 +39,7 @@ async function Render({
           <ProductCard
             captionLayout="row"
             className="w-[180.75px] shrink-0 snap-start desktop:w-auto desktop:[&>div:first-child]:mx-auto desktop:[&>div:first-child]:h-[447px] desktop:[&>div:first-child]:w-[250px] desktop:[&>div:last-child]:mt-6 desktop:[&>div:last-child]:flex-col desktop:[&>div:last-child]:items-start desktop:[&>div:last-child]:gap-2 desktop:[&>div:last-child]:py-0 desktop:[&>div:last-child_h3_a]:-my-[9px] [&>div:first-child]:aspect-[2/3]"
+            imageSizes="(min-width: 1100px) 250px, 181px"
             key={product.id}
             outOfStockText="Out of stock"
             product={product}

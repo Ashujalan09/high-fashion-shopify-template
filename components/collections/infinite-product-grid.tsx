@@ -4,6 +4,7 @@ import { useCollection } from "@shopify/hydrogen/react";
 import { LoaderCircleIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { CardViewProvider } from "@/components/collections/card-view-provider";
 import { ProductCard, type ProductCardProps } from "@/components/product-card/product-card";
 import { Button } from "@/components/ui/button";
 import { getBrowseSearch } from "@/lib/collections";
@@ -43,7 +44,9 @@ export function InfiniteProductGrid({
   const [announcement, setAnnouncement] = useState("");
   const sentinelRef = useRef<HTMLDivElement>(null);
   const loadingRef = useRef(false);
-  const loadMorePage = useEffectEvent(async () => {
+  const loadMorePage = useEffectEvent(loadMore);
+
+  async function loadMore() {
     // This grid's cursor belongs to the settled browse state; the next state remounts the grid.
     if (isPending || loadingRef.current || !pageInfo.hasNextPage || !pageInfo.endCursor) return;
     loadingRef.current = true;
@@ -71,7 +74,7 @@ export function InfiniteProductGrid({
       setIsLoading(false);
       loadingRef.current = false;
     }
-  });
+  }
 
   // Re-arm the observer per cursor so a sentinel still in view after a page lands triggers the next load.
   const { endCursor, hasNextPage } = pageInfo;
@@ -98,15 +101,17 @@ export function InfiniteProductGrid({
     >
       <h2 className="sr-only">Products</h2>
       <div className={gridClassName}>
-        {children}
-        {additionalProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            outOfStockText="Out of stock"
-            {...cardProps}
-            product={product}
-          />
-        ))}
+        <CardViewProvider>
+          {children}
+          {additionalProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              outOfStockText="Out of stock"
+              {...cardProps}
+              product={product}
+            />
+          ))}
+        </CardViewProvider>
       </div>
 
       <p aria-live="polite" className="sr-only" role="status">
@@ -127,7 +132,7 @@ export function InfiniteProductGrid({
               <span className="type-label text-ink-muted">Loading more products</span>
             </div>
           ) : (
-            <Button onClick={() => void loadMorePage()} size="sm" type="button" variant="outline">
+            <Button onClick={() => void loadMore()} size="sm" type="button" variant="outline">
               Load more
             </Button>
           )}

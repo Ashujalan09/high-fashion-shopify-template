@@ -45,19 +45,14 @@ export function setCardView(view: CardView) {
   try {
     window.localStorage.setItem(STORAGE_KEY, view);
   } catch {
-    // Storage can be unavailable; the attribute below still applies for this page.
+    // Storage can be unavailable; the in-memory cache still drives this tab.
   }
-  document.documentElement.dataset.cardView = view;
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 // The view is presentation only: it changes which caption parts render, never the fetched products.
 export function useCardView(): CardView {
-  const view = useSyncExternalStore(subscribe, read, getServerSnapshot);
-  useEffect(() => {
-    document.documentElement.dataset.cardView = view;
-  }, [view]);
-  return view;
+  return useSyncExternalStore(subscribe, read, getServerSnapshot);
 }
 
 function isCardDensity(value: unknown): value is CardDensity {
@@ -90,7 +85,7 @@ export function setCardDensity(density: CardDensity) {
   try {
     window.localStorage.setItem(DENSITY_STORAGE_KEY, density);
   } catch {
-    // Storage can be unavailable; the attribute below still applies for this page.
+    // Storage can be unavailable; the in-memory cache still drives this tab.
   }
   document.documentElement.dataset.cardDensity = density;
   window.dispatchEvent(new Event(DENSITY_CHANGE_EVENT));

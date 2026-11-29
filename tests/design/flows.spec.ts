@@ -4,12 +4,14 @@ test.describe("shell and commerce flows", () => {
   test("mega menu opens on hover and Escape returns focus", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(500);
-    const trigger = page.locator('nav[aria-label="Menu"] button', { hasText: "Woman" });
-    await trigger.click();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const trigger = page
+      .getByRole("navigation", { name: "Menu" })
+      .getByRole("link", { name: "Woman" });
+    await trigger.hover();
     const panel = page.locator("#nav-panel");
     await expect(panel).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();
   });

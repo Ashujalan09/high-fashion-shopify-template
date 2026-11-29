@@ -1,4 +1,5 @@
 import type { Money } from "@/lib/money/types";
+import { resizedImageUrl } from "@/lib/shopify/transforms/product";
 
 // Store-currency threshold. Update it when the pricing model changes.
 export const FREE_SHIPPING_THRESHOLD = 50_000;
@@ -18,4 +19,10 @@ export function getFreeShippingStatus(
     progress: Math.min(100, (value / FREE_SHIPPING_THRESHOLD) * 100),
     remaining,
   };
+}
+
+// Hydrogen returns merchandise images at their original width while product queries ask Shopify for a
+// bounded one, so an unbounded URL would cache a second copy and make the optimizer fetch the original.
+export function cartLineImageUrl(image: { url: string; width?: number | null }) {
+  return resizedImageUrl(image.url, image.width ?? 0);
 }

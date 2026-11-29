@@ -51,8 +51,9 @@ export default function HomePage() {
             alt=""
             className="object-cover object-[60%_50%] mix-blend-color-burn desktop:object-center"
             fill
-            priority
-            quality={90}
+            fetchPriority="high"
+            loading="eager"
+            preload
             sizes="100vw"
             src="/reference/design-i/home/hero-desktop.jpg"
           />
@@ -100,7 +101,7 @@ export default function HomePage() {
             className="object-cover"
             fill
             quality={90}
-            sizes="100vw"
+            sizes="calc(100vw - 48px)"
             src="/reference/design-i/home/banner.jpg"
           />
         </Link>

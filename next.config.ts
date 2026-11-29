@@ -16,8 +16,8 @@ const nextConfig: NextConfig = {
     ...(isProduction ? {} : { serverActions: { allowedOrigins: tunnelOrigins } }),
   },
   images: {
-    deviceSizes: [1320, 1920],
-    imageSizes: [],
+    deviceSizes: [640, 828, 1080, 1320, 1600, 1920],
+    imageSizes: [96, 128, 200, 256, 355, 400, 512],
     minimumCacheTTL: 31536000,
     qualities: [75, 90],
     remotePatterns: [

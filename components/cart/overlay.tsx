@@ -137,8 +137,8 @@ function FreeShippingProgress({ cart }: { cart: CartData }) {
         role="progressbar"
       >
         <div
-          className="h-px bg-ink transition-[width] duration-(--motion-long) ease-(--ease-standard)"
-          style={{ width: `${progress}%` }}
+          className="h-px w-full origin-left bg-ink transition-transform duration-(--motion-long) ease-(--ease-standard)"
+          style={{ transform: `scaleX(${progress / 100})` }}
         />
       </div>
       <p aria-live="polite" className="type-label text-ink-muted">

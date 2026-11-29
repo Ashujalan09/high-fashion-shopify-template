@@ -27,7 +27,7 @@ import type {
 
 const MAX_IMAGE_WIDTH = 1920;
 
-function resizedImageUrl(url: string, width: number) {
+export function resizedImageUrl(url: string, width: number) {
   if (
     width <= MAX_IMAGE_WIDTH ||
     !/cdn\.shopify\.com|politesocietyshop\.com\/cdn\/shop/.test(url)
@@ -216,6 +216,7 @@ function transformProductCard(
     ),
     options: product.options?.map((option) => {
       const values = option.optionValues.map((value) => ({
+        available: value.firstSelectableVariant?.availableForSale ?? true,
         name: value.name,
         swatch: transformSwatch(value.swatch),
       }));

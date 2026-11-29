@@ -123,7 +123,13 @@ function assignRef(ref: Ref<HTMLAnchorElement> | undefined, anchor: HTMLAnchorEl
   else if (ref) ref.current = anchor;
 }
 
-export function Link({
+// A link that opts out of intent prefetching gets no state, refs or listeners at all.
+export function Link({ prefetch = "intent", ...props }: LinkProps) {
+  if (prefetch !== "intent") return <NextLink {...props} prefetch={prefetch} />;
+  return <IntentLink {...props} />;
+}
+
+function IntentLink({
   as,
   href,
   onBlur,
@@ -132,17 +138,16 @@ export function Link({
   onPointerDown,
   onPointerEnter,
   onPointerLeave,
-  prefetch = "intent",
   ref,
   ...props
-}: LinkProps) {
+}: Omit<LinkProps, "prefetch">) {
   const destinationKey = JSON.stringify([href, as]);
   const [intentDestination, setIntentDestination] = useState<string | null>(null);
   const anchorRef = useRef<HTMLAnchorElement | null>(null);
   const focused = useRef(false);
   const hovered = useRef(false);
   const timer = useRef<number | undefined>(undefined);
-  const upgraded = prefetch === "intent" && intentDestination === destinationKey;
+  const upgraded = intentDestination === destinationKey;
 
   function cancelPendingIntent() {
     if (timer.current !== undefined) window.clearTimeout(timer.current);
@@ -151,7 +156,7 @@ export function Link({
 
   function scheduleIntent(anchor: HTMLAnchorElement) {
     cancelPendingIntent();
-    if (prefetch !== "intent" || upgraded || !canUpgrade(anchor)) return;
+    if (upgraded || !canUpgrade(anchor)) return;
 
     const destination = anchor.href;
     timer.current = window.setTimeout(() => {
@@ -164,9 +169,9 @@ export function Link({
 
   useEffect(() => {
     const anchor = anchorRef.current;
-    if (prefetch !== "intent" || upgraded || !anchor || !isTouchPrimary()) return;
+    if (upgraded || !anchor || !isTouchPrimary()) return;
     return observeSettleIntent(anchor, () => setIntentDestination(destinationKey));
-  }, [destinationKey, prefetch, upgraded]);
+  }, [destinationKey, upgraded]);
 
   useEffect(
     () => () => {
@@ -223,7 +228,7 @@ export function Link({
         hovered.current = false;
         if (!focused.current) cancelPendingIntent();
       }}
-      prefetch={prefetch === "intent" ? (upgraded ? true : "auto") : prefetch}
+      prefetch={upgraded ? true : "auto"}
       ref={(anchor) => {
         anchorRef.current = anchor;
         assignRef(ref, anchor);
