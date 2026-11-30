@@ -14,7 +14,7 @@ export async function NavAccount() {
     return (
       <>
         <Link aria-label="Account" className={MOBILE_ACCOUNT_CLASS} href="/login">
-          <UserRoundPlus className="size-6" strokeWidth={1.5} />
+          <UserRoundPlus className="size-5" strokeWidth={1.5} />
         </Link>
         <Link className={ACCOUNT_CLASS} href="/login">
           Account
@@ -25,7 +25,7 @@ export async function NavAccount() {
   return (
     <>
       <Link aria-label="Account" className={MOBILE_ACCOUNT_CLASS} href="/account">
-        <UserRound className="size-6" strokeWidth={1.5} />
+        <UserRound className="size-5" strokeWidth={1.5} />
       </Link>
       <Link className={ACCOUNT_CLASS} href="/account">
         Account
@@ -38,7 +38,7 @@ export function NavAccountFallback() {
   return (
     <>
       <span aria-hidden="true" className={MOBILE_ACCOUNT_CLASS}>
-        <UserRoundPlus className="size-6" strokeWidth={1.5} />
+        <UserRoundPlus className="size-5" strokeWidth={1.5} />
       </span>
       <span aria-hidden="true" className={ACCOUNT_CLASS}>
         Account

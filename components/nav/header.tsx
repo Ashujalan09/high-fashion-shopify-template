@@ -47,9 +47,9 @@ export function Header({
           solid ? "bg-paper" : "bg-transparent",
         )}
       >
-        <div className="flex h-full items-center justify-between gap-0 px-(--gutter) desktop:hidden">
+        <div className="flex h-full items-center justify-between gap-3 px-(--gutter) desktop:hidden">
           <Wordmark variant="nav" />
-          <div className="flex items-center gap-0">
+          <div className="flex shrink-0 items-center gap-0">
             {mobileActions}
             <MobileMenu />
           </div>

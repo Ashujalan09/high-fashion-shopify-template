@@ -79,7 +79,7 @@ export function MobileMenu() {
         ref={triggerRef}
         type="button"
       >
-        <MenuIcon className="size-6" strokeWidth={1.5} />
+        <MenuIcon className="size-5" strokeWidth={1.5} />
       </button>
 
       {/* Visibility is delayed so the panel stays painted through the close wipe. */}
@@ -117,15 +117,30 @@ export function MobileMenu() {
           </div>
           <div className="flex items-center">
             {shopConfig.search.isEnabled ? (
-              <Link aria-label="Search" className={PANEL_ICON_CLASS} href="/search">
-                <Search className="size-6" strokeWidth={1.5} />
+              <Link
+                aria-label="Search"
+                className={PANEL_ICON_CLASS}
+                href="/search"
+                onClick={() => setOpen(false)}
+              >
+                <Search className="size-5" strokeWidth={1.5} />
               </Link>
             ) : null}
-            <Link aria-label="Bag" className={PANEL_ICON_CLASS} href="/cart">
-              <ShoppingBag className="size-6" strokeWidth={1.5} />
+            <Link
+              aria-label="Bag"
+              className={PANEL_ICON_CLASS}
+              href="/cart"
+              onClick={() => setOpen(false)}
+            >
+              <ShoppingBag className="size-5" strokeWidth={1.5} />
             </Link>
-            <Link aria-label="Account" className={PANEL_ICON_CLASS} href="/account">
-              <UserRoundPlus className="size-6" strokeWidth={1.5} />
+            <Link
+              aria-label="Account"
+              className={PANEL_ICON_CLASS}
+              href="/account"
+              onClick={() => setOpen(false)}
+            >
+              <UserRoundPlus className="size-5" strokeWidth={1.5} />
             </Link>
             <button
               aria-label="Close menu"
@@ -135,7 +150,7 @@ export function MobileMenu() {
             >
               <X
                 className={cn(
-                  "size-6 transition-transform duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none",
+                  "size-5 transition-transform duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none",
                   open ? "rotate-0" : "rotate-90",
                 )}
                 strokeWidth={1.5}
@@ -185,7 +200,7 @@ export function MobileMenu() {
                   onClick={() => setOpen(false)}
                 >
                   <Image alt="" className="object-cover" fill sizes="100vw" src={tile.image} />
-                  <span className="type-nav absolute bottom-6 left-6 text-inverse uppercase">
+                  <span className="type-nav absolute bottom-6 left-(--gutter) text-inverse uppercase">
                     {tile.label}
                   </span>
                 </Link>

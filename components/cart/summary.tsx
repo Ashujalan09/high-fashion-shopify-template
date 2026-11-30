@@ -5,11 +5,9 @@ import { cn } from "cn";
 import { ChevronDownIcon, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { useDisplayPrice } from "@/components/currency/provider";
 import { Price } from "@/components/product/price";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
-import { getFreeShippingStatus } from "@/lib/cart";
 import { useCartMutating, useCheckout } from "@/lib/cart/client";
 
 import { DiscountForm } from "./discount-form";
@@ -78,13 +76,7 @@ function CartTotalsRecalculating() {
 }
 
 export function CartTotal({ cart }: { cart: CartData }) {
-  const format = useDisplayPrice();
   const currencyCode = cart.cost.subtotalAmount.currencyCode;
-  const { remaining } = getFreeShippingStatus(
-    cart.cost.subtotalAmount.amount,
-    currencyCode,
-    format,
-  );
   return (
     <dl className="grid gap-6">
       <div className="flex items-baseline justify-between gap-8">
@@ -99,7 +91,7 @@ export function CartTotal({ cart }: { cart: CartData }) {
       </div>
       <div className="flex items-baseline justify-between gap-8">
         <dt className="type-h4">Delivery</dt>
-        <dd className="type-h4">{remaining === 0 ? "Free" : "Calculated at checkout"}</dd>
+        <dd className="type-h4">Free</dd>
       </div>
       <div className="flex items-baseline justify-between gap-8">
         <dt className="type-tab-active">TOTAL</dt>

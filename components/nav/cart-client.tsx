@@ -26,7 +26,7 @@ export function CartIconClient({ cartLabel, initialCart }: CartIconClientProps) 
         className="focus-ring flex size-9 items-center justify-center desktop:hidden"
         href="/cart"
       >
-        <ShoppingBag className="size-6" strokeWidth={1.5} />
+        <ShoppingBag className="size-5" strokeWidth={1.5} />
       </Link>
       <Link
         aria-label={`${cartLabel} (${quantity})`}
