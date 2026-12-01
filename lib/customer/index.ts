@@ -11,6 +11,7 @@ import type {
 const OPEN_RETURN_STATUSES = new Set(["OPEN", "REQUESTED"]);
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
+  CANCELLED: "Cancelled",
   FULFILLED: "Fulfilled",
   IN_PROGRESS: "Preparing",
   ON_HOLD: "On hold",
@@ -75,7 +76,9 @@ export function getClosedReturn(returns: CustomerOrderSummary["returns"]) {
 
 export function getActiveOrderCount(orders: CustomerOrderSummary[]): number {
   return orders.filter(
-    (order) => order.fulfillmentStatus !== "FULFILLED" || getOpenReturn(order.returns),
+    (order) =>
+      !order.cancelledAt &&
+      (order.fulfillmentStatus !== "FULFILLED" || getOpenReturn(order.returns)),
   ).length;
 }
 
@@ -86,7 +89,7 @@ export function pluralizeItems(count: number): string {
 export function getOrderMeta(order: CustomerOrderSummary, placed = false): string {
   const segments = [
     `${placed ? "Placed " : ""}${formatOrderDate(order.processedAt)}`,
-    formatOrderStatus(order.fulfillmentStatus),
+    formatOrderStatus(order.cancelledAt ? "CANCELLED" : order.fulfillmentStatus),
   ];
   const openReturn = getOpenReturn(order.returns);
   const closedReturn = getClosedReturn(order.returns);
@@ -120,6 +123,10 @@ export function getOrderItemSummary(order: CustomerOrderSummary): string {
     return `${pluralizeItems(quantity)} · ${formatReturnStatus(openReturn.status)}`;
   }
 
+  if (order.cancelledAt) {
+    return `${pluralizeItems(quantity)} · Cancelled`;
+  }
+
   return `${pluralizeItems(quantity)} · ${formatOrderStatus(order.fulfillmentStatus)}`;
 }
 
@@ -135,6 +142,14 @@ export function getOrderAction(order: CustomerOrderSummary): OrderAction {
       external: false,
       href: `/account/orders/${encodeURIComponent(order.id)}#return`,
       label: "View return request",
+    };
+  }
+
+  if (order.cancelledAt) {
+    return {
+      external: false,
+      href: `/account/orders/${encodeURIComponent(order.id)}`,
+      label: "View order",
     };
   }
 

@@ -116,6 +116,7 @@ export interface CustomerOrderReturn {
 }
 
 export interface CustomerOrderSummary {
+  cancelledAt: string | null;
   financialStatus: string | null;
   fulfillmentStatus: string;
   id: string;
@@ -130,7 +131,6 @@ export interface CustomerOrderSummary {
 
 export interface CustomerOrder extends Omit<CustomerOrderSummary, "returns"> {
   cancelReason: string | null;
-  cancelledAt: string | null;
   discounts: OrderDiscount[];
   editableLineItems: OrderEditableLineItem[];
   fulfillments: OrderFulfillment[];

@@ -58,6 +58,7 @@ export function transformCustomerAddress(
 
 export function transformOrderSummary(order: ShopifyOrderSummary): CustomerOrderSummary {
   return {
+    cancelledAt: order.cancelledAt ?? null,
     financialStatus: order.financialStatus ?? null,
     fulfillmentStatus: order.fulfillmentStatus,
     id: order.id,
@@ -162,7 +163,6 @@ export function transformOrder(order: ShopifyOrder): CustomerOrder {
   return {
     ...transformOrderSummary(order),
     cancelReason: order.cancelReason ?? null,
-    cancelledAt: order.cancelledAt ?? null,
     discounts: order.discountApplications.nodes.map(transformOrderDiscount),
     editableLineItems: order.requestedEditInformation.editableLineItems.nodes.map((item) => ({
       lineItemId: item.lineItem.id,

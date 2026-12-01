@@ -5,6 +5,7 @@ import { RETURN_SUMMARY_FRAGMENT } from "@/lib/shopify/fragments/customer-return
 
 export const ORDER_SUMMARY_FRAGMENT = gql(`#graphql
   fragment OrderSummaryFields on Order {
+    cancelledAt
     financialStatus
     fulfillmentStatus
     id
@@ -42,7 +43,6 @@ export const ORDER_FRAGMENT = gql(
   fragment OrderFields on Order {
     ...OrderSummaryFields
     cancelReason
-    cancelledAt
     discountApplications(first: 10) {
       nodes {
         __typename

@@ -116,5 +116,7 @@ function matchesFilter(order: CustomerOrderSummary, filter: OrderFilter): boolea
   if (filter === "all") return true;
   if (filter === "returns") return order.returns.length > 0;
   if (filter === "fulfilled") return order.fulfillmentStatus === "FULFILLED";
-  return order.fulfillmentStatus !== "FULFILLED" && !getOpenReturn(order.returns);
+  return (
+    !order.cancelledAt && order.fulfillmentStatus !== "FULFILLED" && !getOpenReturn(order.returns)
+  );
 }

@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { CheckIcon } from "lucide-react";
 
 import type { TrackingStep } from "@/lib/orders/types";
 
@@ -7,6 +8,8 @@ export function TrackingStepper({ steps }: { steps: TrackingStep[] }) {
     <ol aria-label="Order progress" className="grid gap-3 desktop:grid-cols-4 desktop:gap-4">
       {steps.map((step, index) => {
         const isCurrent = step.state === "current";
+        const isComplete = step.state === "complete";
+
         return (
           <li
             aria-current={isCurrent ? "step" : undefined}
@@ -16,20 +19,26 @@ export function TrackingStepper({ steps }: { steps: TrackingStep[] }) {
             <div className="flex items-center gap-3 desktop:w-full">
               <span
                 className={cn(
-                  "type-body-sm flex size-8 shrink-0 items-center justify-center rounded-full border border-ink-strong",
-                  step.state === "complete"
-                    ? "bg-ink-strong text-inverse"
-                    : "bg-paper text-ink-strong",
+                  "type-body-sm flex size-8 shrink-0 items-center justify-center rounded-full border",
+                  isCurrent
+                    ? "border-ink-strong bg-ink-strong text-inverse"
+                    : isComplete
+                      ? "border-ink-strong bg-paper text-ink-strong"
+                      : "border-rule bg-paper text-ink-muted",
                 )}
               >
-                {index + 1}
+                {isComplete ? (
+                  <CheckIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                ) : (
+                  index + 1
+                )}
               </span>
               {index < steps.length - 1 ? (
                 <span
                   aria-hidden
                   className={cn(
                     "hidden h-px flex-1 desktop:block",
-                    step.state === "complete" ? "bg-ink-strong" : "bg-rule",
+                    isComplete ? "bg-ink-strong" : "bg-rule",
                   )}
                 />
               ) : null}
@@ -43,7 +52,9 @@ export function TrackingStepper({ steps }: { steps: TrackingStep[] }) {
               >
                 {step.label}
               </p>
-              <p className="type-body-sm text-ink-muted">{step.sublabel}</p>
+              <p className={cn("type-body-sm", isCurrent ? "text-ink-strong" : "text-ink-muted")}>
+                {step.sublabel}
+              </p>
             </div>
           </li>
         );
