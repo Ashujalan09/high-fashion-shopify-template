@@ -134,9 +134,11 @@ control is either built or absent, so the UI never renders a control that cannot
 - Browser and live-store checks are still run against this branch before merge: `/track` at 1440 and
   390 in default and unavailable states, every tracking stage, both cancellation states and the
   order page at both widths.
-- The live API rejects `Order.lineItemsSummary` and `Order.latestFulfillmentDeliveryDate` with a 400
-  even though the installed schema declares them, so the count and date come from line items and
-  fulfillment events. Next passes a dynamic `[id]` percent-encoded, so the GID is decoded first.
+- The live API rejects `Order.lineItemsSummary`, `Order.latestFulfillmentDeliveryDate` and
+  `OrderTransaction.paymentDetails` with a 400 even though the installed schema declares them, so the
+  count and date come from line items and fulfillment events, and the payment trail names the method
+  type without the card brand or last four digits. Next passes a dynamic `[id]` percent-encoded, so
+  the GID is decoded first.
 - Gift card, store credit, discount-only and mixed funding are schema-verified and typechecked but
   not live-tested: Shopify blocks the `Order` and `FulfillmentEvent` objects until the app is
   approved for protected customer data, and the store has no checkout shipping zone.
