@@ -412,6 +412,17 @@ function getCancellationRefund(order: CustomerOrder, now = new Date()): Cancella
 }
 
 export function getCancellableTotal(order: CustomerOrder): Money {
+  const editableQuantity = order.editableLineItems.reduce(
+    (total, editable) => total + editable.quantity,
+    0,
+  );
+  const orderQuantity = order.lineItems.reduce((total, item) => total + item.quantity, 0);
+  const paid = Number(order.payment.paid.amount);
+
+  if (paid > 0 && editableQuantity >= orderQuantity) {
+    return order.payment.paid;
+  }
+
   const amount = order.editableLineItems.reduce((total, editable) => {
     const line = order.lineItems.find((item) => item.id === editable.lineItemId);
     if (!line?.totalPrice) return total;
