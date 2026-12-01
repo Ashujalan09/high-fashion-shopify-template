@@ -1,15 +1,12 @@
 import { unstable_rethrow } from "next/navigation";
 
 import { isCustomerLoggedIn } from "@/lib/auth/server";
-import { readConfirmationToken } from "@/lib/checkout/token/server";
-import type { ConfirmationOrder } from "@/lib/checkout/types";
 import type { CustomerAddress } from "@/lib/customer/types";
 import type { Money } from "@/lib/money/types";
 import {
   fetchCustomerAddresses,
   fetchCustomerStoreCredit,
 } from "@/lib/shopify/operations/customer/server";
-import { fetchConfirmationOrder } from "@/lib/shopify/operations/order/server";
 
 export interface CheckoutAddresses {
   addresses: CustomerAddress[];
@@ -37,12 +34,6 @@ export async function getCheckoutPaymentContext(): Promise<CheckoutPaymentContex
     unstable_rethrow(error);
     return { isSignedIn: true, storeCredit: [] };
   }
-}
-
-export async function getConfirmationOrder(token: string): Promise<ConfirmationOrder | null> {
-  const orderId = readConfirmationToken(token);
-  if (!orderId) return null;
-  return fetchConfirmationOrder(orderId);
 }
 
 export async function getCheckoutAddresses(): Promise<CheckoutAddresses> {

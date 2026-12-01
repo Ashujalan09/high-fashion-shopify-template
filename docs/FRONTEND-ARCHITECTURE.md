@@ -54,9 +54,8 @@ boundary.
 
 **Shopify owns commerce.** Products, prices, availability, collections, carts, checkout, customers,
 orders, policies and editorial content all come from Shopify. The app reads them through the
-Storefront API and the Customer Account API, writes carts through Hydrogen's cart handlers, and reads
-a placed order through the server-only Admin API only for the signed confirmation receipt. It never
-recomputes a price, a discount, a total or an identity.
+Storefront API and the Customer Account API, and writes carts through Hydrogen's cart handlers. It
+never recomputes a price, a discount, a total or an identity.
 
 **Next.js owns the app.** Routing, Server Components, Suspense, caching and invalidation, metadata,
 images, the request boundary, and the machine-readable surface for answer engines. It decides when
@@ -164,7 +163,6 @@ turbo.json                globalEnv declarations
 | `/account/sign-in-failed`                                                     | `app/(auth)/account/sign-in-failed/page.tsx`                    | Static failure copy                                      | App-owned; `noindex`                                        |
 | `/checkout/address`                                                           | `app/(checkout)/checkout/address/page.tsx`                      | Hydrogen cart; `getCheckoutAddresses`                    | Request-time; empty cart redirects to `/cart`               |
 | `/checkout/payment`                                                           | `app/(checkout)/checkout/payment/page.tsx`                      | Hydrogen cart; `getCheckoutPaymentContext`               | Request-time; empty cart redirects to `/cart`; `noindex`    |
-| `/checkout/confirmation/[token]`                                              | `app/(checkout)/checkout/confirmation/[token]/page.tsx`         | Admin API via `getConfirmationOrder`; signed HMAC token  | Request-time; `noindex`; invalid token is a 404             |
 | `/pages/[handle]`                                                             | `app/(storefront)/pages/[handle]/page.tsx`                      | `getPage`                                                | Cached, `pages` + `page-<handle>`                           |
 | `/pages/contact-us`                                                           | `app/(storefront)/pages/contact-us/page.tsx`                    | Local contact form and `shopConfig.site.contact`         | App-owned                                                   |
 | `/pages/size-guide`                                                           | `app/(storefront)/pages/size-guide/page.tsx`                    | Local size tables                                        | App-owned                                                   |
@@ -252,14 +250,12 @@ Invalidation has two paths:
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `storefront/server.ts`              | `storefront.request()` and `createRequestStorefrontClient()`; locale injection, 10 s timeout, `?operation=` annotation |
 | `customer-account/server.ts`        | Customer Account API client and unauthorized detection                                                                 |
-| `admin/server.ts`                   | Server-only Admin API transport; static or client-credentials token, `no-store`, throttle and 5xx retry                |
 | `operations/products/server.ts`     | 10 product, search, collection and option operations                                                                   |
 | `operations/collections/server.ts`  | Collection reads and listing                                                                                           |
 | `operations/blogs/server.ts`        | Blog index and article reads; article body sanitized                                                                   |
 | `operations/pages/server.ts`        | Page reads; body sanitized                                                                                             |
 | `operations/policies/server.ts`     | Storefront policy reads plus the `search_shop_policies_and_faqs` MCP call                                              |
 | `operations/customer/server.ts`     | Customer profile, orders, addresses and four mutations                                                                 |
-| `operations/order/server.ts`        | Admin order read for the signed confirmation receipt                                                                   |
 | `operations/localization/server.ts` | Store currency read; Eve uses it for price caps                                                                        |
 | `operations/sitemap/server.ts`      | Sitemap counts and shards                                                                                              |
 | `operations/catalog/server.ts`      | `search_catalog` on `/api/ucp/mcp`; Eve only                                                                           |

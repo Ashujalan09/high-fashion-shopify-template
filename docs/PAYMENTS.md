@@ -30,11 +30,7 @@ Buy buttons / cart
 
 The storefront payment step is a review, not a card form: it confirms the delivery and payment method
 and hands off to Shopify checkout, where Razorpay Secure opens its hosted page for cards, UPI,
-netbanking and wallets. No card data reaches the Next.js app. `/checkout/confirmation/[token]` is a
-durable, signed-token receipt that
-reads the placed order through the server-only Admin API; it is not an automatic post-checkout
-redirect. Linking it from Shopify's order status page or confirmation email is a Shopify-side
-configuration.
+netbanking and wallets. No card data reaches the Next.js app.
 
 Everything after the redirect — address, payment method list, UPI app handoff, card 3DS, OTP,
 retries, receipts — belongs to Shopify checkout and the provider. **The app never touches payment
