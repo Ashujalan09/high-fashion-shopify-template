@@ -41,6 +41,63 @@ export const ORDER_FRAGMENT = gql(
   `#graphql
   fragment OrderFields on Order {
     ...OrderSummaryFields
+    cancelReason
+    cancelledAt
+    discountApplications(first: 10) {
+      nodes {
+        __typename
+        value {
+          __typename
+          ... on MoneyV2 {
+            amount
+            currencyCode
+          }
+          ... on PricingPercentageValue {
+            percentage
+          }
+        }
+        ... on DiscountCodeApplication {
+          code
+        }
+        ... on AutomaticDiscountApplication {
+          title
+        }
+        ... on ManualDiscountApplication {
+          description
+          title
+        }
+        ... on ScriptDiscountApplication {
+          title
+        }
+      }
+    }
+    fulfillments(first: 10) {
+      nodes {
+        createdAt
+        latestShipmentStatus
+        status
+        trackingInformation {
+          company
+          number
+          url
+        }
+        events(first: 10, sortKey: HAPPENED_AT) {
+          nodes {
+            happenedAt
+            status
+          }
+        }
+        recentEvents: events(last: 5, sortKey: HAPPENED_AT) {
+          nodes {
+            happenedAt
+            status
+          }
+        }
+      }
+      pageInfo {
+        hasNextPage
+      }
+    }
     lineItems(first: 50) {
       nodes {
         id
@@ -63,6 +120,42 @@ export const ORDER_FRAGMENT = gql(
           value
         }
         variantTitle
+      }
+    }
+    paymentInformation {
+      paymentStatus
+      totalOutstandingAmount {
+        amount
+        currencyCode
+      }
+      totalPaidAmount {
+        amount
+        currencyCode
+      }
+    }
+    refunds {
+      createdAt
+      id
+      totalRefunded {
+        amount
+        currencyCode
+      }
+    }
+    requestedEditInformation {
+      editableLineItems(first: 50) {
+        nodes {
+          lineItem {
+            id
+          }
+          quantity
+        }
+      }
+      hasEditableLineItems
+    }
+    requestedOrderEdits(last: 5) {
+      nodes {
+        id
+        status
       }
     }
     returnInformation {
@@ -90,6 +183,10 @@ export const ORDER_FRAGMENT = gql(
       amount
       currencyCode
     }
+    totalRefunded {
+      amount
+      currencyCode
+    }
     totalShipping {
       amount
       currencyCode
@@ -97,6 +194,22 @@ export const ORDER_FRAGMENT = gql(
     totalTax {
       amount
       currencyCode
+    }
+    transactions {
+      createdAt
+      giftCardDetails {
+        last4
+      }
+      id
+      kind
+      status
+      transactionAmount {
+        presentmentMoney {
+          amount
+          currencyCode
+        }
+      }
+      type
     }
   }
 `,

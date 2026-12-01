@@ -12,7 +12,12 @@ export type ShopifyOrderSummary = CustomerAccountResultOf<typeof ORDER_SUMMARY_F
 export type ShopifyOrder = CustomerAccountResultOf<typeof ORDER_FRAGMENT>;
 export type ShopifyCustomerProfile = CustomerAccountResultOf<typeof CUSTOMER_PROFILE_FRAGMENT>;
 export type ShopifyLineItem = ShopifyOrder["lineItems"]["nodes"][number];
+export type ShopifyFulfillment = ShopifyOrder["fulfillments"]["nodes"][number];
 export type ShopifyMoney = ShopifyOrderSummary["totalPrice"];
+export type ShopifyOrderDiscount = ShopifyOrder["discountApplications"]["nodes"][number];
+export type ShopifyOrderPaymentInformation = NonNullable<ShopifyOrder["paymentInformation"]>;
+export type ShopifyOrderRefund = ShopifyOrder["refunds"][number];
+export type ShopifyOrderTransaction = ShopifyOrder["transactions"][number];
 export type ShopifyStoreCreditAccount = CustomerAccountResultOf<
   typeof STORE_CREDIT_ACCOUNT_FRAGMENT
 >;

@@ -38,6 +38,65 @@ export interface OrderLinePreview {
   variantTitle: string | null;
 }
 
+export interface OrderFulfillmentEvent {
+  happenedAt: string;
+  status: string;
+}
+
+export interface OrderShipmentTracking {
+  carrier: string | null;
+  number: string | null;
+  url: string | null;
+}
+
+export interface OrderFulfillment {
+  createdAt: string;
+  events: OrderFulfillmentEvent[];
+  latestShipmentStatus: string | null;
+  recentEvents: OrderFulfillmentEvent[];
+  status: string | null;
+  tracking: OrderShipmentTracking[];
+}
+
+export interface OrderEditableLineItem {
+  lineItemId: string;
+  quantity: number;
+}
+
+export interface OrderRequestedEdit {
+  id: string;
+  status: string;
+}
+
+export interface OrderDiscount {
+  amount: Money | null;
+  code: string | null;
+  label: string;
+  percentage: number | null;
+}
+
+export interface OrderPayment {
+  outstanding: Money;
+  paid: Money;
+  status: string | null;
+}
+
+export interface OrderRefund {
+  amount: Money;
+  createdAt: string | null;
+  id: string;
+}
+
+export interface OrderTransaction {
+  amount: Money;
+  createdAt: string;
+  giftCardLast4: string | null;
+  id: string;
+  kind: string | null;
+  status: string | null;
+  type: string;
+}
+
 export interface OrderLineItem {
   id: string;
   image: Image | null;
@@ -71,14 +130,26 @@ export interface CustomerOrderSummary {
 }
 
 export interface CustomerOrder extends Omit<CustomerOrderSummary, "returns"> {
+  cancelReason: string | null;
+  cancelledAt: string | null;
+  discounts: OrderDiscount[];
+  editableLineItems: OrderEditableLineItem[];
+  fulfillments: OrderFulfillment[];
+  fulfillmentsTruncated: boolean;
+  hasEditableLineItems: boolean;
   lineItems: OrderLineItem[];
   nonReturnableSummary: ReturnNonReturnableSummary | null;
+  payment: OrderPayment;
+  refunds: OrderRefund[];
+  requestedEdits: OrderRequestedEdit[];
   returnableLineItemCount: number;
   returns: ReturnSummary[];
   shippingAddress: CustomerAddress | null;
   subtotal: Money | null;
+  totalRefunded: Money;
   totalShipping: Money | null;
   totalTax: Money | null;
+  transactions: OrderTransaction[];
 }
 
 export interface CustomerOrdersPage {
