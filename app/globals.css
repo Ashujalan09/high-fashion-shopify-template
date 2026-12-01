@@ -180,7 +180,7 @@
   --border: var(--rule);
   --ring: var(--ink);
 
-  --gutter: 24px;
+  --gutter: 16px;
   --page-top: 24px;
   --section-gap: 40px;
   --grid-gap: 3px;

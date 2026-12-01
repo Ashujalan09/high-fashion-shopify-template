@@ -18,7 +18,7 @@ export function CartIconFallback() {
         aria-hidden="true"
         className="flex size-9 items-center justify-center text-ink desktop:hidden"
       >
-        <ShoppingBag className="size-6" strokeWidth={1.5} />
+        <ShoppingBag className="size-5" strokeWidth={1.5} />
       </span>
       <span aria-hidden="true" className={`${NAV_CHIP_CLASS} hidden desktop:flex`}>
         Bag

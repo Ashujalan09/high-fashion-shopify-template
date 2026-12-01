@@ -48,11 +48,10 @@ export function SearchModal({ onOpenChange, open }: SearchModalProps) {
     if (open) onOpenChange(false);
   }, [onOpenChange, open, pathname]);
 
-  // The search page is the search experience; the nav item yields to its input.
   if (onSearchPage) {
     return (
       <button
-        className={`${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS}`}
+        className={`${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS} underline underline-offset-4`}
         onClick={() => document.getElementById("search-input")?.focus()}
         type="button"
       >
@@ -62,11 +61,12 @@ export function SearchModal({ onOpenChange, open }: SearchModalProps) {
   }
 
   return (
-    <Dialog.Root onOpenChange={onOpenChange} open={open}>
+    <Dialog.Root modal={false} onOpenChange={onOpenChange} open={open}>
       <Dialog.Trigger
         render={
           <button
-            className={`${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS} ${open ? "invisible pointer-events-none" : ""}`}
+            className={`${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS} data-[open=true]:underline data-[open=true]:underline-offset-4`}
+            data-open={open}
             type="button"
           >
             Search
@@ -76,7 +76,6 @@ export function SearchModal({ onOpenChange, open }: SearchModalProps) {
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-(--z-overlay) bg-black/20 transition-opacity duration-(--motion-base) ease-(--ease-standard) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup
-          aria-modal="true"
           className="fixed inset-x-0 top-(--header-bar-h) bottom-0 z-(--z-overlay) flex flex-col overflow-y-auto overscroll-contain bg-paper outline-none"
           role="dialog"
         >

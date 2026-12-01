@@ -13,7 +13,7 @@ export function MobileSearchLink() {
   if (pathname === "/search") return null;
   return (
     <Link aria-label="Search" className={SEARCH_LINK_CLASS} href="/search">
-      <SearchIcon className="size-6" strokeWidth={1.5} />
+      <SearchIcon className="size-5" strokeWidth={1.5} />
     </Link>
   );
 }

@@ -11,7 +11,7 @@ const HEIGHT = 24;
 const VARIANT_CLASS = {
   bar: "w-[196.5px]",
   footer: "w-[249px]",
-  nav: "w-[196.5px] desktop:w-[303px]",
+  nav: "w-[160px] tablet:w-[196.5px] desktop:w-[303px]",
 } as const;
 
 export type WordmarkVariant = keyof typeof VARIANT_CLASS;

@@ -149,7 +149,7 @@
       "--card-inset": "8px",
       "--grid-gap": "3px",
       "--grid-row-gap": "24px",
-      "--gutter": "24px",
+      "--gutter": "16px",
       "--page-top": "24px",
       "--section-gap": "40px"
     },

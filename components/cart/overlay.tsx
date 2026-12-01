@@ -4,7 +4,6 @@ import type { CartData } from "@shopify/hydrogen";
 import { Loader2, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-import { useDisplayPrice } from "@/components/currency/provider";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import {
@@ -14,7 +13,6 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { getFreeShippingStatus } from "@/lib/cart";
 import { useCart } from "@/lib/cart/client";
 
 import { useCartDrawer } from "./context";
@@ -99,7 +97,6 @@ function OverlayContent() {
 
   return (
     <div className="flex h-full flex-col">
-      <FreeShippingProgress cart={cart} />
       <div className="grid flex-1 content-start gap-6 overflow-y-auto px-(--gutter) py-5">
         <CartWarnings />
         <CartLineItems lines={cart.lines.nodes} />
@@ -114,36 +111,6 @@ function OverlayContent() {
           View shopping cart
         </Link>
       </footer>
-    </div>
-  );
-}
-
-function FreeShippingProgress({ cart }: { cart: CartData }) {
-  const format = useDisplayPrice();
-  const { message, progress } = getFreeShippingStatus(
-    cart.cost.subtotalAmount.amount,
-    cart.cost.subtotalAmount.currencyCode,
-    format,
-  );
-
-  return (
-    <div className="grid gap-2 border-b border-rule px-(--gutter) py-3">
-      <div
-        aria-label="Free shipping progress"
-        aria-valuemax={100}
-        aria-valuemin={0}
-        aria-valuenow={Math.round(progress)}
-        className="h-px w-full bg-rule"
-        role="progressbar"
-      >
-        <div
-          className="h-px w-full origin-left bg-ink transition-transform duration-(--motion-long) ease-(--ease-standard)"
-          style={{ transform: `scaleX(${progress / 100})` }}
-        />
-      </div>
-      <p aria-live="polite" className="type-label text-ink-muted">
-        {message}
-      </p>
     </div>
   );
 }
