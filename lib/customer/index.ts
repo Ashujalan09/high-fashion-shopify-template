@@ -11,6 +11,7 @@ import type {
 const OPEN_RETURN_STATUSES = new Set(["OPEN", "REQUESTED"]);
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
+  CANCELLED: "Cancelled",
   FULFILLED: "Fulfilled",
   IN_PROGRESS: "Preparing",
   ON_HOLD: "On hold",
@@ -75,8 +76,22 @@ export function getClosedReturn(returns: CustomerOrderSummary["returns"]) {
 
 export function getActiveOrderCount(orders: CustomerOrderSummary[]): number {
   return orders.filter(
-    (order) => order.fulfillmentStatus !== "FULFILLED" || getOpenReturn(order.returns),
+    (order) =>
+      !isOrderCancelled(order) &&
+      (order.fulfillmentStatus !== "FULFILLED" || getOpenReturn(order.returns)),
   ).length;
+}
+
+export function isOrderCancelled(
+  order: Pick<
+    CustomerOrderSummary,
+    "cancelledAt" | "requestedEdits" | "totalPrice" | "totalRefunded"
+  >,
+): boolean {
+  if (order.cancelledAt) return true;
+  if (!order.requestedEdits.some((edit) => edit.status === "RESOLVED")) return false;
+
+  return Number(order.totalPrice.amount) === 0 || Number(order.totalRefunded.amount) > 0;
 }
 
 export function pluralizeItems(count: number): string {
@@ -86,7 +101,7 @@ export function pluralizeItems(count: number): string {
 export function getOrderMeta(order: CustomerOrderSummary, placed = false): string {
   const segments = [
     `${placed ? "Placed " : ""}${formatOrderDate(order.processedAt)}`,
-    formatOrderStatus(order.fulfillmentStatus),
+    formatOrderStatus(isOrderCancelled(order) ? "CANCELLED" : order.fulfillmentStatus),
   ];
   const openReturn = getOpenReturn(order.returns);
   const closedReturn = getClosedReturn(order.returns);
@@ -120,6 +135,10 @@ export function getOrderItemSummary(order: CustomerOrderSummary): string {
     return `${pluralizeItems(quantity)} · ${formatReturnStatus(openReturn.status)}`;
   }
 
+  if (isOrderCancelled(order)) {
+    return `${pluralizeItems(quantity)} · Cancelled`;
+  }
+
   return `${pluralizeItems(quantity)} · ${formatOrderStatus(order.fulfillmentStatus)}`;
 }
 
@@ -138,6 +157,14 @@ export function getOrderAction(order: CustomerOrderSummary): OrderAction {
     };
   }
 
+  if (isOrderCancelled(order)) {
+    return {
+      external: false,
+      href: `/account/orders/${encodeURIComponent(order.id)}`,
+      label: "View order",
+    };
+  }
+
   if (order.fulfillmentStatus === "FULFILLED") {
     return {
       external: false,
@@ -147,8 +174,8 @@ export function getOrderAction(order: CustomerOrderSummary): OrderAction {
   }
 
   return {
-    external: true,
-    href: order.statusPageUrl,
+    external: false,
+    href: `/account/orders/${encodeURIComponent(order.id)}`,
     label: "Track order",
   };
 }

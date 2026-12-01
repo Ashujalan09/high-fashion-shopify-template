@@ -224,7 +224,8 @@ Confirm each against the current code before acting; the linked doc is a snapsho
 - [ ] Create the production Vercel project and domain; replace the stale anonymous Vercel artifact.
 - [ ] Run the deployment verification checklist against a preview: catalog, cart, checkout,
       content pages, sitemap/robots/llms, webhook HMAC, revalidation and analytics.
-- [ ] Verify checkout, Customer Account OAuth, Eve, analytics and tag invalidation against a preview.
+- [ ] Verify checkout, Customer Account OAuth, order tracking and cancellation requests, Eve,
+      analytics and tag invalidation against a preview.
 - [ ] Settle the known performance levers before tuning: per-image width/quality policy, initial
       grid size, analytics weight, remote cache handler for self-hosting, server region for live
       routes and client-side navigation. Verify the LCP element per template and check that grids do

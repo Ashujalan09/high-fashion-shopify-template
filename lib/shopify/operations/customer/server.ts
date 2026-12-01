@@ -306,6 +306,22 @@ const CUSTOMER_UPDATE_MUTATION = gql(`#graphql
   }
 `);
 
+const ORDER_REQUEST_EDIT_MUTATION = gql(`#graphql
+  mutation orderRequestEdit($orderId: ID!, $lineItems: RequestedOrderEditLineItemsInput!) {
+    orderRequestEdit(orderId: $orderId, lineItems: $lineItems) {
+      requestedOrderEdit {
+        id
+        status
+      }
+      userErrors {
+        code
+        field
+        message
+      }
+    }
+  }
+`);
+
 const CUSTOMER_EMAIL_MARKETING_SUBSCRIBE_MUTATION = gql(`#graphql
   mutation customerEmailMarketingSubscribe {
     customerEmailMarketingSubscribe {
@@ -360,17 +376,19 @@ function toUserErrors(
   }));
 }
 
-export const getCustomerProfile = cache(async (): Promise<CustomerProfile | null> => {
-  const data = await customerFetch({
-    document: GET_CUSTOMER_PROFILE_QUERY,
-    operation: "getCustomerProfile",
-    returnTo: "/account/profile",
-  });
+export const getCustomerProfile = cache(
+  async (returnTo = "/account/profile"): Promise<CustomerProfile | null> => {
+    const data = await customerFetch({
+      document: GET_CUSTOMER_PROFILE_QUERY,
+      operation: "getCustomerProfile",
+      returnTo,
+    });
 
-  if (!data.customer) return null;
+    if (!data.customer) return null;
 
-  return transformCustomerProfile(data.customer);
-});
+    return transformCustomerProfile(data.customer);
+  },
+);
 
 export async function fetchCustomerOrders(
   cursor?: {
@@ -501,6 +519,31 @@ export async function requestCustomerReturn(
   return {
     errors: toUserErrors(payload?.userErrors ?? []),
     request: payload?.return ?? null,
+  };
+}
+
+export async function requestCustomerOrderCancellation(
+  orderId: string,
+  removals: Array<{ lineItemId: string; quantity: number }>,
+): Promise<{ errors: CustomerUserError[]; requestId: string | null }> {
+  const data = await customerFetch({
+    document: ORDER_REQUEST_EDIT_MUTATION,
+    operation: "orderRequestEdit",
+    returnTo: `/account/orders/${encodeURIComponent(orderId)}`,
+    variables: {
+      lineItems: { removals },
+      orderId,
+    },
+  });
+
+  const payload = data.orderRequestEdit;
+  if (!payload) {
+    return { errors: [{ message: "Shopify returned no cancellation request." }], requestId: null };
+  }
+
+  return {
+    errors: toUserErrors(payload.userErrors),
+    requestId: payload.requestedOrderEdit?.id ?? null,
   };
 }
 
