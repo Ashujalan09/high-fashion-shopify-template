@@ -39,6 +39,28 @@ test.describe("accessibility and motion", () => {
     expect(after).toBe(before);
   });
 
+  test("product disclosures are native and open independently", async ({ page }) => {
+    await page.goto("/products/dawg-t-shirt");
+    const items = page.locator("[data-slot=accordion] details");
+    await expect(items).toHaveCount(3);
+    expect(await page.locator('[role="tab"], [role="tabpanel"]').count()).toBe(0);
+
+    const first = items.first();
+    const summary = first.locator("summary");
+    await expect(summary).toHaveAccessibleName(/description/i);
+
+    // Design I ships the description open.
+    await expect(first).toHaveAttribute("open", "");
+    const opened = await first.boundingBox();
+    await summary.click();
+    expect(await first.getAttribute("open")).toBeNull();
+    const closed = await first.boundingBox();
+    expect(opened?.height ?? 0).toBeGreaterThan(closed?.height ?? 0);
+
+    await summary.click();
+    await expect(first).toHaveAttribute("open", "");
+  });
+
   test("reduced motion shortens authored transitions", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");

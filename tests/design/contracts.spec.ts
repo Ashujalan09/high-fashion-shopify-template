@@ -106,13 +106,69 @@ test.describe("storefront contracts", () => {
     expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
   });
 
+  test("product detail disclosures, typography and gallery targets", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/products/dawg-t-shirt");
+    await page.locator("main h1").waitFor();
+    await page.locator("[data-slot=accordion] summary").first().waitFor();
+    const pdp = await page.evaluate(() => {
+      const read = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        return {
+          lineHeight: style.lineHeight,
+          size: style.fontSize,
+          weight: style.fontWeight,
+        };
+      };
+      return {
+        addToCartHeight: document
+          .querySelector('main form button[type="submit"]')
+          ?.getBoundingClientRect().height,
+        disclosure: read("[data-slot=accordion] summary"),
+        disclosureCount: document.querySelectorAll("[data-slot=accordion] details").length,
+        h1: read("main h1"),
+        summaryHeight: document
+          .querySelector("[data-slot=accordion] summary")
+          ?.getBoundingClientRect().height,
+        tabRoles: document.querySelectorAll('[role="tab"], [role="tabpanel"]').length,
+      };
+    });
+    expect(pdp.h1).toEqual({ lineHeight: "16px", size: "12px", weight: "600" });
+    expect(pdp.disclosure).toEqual({ lineHeight: "16px", size: "12px", weight: "400" });
+    expect(pdp.disclosureCount).toBe(3);
+    expect(pdp.tabRoles).toBe(0);
+    expect(pdp.summaryHeight).toBeGreaterThanOrEqual(36);
+    expect(pdp.addToCartHeight).toBeGreaterThanOrEqual(36);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/products/dawg-t-shirt");
+    await page
+      .locator('[data-slot="product-gallery"] [role="region"]')
+      .waitFor({ state: "visible" });
+    const gallery = await page.evaluate(() => {
+      const region = document.querySelector('[data-slot="product-gallery"] [role="region"]');
+      if (!region) return null;
+      return {
+        clientWidth: region.clientWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        scrollWidth: region.scrollWidth,
+        viewportWidth: window.innerWidth,
+      };
+    });
+    expect(gallery).not.toBeNull();
+    expect(gallery!.scrollWidth).toBeGreaterThan(gallery!.clientWidth);
+    expect(gallery!.pageWidth).toBeLessThanOrEqual(gallery!.viewportWidth);
+  });
+
   test("visible interactive targets meet the 36px contract", async ({ page }) => {
     const paths = [
       "/",
       "/blogs/journal-2",
       "/collections/all",
       "/pages/size-guide",
-      "/products/black-tshirt-cowhide-corset-midi-dress",
+      "/products/dawg-t-shirt",
       "/search?q=corset",
     ];
     for (const width of [1440, 390]) {
