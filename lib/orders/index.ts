@@ -232,8 +232,12 @@ function getStatusCopy(stage: OrderStage, order: CustomerOrder): { detail: strin
     };
   }
 
+  const paid = Number(order.payment.paid.amount) > 0;
+
   return {
-    detail: "Your payment is confirmed. We’re preparing your items for dispatch.",
+    detail: paid
+      ? "Your payment is confirmed. We’re preparing your items for dispatch."
+      : "We’ve received your order and will email you when it ships.",
     title: "Preparing your order",
   };
 }
