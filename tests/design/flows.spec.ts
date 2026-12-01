@@ -40,6 +40,37 @@ test.describe("shell and commerce flows", () => {
     await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
   });
 
+  test("add to cart opens the 440px drawer with progress semantics", async ({ page }) => {
+    await page.goto("/products/dawg-t-shirt");
+    await page.locator("main").getByRole("link", { name: "XS", exact: true }).first().click();
+    await page.getByRole("button", { name: "Add to Cart" }).click();
+    const drawer = page.locator('[data-slot="sheet-content"]');
+    await expect(drawer).toBeVisible();
+    const probe = await page.evaluate(() => {
+      const sheet = document.querySelector('[data-slot="sheet-content"]');
+      const progress = document.querySelector('[role="progressbar"]');
+      const close = document.querySelector('[aria-label="Close cart"]');
+      const rect = sheet?.getBoundingClientRect();
+      const closeRect = close?.getBoundingClientRect();
+      return {
+        ariaModal: sheet?.getAttribute("aria-modal"),
+        closeHeight: closeRect?.height,
+        closeWidth: closeRect?.width,
+        progressLabel: progress?.getAttribute("aria-label"),
+        progressMax: progress?.getAttribute("aria-valuemax"),
+        progressMin: progress?.getAttribute("aria-valuemin"),
+        width: rect?.width,
+      };
+    });
+    expect(probe.width).toBeCloseTo(440, 0);
+    expect(probe.ariaModal).toBe("true");
+    expect(probe.progressLabel).toBe("Free shipping progress");
+    expect(probe.progressMin).toBe("0");
+    expect(probe.progressMax).toBe("100");
+    expect(probe.closeWidth).toBeGreaterThanOrEqual(36);
+    expect(probe.closeHeight).toBeGreaterThanOrEqual(36);
+  });
+
   test("filter drawer has a sticky header and footer with clear and apply", async ({ page }) => {
     await page.goto("/collections/all");
     await page.getByRole("button", { name: "Filter" }).click();

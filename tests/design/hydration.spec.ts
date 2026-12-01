@@ -1,11 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = [
-  "/",
-  "/collections/all",
-  "/products/black-tshirt-cowhide-corset-midi-dress",
-  "/cart",
-];
+const ROUTES = ["/", "/collections/all", "/products/dawg-t-shirt", "/cart"];
 
 const VIEWPORTS = [
   ["desktop", { width: 1440, height: 1000 }],
