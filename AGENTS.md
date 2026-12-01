@@ -125,6 +125,10 @@ Do not add tests, test files, runners, dependencies, or scripts unless the user 
 
 `.env.example` files hold realistic placeholders, never redaction language like `[redacted]`. Shopify values use their real format (`your-store.myshopify.com`, `shp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`); everything else uses a `your-…-here` string.
 
+## Repository
+
+Pushes, commits and pull requests use the `NachiketKandari` GitHub account on `NachiketKandari/high-fashion-shopify-template`, which is the active `gh` account, the commit identity and `origin`. The `NachiketsinghKandari` account and its Vercel team belong to `mysenpai` only; do not use them here.
+
 <!-- BEGIN:vercel-shop-style -->
 
 ## Code Style
