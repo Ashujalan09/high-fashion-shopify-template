@@ -167,7 +167,7 @@ export function getOrderStage(order: OrderStageSource): OrderStage {
 }
 
 function buildSteps(stage: OrderStage): TrackingStep[] {
-  const labels = ["Order received", "Preparing", "Dispatched", "Delivered"];
+  const labels = ["Order placed", "Preparing", "Dispatched", "Delivered"];
 
   if (stage === "cancelled") return [];
 

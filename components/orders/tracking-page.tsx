@@ -38,7 +38,9 @@ export function TrackingPage({ email, order, view }: TrackingPageProps) {
               Back to my orders
             </Link>
             <h1 className="type-h3 text-ink-strong">Track your order</h1>
-            <p className="type-body-sm text-ink-muted">Order reference: {order.name}</p>
+            <p className="type-body-sm text-ink-muted">
+              Order reference: {order.name} · Placed {formatOrderDate(order.processedAt)}
+            </p>
           </div>
           <div className="grid gap-4">
             <h2 className="type-h2 text-ink-strong">{view.statusTitle}</h2>
