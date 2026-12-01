@@ -108,10 +108,6 @@ function transformFulfillment(fulfillment: ShopifyFulfillment): OrderFulfillment
       status: event.status,
     })),
     latestShipmentStatus: fulfillment.latestShipmentStatus ?? null,
-    recentEvents: fulfillment.recentEvents.nodes.map((event) => ({
-      happenedAt: event.happenedAt,
-      status: event.status,
-    })),
     status: fulfillment.status ?? null,
     tracking: fulfillment.trackingInformation.map((tracking) => ({
       carrier: tracking.company ?? null,

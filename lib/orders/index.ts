@@ -111,7 +111,7 @@ function getGiftCardLabel(payments: OrderTransaction[]): string {
 function isDelivered(fulfillment: OrderFulfillment): boolean {
   return (
     DELIVERED_STATUSES.has(fulfillment.latestShipmentStatus ?? "") ||
-    fulfillment.recentEvents.some((event) => DELIVERED_STATUSES.has(event.status))
+    fulfillment.events.some((event) => DELIVERED_STATUSES.has(event.status))
   );
 }
 
@@ -125,7 +125,7 @@ function isDispatched(fulfillment: OrderFulfillment): boolean {
 
 function findDeliveredAt(fulfillments: OrderFulfillment[]): string | null {
   const events = fulfillments.flatMap((fulfillment) =>
-    fulfillment.recentEvents.filter((event) => DELIVERED_STATUSES.has(event.status)),
+    fulfillment.events.filter((event) => DELIVERED_STATUSES.has(event.status)),
   );
   if (events.length === 0) return null;
   return events.reduce(

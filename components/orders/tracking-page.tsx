@@ -54,7 +54,7 @@ export function TrackingPage({ email, order, view }: TrackingPageProps) {
           <ReturnPanel allowRequest={false} order={order} />
         ) : null}
 
-        {order.shippingAddress ? (
+        {order.shippingAddress && order.shippingAddress.formatted.length > 0 ? (
           <section className="grid gap-3">
             <h3 className="type-body-sm text-ink-strong">Dispatch Destination</h3>
             <address className="type-body-sm not-italic text-ink-muted">

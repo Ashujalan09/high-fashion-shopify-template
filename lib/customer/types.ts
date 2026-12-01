@@ -53,7 +53,6 @@ export interface OrderFulfillment {
   createdAt: string;
   events: OrderFulfillmentEvent[];
   latestShipmentStatus: string | null;
-  recentEvents: OrderFulfillmentEvent[];
   status: string | null;
   tracking: OrderShipmentTracking[];
 }

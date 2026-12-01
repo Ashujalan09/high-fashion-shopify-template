@@ -81,13 +81,7 @@ export const ORDER_FRAGMENT = gql(
           number
           url
         }
-        events(first: 10, sortKey: HAPPENED_AT) {
-          nodes {
-            happenedAt
-            status
-          }
-        }
-        recentEvents: events(last: 5, sortKey: HAPPENED_AT) {
+        events(first: 50, sortKey: HAPPENED_AT) {
           nodes {
             happenedAt
             status
@@ -152,7 +146,7 @@ export const ORDER_FRAGMENT = gql(
       }
       hasEditableLineItems
     }
-    requestedOrderEdits(last: 5) {
+    requestedOrderEdits(first: 10) {
       nodes {
         id
         status
