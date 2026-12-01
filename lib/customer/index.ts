@@ -147,8 +147,8 @@ export function getOrderAction(order: CustomerOrderSummary): OrderAction {
   }
 
   return {
-    external: true,
-    href: order.statusPageUrl,
+    external: false,
+    href: `/account/orders/${encodeURIComponent(order.id)}`,
     label: "Track order",
   };
 }
