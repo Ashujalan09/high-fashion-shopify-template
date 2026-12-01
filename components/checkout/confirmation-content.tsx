@@ -7,8 +7,7 @@ import {
   getPreviewConfirmationOrder,
   type PreviewConfirmationState,
 } from "@/lib/checkout/confirmation-fixture";
-import { readConfirmationToken } from "@/lib/checkout/token/server";
-import { fetchConfirmationOrder } from "@/lib/shopify/operations/order/server";
+import { getConfirmationOrder } from "@/lib/checkout/server";
 
 const PREVIEW_STATES: Record<string, PreviewConfirmationState> = {
   "preview-active": "active",
@@ -28,11 +27,7 @@ export async function ConfirmationContent({ params }: ConfirmationContentProps) 
   const previewState = process.env.NODE_ENV !== "production" ? PREVIEW_STATES[token] : undefined;
   const order = previewState
     ? getPreviewConfirmationOrder(previewState)
-    : await (async () => {
-        const orderId = readConfirmationToken(token);
-        if (!orderId) return null;
-        return fetchConfirmationOrder(orderId);
-      })();
+    : await getConfirmationOrder(token);
 
   if (!order) notFound();
 
