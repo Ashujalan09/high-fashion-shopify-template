@@ -122,6 +122,25 @@ Because Shopify allows one credit-card provider at a time, choosing between the 
 app and the cards-only onsite app is effectively exclusive; confirm the current behaviour with
 Shopify and Razorpay before committing.
 
+### Checkout domain and the return path
+
+Checkout is Shopify-hosted, so the shopper changes host at payment. Shopify builds `checkoutUrl` on
+the store's primary domain; this development store has only `dummy-store-f0ejfuh9.myshopify.com`, so
+checkout and the post-purchase order status page stay on that host.
+
+1. Connect a checkout subdomain to Shopify, such as `checkout.<storefront-domain>`, with a
+   `checkout` CNAME to `shops.myshopify.com`, then set it as the store's primary domain. Checkout
+   cannot share the exact host with the Next.js app; a subdomain avoids that.
+2. Set `SHOPIFY_CHECKOUT_DOMAIN` to that subdomain. `prepareCheckoutAction` rewrites the host of
+   `cart.checkoutUrl`, because Shopify can keep returning the myshopify host even when a primary
+   domain is set.
+3. Publish the [Hydrogen redirect theme](https://github.com/Shopify/hydrogen-redirect-theme) with
+   `storefront_hostname` set to the storefront domain. It redirects myshopify traffic, including the
+   order status page's **Continue shopping** button, to the storefront; non-Plus has no native
+   post-purchase redirect.
+4. Remove the Online Store password and set checkout branding, or the password page and an unbranded
+   checkout remain visible.
+
 ### Setup sequence
 
 1. **Confirm the store currency is INR** and that prices, discounts and shipping are final. Do this
