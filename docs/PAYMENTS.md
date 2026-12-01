@@ -96,7 +96,7 @@ can appear. There is no remaining currency work for launch.
   currencies, shipping rates, gift cards, app behaviour and reports; the store has no orders, so the
   INR change is settled.
 
-The free-shipping threshold and copy are ₹50,000.
+The free-shipping threshold and copy are ₹10,000.
 
 ## 4. How Razorpay is incorporated (recommended path)
 

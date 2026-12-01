@@ -24,8 +24,8 @@ export default defineConfig({
   webServer: process.env.DESIGN_BASE_URL
     ? undefined
     : {
-        command: "npm run dev",
-        reuseExistingServer: true,
+        command: "pnpm dev",
+        reuseExistingServer: !process.env.CI,
         stderr: "ignore",
         stdout: "ignore",
         timeout: 120_000,

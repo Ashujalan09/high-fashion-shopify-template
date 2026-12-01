@@ -1,8 +1,8 @@
 import type { Money } from "@/lib/money/types";
 import { resizedImageUrl } from "@/lib/shopify/transforms/product";
 
-// Store-currency threshold. Update it when the pricing model changes.
-export const FREE_SHIPPING_THRESHOLD = 50_000;
+// Promotion threshold in store currency. The delivery charge itself comes from Shopify at checkout.
+export const FREE_SHIPPING_THRESHOLD = 10_000;
 
 export function getFreeShippingStatus(
   subtotal: string,

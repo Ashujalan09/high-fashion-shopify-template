@@ -105,14 +105,14 @@ test.describe("design tokens", () => {
       };
     });
 
-    expect(probe.gutter).toBe("24px");
+    expect(probe.gutter).toBe("16px");
     expect(probe.sectionGap).toBe("40px");
     expect(probe.headerHeight).toBeCloseTo(56, 0);
     expect(probe.navDisplay).toBe("none");
     expect(probe.wordmarkAlt).toBe("Lorem Ipsum");
     expect(probe.wordmarkSrc).toContain("/brand/wordmark.svg");
-    expect(probe.wordmarkHeight).toBeCloseTo(15.56, 1);
-    expect(probe.wordmarkWidth).toBeCloseTo(196.5, 0);
+    expect(probe.wordmarkHeight).toBeCloseTo(12.67, 1);
+    expect(probe.wordmarkWidth).toBeCloseTo(160, 0);
     expect(probe.menuWidth).toBeGreaterThanOrEqual(36);
     expect(probe.menuHeight).toBeGreaterThanOrEqual(36);
   });

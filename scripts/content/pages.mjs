@@ -311,7 +311,7 @@ export const PAGES = [
     body: `
       <h2>Domestic orders (within India)</h2>
       ${p(
-        "We offer free standard shipping for orders above INR 5,000 across India. A flat fee of INR 100 is charged on orders below INR 5,000. Express shipping charges vary by parcel weight and are available for metro cities. To opt for express shipping, WhatsApp us at +91 90000 00000 or email hello@loremipsum.example. Express requests can be accepted or declined subject to product availability.",
+        "We offer free standard shipping for orders above INR 10,000 across India. A flat fee of INR 100 is charged on orders below INR 10,000. Express shipping charges vary by parcel weight and are available for metro cities. To opt for express shipping, WhatsApp us at +91 90000 00000 or email hello@loremipsum.example. Express requests can be accepted or declined subject to product availability.",
       )}
       <h2>Delivery time frame</h2>
       ${p(

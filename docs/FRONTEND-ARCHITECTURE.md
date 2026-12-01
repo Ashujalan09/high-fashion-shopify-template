@@ -330,7 +330,7 @@ converted prices without it.
 
 Prices are **final INR values**. They were set at 100× the former USD amounts when the store moved
 to INR; the cached source INR catalog is no longer the target. Free-shipping copy and the cart
-threshold are ₹50,000.
+threshold are ₹10,000.
 
 This is the one place where the app renders a price-derived value that Shopify did not return, and
 it is a documented exception rather than the rule. The pending decision is whether to keep it,
@@ -590,7 +590,7 @@ predate the 23 November store audit; verify them against the live store.
   drafts, ten for missing photos and two for wrong garment photos. Add the correct images and rerun
   the publisher; see [`UNIPLUS-IMPORT.md`](./UNIPLUS-IMPORT.md).
 - Real brand, contact, social, legal and shipping copy; verify policy thresholds match the INR
-  store and the ₹50,000 free-shipping threshold.
+  store and the ₹10,000 free-shipping threshold.
 - `/collections` and `/collections/all` are missing from the static sitemap shard.
 
 ### E. Production readiness

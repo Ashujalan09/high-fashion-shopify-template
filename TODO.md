@@ -184,7 +184,7 @@ Owners follow [`AGENTS.md`](./AGENTS.md): **Shopify** owns commerce, **Next.js**
       icons and social image. Detail: UNIPLUS-ASSET-PLAN §3.
 - [ ] Replace brand, contact, social, legal and shipping copy; confirm the trading name, legal
       entity and registered address, and verify policy thresholds against the INR store and the
-      ₹50,000 free-shipping threshold.
+      ₹10,000 free-shipping threshold.
 - [ ] Import structured product attributes and per-product Fabric/Fit copy once the storage decision
       above is made; keep static copy only as a fallback. Two care labels contradict themselves.
 - [ ] Import unique product and collection SEO titles, descriptions and images, plus collection

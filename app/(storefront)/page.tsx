@@ -101,7 +101,7 @@ export default function HomePage() {
             className="object-cover"
             fill
             quality={90}
-            sizes="calc(100vw - 48px)"
+            sizes="(min-width: 1100px) calc(100vw - 48px), calc(100vw - 32px)"
             src="/reference/design-i/home/banner.jpg"
           />
         </Link>

@@ -4,7 +4,7 @@ const STATIC_CONTENT = {
   details:
     "True to size. The model is wearing a size XS. Dry clean on low heat. Do not bleach. Cool iron on the reverse.",
   shipping:
-    "Complimentary shipping worldwide above ₹50,000. Orders dispatch within 2–3 business days. Exchanges are accepted within 14 days of delivery.",
+    "Complimentary standard shipping within India above ₹10,000. Orders dispatch within 6–7 business days. Exchanges are accepted within 14 days of delivery.",
 };
 
 export function ProductAccordion({ descriptionHtml }: { descriptionHtml: string }) {

@@ -91,7 +91,7 @@ export function CartTotal({ cart }: { cart: CartData }) {
       </div>
       <div className="flex items-baseline justify-between gap-8">
         <dt className="type-h4">Delivery</dt>
-        <dd className="type-h4">Free</dd>
+        <dd className="type-h4">Calculated at checkout</dd>
       </div>
       <div className="flex items-baseline justify-between gap-8">
         <dt className="type-tab-active">TOTAL</dt>
