@@ -164,14 +164,15 @@ Settings → Notifications → Webhooks.
 
 ## Current production wiring
 
-As of 2026-11-21, the production deployment has no automatic invalidation:
+As of 2026-12-01, production uses Shopify webhooks for automatic invalidation:
 
-| Item                               | State                                             |
-| ---------------------------------- | ------------------------------------------------- |
-| `SHOPIFY_WEBHOOK_SECRET` in Vercel | Unset; `POST /api/webhooks/shopify` returns `404` |
-| `REVALIDATE_SECRET` in Vercel      | Unset; `POST /api/revalidate` returns `404`       |
-| Shopify webhook subscriptions      | None                                              |
-| Cache freshness                    | A new deployment, or 30 days                      |
+| Item                               | State                                                                                                                                                                         |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SHOPIFY_WEBHOOK_SECRET` in Vercel | Set; `POST /api/webhooks/shopify` returns `401` for a request without a valid signature                                                                                       |
+| `REVALIDATE_SECRET` in Vercel      | Set; `POST /api/revalidate` returns `401` without a bearer token                                                                                                              |
+| Shopify webhook subscriptions      | Products and collections create, update and delete, pointing at `https://high-fashion-shopify-template.vercel.app/api/webhooks/shopify`                                       |
+| Cache freshness                    | Webhook-driven; changes with no topic, such as Search & Discovery edits and smart-collection membership, wait for `POST /api/revalidate?tag=collections` or the 30-day window |
 
-Completing the production setup above is the remaining work. Until then, a catalogue change needs a
-redeploy to appear.
+Publishing or unpublishing a product that is already in a collection sends `products/update`, not
+`collections/update`. The cached grid does not carry a tag for a product that was not in its result,
+so run `POST /api/revalidate?tag=collections&tag=products-index` after bulk publishing.
