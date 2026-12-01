@@ -66,7 +66,9 @@ export function PaymentView({ storeCredit }: PaymentViewProps) {
             <h2 className="type-meta-bold text-ink-strong">Payment Method</h2>
             <div className="grid max-w-[453px] gap-5 border border-ink-strong bg-paper p-6">
               <div className="grid gap-1">
-                <p className="type-meta-semibold text-ink-strong">Cards, UPI &amp; wallets</p>
+                <p className="type-meta-semibold text-ink-strong">
+                  UPI, cards, netbanking &amp; wallets
+                </p>
                 <p className="type-meta text-ink-muted">
                   Choose your method on the next secure step.
                 </p>
@@ -75,8 +77,8 @@ export function PaymentView({ storeCredit }: PaymentViewProps) {
               <PaymentMarks />
 
               <p className="type-meta text-ink-muted">
-                Cards are processed onsite by Razorpay. UPI, netbanking and wallets are available in
-                the same checkout. This store never receives or stores your card details.
+                Razorpay Secure processes cards, UPI, netbanking and wallets on its own secure page.
+                This store never receives or stores your card details.
               </p>
 
               <p className="type-meta inline-flex items-center gap-2 text-ink-muted">
