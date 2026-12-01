@@ -81,7 +81,10 @@ export function TrackingPage({ email, order, view }: TrackingPageProps) {
 
       <aside className="flex flex-col gap-10 px-6 pb-6 desktop:w-[592px] desktop:shrink-0 desktop:border-l desktop:border-ink-strong desktop:px-20 desktop:py-10">
         <OrderItems items={order.lineItems} />
-        <OrderTotals order={order} />
+        <OrderTotals
+          order={order}
+          resolved={view.stage === "cancelled" && view.cancellation.status === "resolved"}
+        />
         <PaymentTrail order={order} />
       </aside>
     </div>
@@ -94,13 +97,19 @@ function StageBox({ order, view }: { order: CustomerOrder; view: OrderTrackingVi
       <section className="grid gap-3 border border-ink-strong p-5">
         <h3 className="type-h4 text-ink-strong">Cancellation</h3>
         <p className="type-body-sm text-ink-muted">
-          This order was cancelled. Any refund follows the payment method used at checkout.
+          {view.cancellation.status === "resolved" && !order.cancelledAt
+            ? "Your cancellation request was approved."
+            : "This order was cancelled."}
         </p>
         {Number(order.totalRefunded.amount) > 0 ? (
           <p className="type-body-sm text-ink-strong">
             Refunded: {formatPrice(order.totalRefunded)}
           </p>
-        ) : null}
+        ) : (
+          <p className="type-body-sm text-ink-muted">
+            Any refund follows the payment method used at checkout.
+          </p>
+        )}
       </section>
     );
   }
@@ -326,12 +335,12 @@ function TrackingActions({
         </div>
       ) : null}
 
-      {isResolved ? (
+      {isResolved && view.stage !== "cancelled" ? (
         <div className="grid gap-2 border border-ink-strong p-4" role="status">
           <h3 className="type-h4 text-ink-strong">Cancellation request resolved</h3>
           <p className="type-body-sm text-ink-muted">
-            Our team has resolved your cancellation request. Any refund follows the payment method
-            used at checkout. Contact support if the order still looks active.
+            Our team has marked your cancellation request resolved. The order is still active;
+            contact support if you need help with it.
           </p>
         </div>
       ) : null}
@@ -347,9 +356,7 @@ function TrackingActions({
           <p className="type-body-sm text-ink-muted">
             {isClosed
               ? "This order can no longer be cancelled online. Contact support for help."
-              : isResolved
-                ? "Your cancellation request has been resolved."
-                : "Requests are reviewed by our team. To change your delivery address, contact support."}
+              : "Requests are reviewed by our team. To change your delivery address, contact support."}
           </p>
         </div>
       ) : null}
@@ -436,8 +443,21 @@ function OrderItemOptions({ item }: { item: OrderLineItem }) {
   );
 }
 
-function OrderTotals({ order }: { order: CustomerOrder }) {
+function OrderTotals({ order, resolved }: { order: CustomerOrder; resolved: boolean }) {
   const totalRefunded = Number(order.totalRefunded.amount);
+  const outstanding = Number(order.payment.outstanding.amount);
+
+  if (resolved) {
+    return (
+      <dl className="grid gap-6">
+        <TotalRow label="Order total" money={order.payment.paid} />
+        {totalRefunded > 0 ? <TotalRow label="Refunded" money={order.totalRefunded} /> : null}
+        {outstanding > 0 ? (
+          <TotalRow label="Outstanding" money={order.payment.outstanding} />
+        ) : null}
+      </dl>
+    );
+  }
 
   return (
     <dl className="grid gap-6">

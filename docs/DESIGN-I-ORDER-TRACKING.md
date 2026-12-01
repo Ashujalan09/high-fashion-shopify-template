@@ -36,7 +36,7 @@ serve returns are built in their own flow; the tracker links to them.
 | `packed`     | A fulfillment exists and none carries tracking or a dispatch event                                           |
 | `dispatched` | Any fulfillment carries tracking, a dispatch-status `latestShipmentStatus`, or a dispatch-status event       |
 | `delivered`  | Every fulfillment is delivered by event or `latestShipmentStatus`, and the fulfillment list is not truncated |
-| `cancelled`  | `cancelledAt` is set                                                                                         |
+| `cancelled`  | `cancelledAt` is set, or a cancellation request is `RESOLVED`                                                |
 
 Fulfillments in `CANCELLED`, `ERROR` or `FAILURE` do not count as active. The stepper marks step 2
 current for processing and packed, step 3 for dispatched, and all four complete for delivered. There
@@ -44,17 +44,20 @@ is no designed frame with step 3 current; the dispatched page reuses the trackin
 
 `getOrderCancellation` reads `requestedEditInformation.hasEditableLineItems` and
 `requestedOrderEdits`. A `REQUESTED` edit hides the cancel button and shows the pending notice; a
-`DECLINED` edit shows the declined notice; a `RESOLVED` edit shows the resolved notice instead of
-re-offering cancellation. Shopify supplies editability and past requests, and the page additionally
-hides cancellation once the order is locked for dispatch. The 24-hour cut-off only selects the card
-refund destination.
+`DECLINED` edit shows the declined notice; a `RESOLVED` edit is treated as cancelled and shows the
+approved/refunded state instead of re-offering cancellation. Shopify supplies editability and past
+requests, and the page additionally hides cancellation once the order is locked for dispatch. The
+24-hour cut-off only selects the card refund destination.
 
 ## 4. Cancellation transport
 
 The Customer Account API has no `orderCancel`. It does expose `orderRequestEdit`, which accepts
 `lineItems.removals` for unfulfilled items and returns a `RequestedOrderEdit` with status `REQUESTED`.
 The storefront submits that request; a merchant resolves it in Shopify. Instant cancellation and
-refunds remain an Admin API concern.
+refunds remain an Admin API concern. A resolved request may archive the order without setting
+`cancelledAt`, so the tracking page reads the `RESOLVED` edit and the refund trail: it shows the
+approved state, the amount actually refunded and no stepper, and the list shows `Cancelled` with the
+refunded amount.
 
 So the modal is a request, not an instant cancel:
 
@@ -132,9 +135,14 @@ control is either built or absent, so the UI never renders a control that cannot
 ## 8. Verification
 
 - `pnpm typecheck`, `pnpm lint` and `pnpm build` pass on this branch.
+- Live cancellation loop on the dev store: a request submitted from `/account/orders/[id]` appeared
+  in the admin as "Your customer requested cancellation of 1 item". Approving it with `Remove items`
+  and a ₹6,800 refund (item and shipping) resolved the edit, archived the order and left
+  `cancelledAt` empty; the storefront then showed `Your cancellation was approved`, `Refunded
+  ₹6,800`, the refund in the payment trail and no stepper. Declining a second request showed
+  `Cancellation request declined` and removed the cancel control.
 - Browser and live-store checks are still run against this branch before merge: `/track` at 1440 and
-  390 in default and unavailable states, every tracking stage, both cancellation states and the
-  order page at both widths.
+  390 in default and unavailable states, every tracking stage and the order page at both widths.
 - The live API rejects `Order.lineItemsSummary`, `Order.latestFulfillmentDeliveryDate` and
   `OrderTransaction.paymentDetails` with a 400 even though the installed schema declares them, so the
   count and date come from line items and fulfillment events, and the payment trail names the method

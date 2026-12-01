@@ -1,10 +1,11 @@
-import { formatOrderDate } from "@/lib/customer";
+import { formatOrderDate, isOrderCancelled } from "@/lib/customer";
 import type {
   CustomerOrder,
   OrderFulfillment,
   OrderShipmentTracking,
   OrderTransaction,
 } from "@/lib/customer/types";
+import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
 import type {
   CancellationRefund,
@@ -150,11 +151,11 @@ function findDispatchedAt(fulfillments: OrderFulfillment[]): string | null {
 
 type OrderStageSource = Pick<
   CustomerOrder,
-  "cancelledAt" | "fulfillments" | "fulfillmentsTruncated"
+  "cancelledAt" | "fulfillments" | "fulfillmentsTruncated" | "requestedEdits"
 >;
 
-export function getOrderStage(order: OrderStageSource): OrderStage {
-  if (order.cancelledAt) return "cancelled";
+export function getOrderStage(order: CustomerOrder): OrderStage {
+  if (isOrderCancelled(order)) return "cancelled";
 
   const fulfillments = order.fulfillments.filter(
     (fulfillment) => !INACTIVE_FULFILLMENT_STATUSES.has(fulfillment.status ?? ""),
@@ -197,6 +198,20 @@ function getStatusCopy(stage: OrderStage, order: CustomerOrder): { detail: strin
     order.fulfillments.flatMap((fulfillment) => fulfillment.tracking)[0]?.carrier ?? null;
 
   if (stage === "cancelled") {
+    const refunded = Number(order.totalRefunded.amount);
+    if (
+      !order.cancelledAt &&
+      order.requestedEdits.some((request) => request.status === "RESOLVED")
+    ) {
+      return {
+        detail:
+          refunded > 0
+            ? `${formatPrice(order.totalRefunded)} was refunded to the original payment method.`
+            : "Your cancellation request was approved. Any refund follows the payment method used at checkout.",
+        title: "Your cancellation was approved",
+      };
+    }
+
     const cancelledAt = order.cancelledAt ? formatOrderDate(order.cancelledAt) : null;
     const reason = order.cancelReason ? humanizeCancelReason(order.cancelReason) : "Cancelled";
     return {
@@ -449,7 +464,9 @@ export function isOrderCancellationAvailable(order: CustomerOrder): boolean {
     !order.cancelledAt &&
     order.hasEditableLineItems &&
     order.editableLineItems.length > 0 &&
-    !order.requestedEdits.some((request) => request.status === "REQUESTED")
+    !order.requestedEdits.some((request) =>
+      ["DECLINED", "REQUESTED", "RESOLVED"].includes(request.status),
+    )
   );
 }
 
@@ -464,12 +481,12 @@ function getOrderCancellation(order: CustomerOrder, now = new Date()): OrderCanc
     return { status: "resolved" };
   }
 
-  if (order.hasEditableLineItems) {
-    return { status: "available", refund: getCancellationRefund(order, now) };
-  }
-
   if (order.requestedEdits.some((request) => request.status === "DECLINED")) {
     return { status: "declined" };
+  }
+
+  if (order.hasEditableLineItems) {
+    return { status: "available", refund: getCancellationRefund(order, now) };
   }
 
   return { status: "closed" };

@@ -4,7 +4,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Link } from "@/components/ui/link";
-import { getOpenReturn } from "@/lib/customer";
+import { getOpenReturn, isOrderCancelled } from "@/lib/customer";
 import type { CustomerOrderSummary } from "@/lib/customer/types";
 import type { PageInfo } from "@/lib/pagination/types";
 
@@ -117,6 +117,8 @@ function matchesFilter(order: CustomerOrderSummary, filter: OrderFilter): boolea
   if (filter === "returns") return order.returns.length > 0;
   if (filter === "fulfilled") return order.fulfillmentStatus === "FULFILLED";
   return (
-    !order.cancelledAt && order.fulfillmentStatus !== "FULFILLED" && !getOpenReturn(order.returns)
+    !isOrderCancelled(order) &&
+    order.fulfillmentStatus !== "FULFILLED" &&
+    !getOpenReturn(order.returns)
   );
 }

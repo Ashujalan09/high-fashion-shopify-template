@@ -70,6 +70,10 @@ export function transformOrderSummary(order: ShopifyOrderSummary): CustomerOrder
       variantTitle: item.variantTitle ?? null,
     })),
     processedAt: order.processedAt,
+    requestedEdits: order.requestedOrderEdits.nodes.map((request) => ({
+      id: request.id,
+      status: request.status,
+    })),
     returns: order.returns.nodes.map((entry) => ({
       createdAt: entry.createdAt ?? null,
       itemCount: entry.returnLineItemsCount?.count ?? 0,
@@ -78,6 +82,7 @@ export function transformOrderSummary(order: ShopifyOrderSummary): CustomerOrder
     })),
     statusPageUrl: order.statusPageUrl,
     totalPrice: transformMoney(order.totalPrice),
+    totalRefunded: transformMoney(order.totalRefunded),
   };
 }
 
@@ -181,15 +186,10 @@ export function transformOrder(order: ShopifyOrder): CustomerOrder {
       ? transformOrderPayment(order.paymentInformation)
       : { outstanding: zeroMoney, paid: zeroMoney, status: null },
     refunds: order.refunds.map(transformOrderRefund),
-    requestedEdits: order.requestedOrderEdits.nodes.map((request) => ({
-      id: request.id,
-      status: request.status,
-    })),
     returnableLineItemCount: order.returnInformation.returnableLineItems.nodes.length,
     returns: order.returns.nodes.map(transformReturnSummary),
     shippingAddress: order.shippingAddress ? transformCustomerAddress(order.shippingAddress) : null,
     subtotal: order.subtotal ? transformMoney(order.subtotal) : null,
-    totalRefunded: transformMoney(order.totalRefunded),
     totalShipping: order.totalShipping ? transformMoney(order.totalShipping) : null,
     totalTax: order.totalTax ? transformMoney(order.totalTax) : null,
     transactions: order.transactions.map(transformOrderTransaction),

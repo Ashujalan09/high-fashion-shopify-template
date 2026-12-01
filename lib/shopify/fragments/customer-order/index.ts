@@ -19,6 +19,12 @@ export const ORDER_SUMMARY_FRAGMENT = gql(`#graphql
       }
     }
     processedAt
+    requestedOrderEdits(first: 10) {
+      nodes {
+        id
+        status
+      }
+    }
     returns(first: 5) {
       nodes {
         createdAt
@@ -32,6 +38,10 @@ export const ORDER_SUMMARY_FRAGMENT = gql(`#graphql
     }
     statusPageUrl
     totalPrice {
+      amount
+      currencyCode
+    }
+    totalRefunded {
       amount
       currencyCode
     }
@@ -146,12 +156,6 @@ export const ORDER_FRAGMENT = gql(
       }
       hasEditableLineItems
     }
-    requestedOrderEdits(first: 10) {
-      nodes {
-        id
-        status
-      }
-    }
     returnInformation {
       nonReturnableSummary {
         nonReturnableReasons
@@ -174,10 +178,6 @@ export const ORDER_FRAGMENT = gql(
       ...AddressFields
     }
     subtotal {
-      amount
-      currencyCode
-    }
-    totalRefunded {
       amount
       currencyCode
     }

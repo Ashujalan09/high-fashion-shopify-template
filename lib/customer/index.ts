@@ -77,9 +77,21 @@ export function getClosedReturn(returns: CustomerOrderSummary["returns"]) {
 export function getActiveOrderCount(orders: CustomerOrderSummary[]): number {
   return orders.filter(
     (order) =>
-      !order.cancelledAt &&
+      !isOrderCancelled(order) &&
       (order.fulfillmentStatus !== "FULFILLED" || getOpenReturn(order.returns)),
   ).length;
+}
+
+export function isOrderCancelled(
+  order: Pick<
+    CustomerOrderSummary,
+    "cancelledAt" | "requestedEdits" | "totalPrice" | "totalRefunded"
+  >,
+): boolean {
+  if (order.cancelledAt) return true;
+  if (!order.requestedEdits.some((edit) => edit.status === "RESOLVED")) return false;
+
+  return Number(order.totalPrice.amount) === 0 || Number(order.totalRefunded.amount) > 0;
 }
 
 export function pluralizeItems(count: number): string {
@@ -89,7 +101,7 @@ export function pluralizeItems(count: number): string {
 export function getOrderMeta(order: CustomerOrderSummary, placed = false): string {
   const segments = [
     `${placed ? "Placed " : ""}${formatOrderDate(order.processedAt)}`,
-    formatOrderStatus(order.cancelledAt ? "CANCELLED" : order.fulfillmentStatus),
+    formatOrderStatus(isOrderCancelled(order) ? "CANCELLED" : order.fulfillmentStatus),
   ];
   const openReturn = getOpenReturn(order.returns);
   const closedReturn = getClosedReturn(order.returns);
@@ -123,7 +135,7 @@ export function getOrderItemSummary(order: CustomerOrderSummary): string {
     return `${pluralizeItems(quantity)} · ${formatReturnStatus(openReturn.status)}`;
   }
 
-  if (order.cancelledAt) {
+  if (isOrderCancelled(order)) {
     return `${pluralizeItems(quantity)} · Cancelled`;
   }
 
@@ -145,7 +157,7 @@ export function getOrderAction(order: CustomerOrderSummary): OrderAction {
     };
   }
 
-  if (order.cancelledAt) {
+  if (isOrderCancelled(order)) {
     return {
       external: false,
       href: `/account/orders/${encodeURIComponent(order.id)}`,

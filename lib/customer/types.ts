@@ -124,9 +124,11 @@ export interface CustomerOrderSummary {
   number: number;
   previewLineItems: OrderLinePreview[];
   processedAt: string;
+  requestedEdits: OrderRequestedEdit[];
   returns: CustomerOrderReturn[];
   statusPageUrl: string;
   totalPrice: Money;
+  totalRefunded: Money;
 }
 
 export interface CustomerOrder extends Omit<CustomerOrderSummary, "returns"> {
@@ -140,12 +142,10 @@ export interface CustomerOrder extends Omit<CustomerOrderSummary, "returns"> {
   nonReturnableSummary: ReturnNonReturnableSummary | null;
   payment: OrderPayment;
   refunds: OrderRefund[];
-  requestedEdits: OrderRequestedEdit[];
   returnableLineItemCount: number;
   returns: ReturnSummary[];
   shippingAddress: CustomerAddress | null;
   subtotal: Money | null;
-  totalRefunded: Money;
   totalShipping: Money | null;
   totalTax: Money | null;
   transactions: OrderTransaction[];
