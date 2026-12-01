@@ -37,7 +37,8 @@ returned GraphQL errors through `assertStorefrontOk`.
 GraphQL documents use `gql()` from the API-specific entry point: `@shopify/hydrogen` for Storefront
 and `@shopify/hydrogen/customer-account` for Customer Account. Response types come from the
 repository's `ResultOf<typeof DOC>` in `lib/shopify/types.ts`; no Shopify response types are
-handwritten. Fragments under
+handwritten. The Admin API operation declares its response shape beside its query because the
+repository has no Admin API codegen. Fragments under
 `lib/shopify/fragments/` are composed through `gql()`'s second argument. `flattenConnection`,
 `parseSortByValue`, `ProductFilter` and the generated Storefront schema types come from Hydrogen.
 
@@ -133,6 +134,8 @@ Hydrogen's packaged skills remain the SDK reference in
   described in `AGENTS.md`.
 - Keep cart writes in Hydrogen handlers behind `proxy.ts`; do not add cart Server Actions or
   cache-tag invalidation for cart changes.
-- Use `gql()` from the correct API package and derive response types with `ResultOf`.
+- Use `gql()` from the correct API package and derive response types with `ResultOf`. Admin API
+  documents live only in `lib/shopify/operations/order/server.ts` and declare their response shape
+  beside the query.
 - Do not introduce React Router loaders, actions or Oxygen configuration. The Hydrogen dependency is
   intentionally the SDK, not the framework.
