@@ -422,9 +422,13 @@ export function getCancellableTotal(order: CustomerOrder): Money {
   );
   const orderQuantity = order.lineItems.reduce((total, item) => total + item.quantity, 0);
   const paid = Number(order.payment.paid.amount);
+  const refundable = paid - Number(order.totalRefunded.amount);
 
-  if (paid > 0 && editableQuantity >= orderQuantity) {
-    return order.payment.paid;
+  if (refundable > 0 && editableQuantity >= orderQuantity) {
+    return {
+      amount: String(Math.round(refundable)),
+      currencyCode: order.payment.paid.currencyCode,
+    };
   }
 
   const amount = order.editableLineItems.reduce((total, editable) => {
@@ -454,6 +458,10 @@ function getOrderCancellation(order: CustomerOrder, now = new Date()): OrderCanc
 
   if (order.requestedEdits.some((request) => request.status === "REQUESTED")) {
     return { status: "pending" };
+  }
+
+  if (order.requestedEdits.some((request) => request.status === "RESOLVED")) {
+    return { status: "resolved" };
   }
 
   if (order.hasEditableLineItems) {

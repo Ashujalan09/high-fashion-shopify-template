@@ -32,7 +32,8 @@ export type OrderCancellation =
   | { status: "cancelled" }
   | { status: "closed" }
   | { status: "declined" }
-  | { status: "pending" };
+  | { status: "pending" }
+  | { status: "resolved" };
 
 export interface OrderTrackingView {
   cancellation: OrderCancellation;

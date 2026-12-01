@@ -290,6 +290,7 @@ function TrackingActions({
 }) {
   const isPending = view.cancellation.status === "pending";
   const isDeclined = view.cancellation.status === "declined";
+  const isResolved = view.cancellation.status === "resolved";
   const isClosed = view.cancellation.status === "closed";
   const canCancelHere = view.stage === "processing" && view.cancellation.status === "available";
 
@@ -325,6 +326,16 @@ function TrackingActions({
         </div>
       ) : null}
 
+      {isResolved ? (
+        <div className="grid gap-2 border border-ink-strong p-4" role="status">
+          <h3 className="type-h4 text-ink-strong">Cancellation request resolved</h3>
+          <p className="type-body-sm text-ink-muted">
+            Our team has resolved your cancellation request. Any refund follows the payment method
+            used at checkout. Contact support if the order still looks active.
+          </p>
+        </div>
+      ) : null}
+
       {view.stage === "processing" ? (
         <div className="grid gap-3">
           <h3 className="type-body-sm text-ink-strong">Cancellation & address correction</h3>
@@ -336,7 +347,9 @@ function TrackingActions({
           <p className="type-body-sm text-ink-muted">
             {isClosed
               ? "This order can no longer be cancelled online. Contact support for help."
-              : "Requests are reviewed by our team. To change your delivery address, contact support."}
+              : isResolved
+                ? "Your cancellation request has been resolved."
+                : "Requests are reviewed by our team. To change your delivery address, contact support."}
           </p>
         </div>
       ) : null}

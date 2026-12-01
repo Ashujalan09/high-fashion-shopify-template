@@ -44,9 +44,10 @@ is no designed frame with step 3 current; the dispatched page reuses the trackin
 
 `getOrderCancellation` reads `requestedEditInformation.hasEditableLineItems` and
 `requestedOrderEdits`. A `REQUESTED` edit hides the cancel button and shows the pending notice; a
-`DECLINED` edit shows the declined notice. Shopify supplies editability and past requests, and the
-page additionally hides cancellation once the order is locked for dispatch. The 24-hour cut-off
-only selects the card refund destination.
+`DECLINED` edit shows the declined notice; a `RESOLVED` edit shows the resolved notice instead of
+re-offering cancellation. Shopify supplies editability and past requests, and the page additionally
+hides cancellation once the order is locked for dispatch. The 24-hour cut-off only selects the card
+refund destination.
 
 ## 4. Cancellation transport
 
