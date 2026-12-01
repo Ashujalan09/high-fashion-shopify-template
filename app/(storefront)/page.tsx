@@ -9,7 +9,7 @@ import { shopConfig } from "@/lib/config";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 const CATEGORY_LABEL_CLASS =
-  "bg-gradient-to-t px-6 pt-16 pb-6 desktop:bg-none desktop:px-9 desktop:pt-0 desktop:pb-6.5";
+  "bg-gradient-to-t px-(--gutter) pt-16 pb-6 desktop:bg-none desktop:px-9 desktop:pt-0 desktop:pb-6.5";
 
 const CATEGORY_TILES = [
   {
@@ -93,7 +93,7 @@ export default function HomePage() {
         </div>
         <Link
           aria-label="Explore the campaign"
-          className="relative mx-6 mt-6 block aspect-[4/3] overflow-hidden bg-ink tablet:aspect-[2/1] desktop:aspect-[1392/369]"
+          className="relative mx-(--gutter) mt-6 block aspect-[4/3] overflow-hidden bg-ink tablet:aspect-[2/1] desktop:aspect-[1392/369]"
           href="/collections/new-in"
         >
           <Image
@@ -101,7 +101,7 @@ export default function HomePage() {
             className="object-cover"
             fill
             quality={90}
-            sizes="calc(100vw - 48px)"
+            sizes="(min-width: 1100px) calc(100vw - 48px), calc(100vw - 32px)"
             src="/reference/design-i/home/banner.jpg"
           />
         </Link>
