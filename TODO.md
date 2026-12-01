@@ -92,6 +92,9 @@ Owners follow [`AGENTS.md`](./AGENTS.md): **Shopify** owns commerce, **Next.js**
       [`DESIGN-I-CHECKOUT-JOURNEY.md`](./docs/DESIGN-I-CHECKOUT-JOURNEY.md) §4.5–4.6. Owner: Next.js.
 - [ ] Add the designed PDP add-to-bag confirmation slide-over, or record that the cart drawer is the
       accepted replacement. `components/product-detail/buy-buttons.tsx`. Owner: Next.js.
+- [ ] Show a resolved-but-active notice when `requestedOrderEdits` holds `RESOLVED` and `cancelledAt` is
+      null, or define the merchant workflow that cancels the order. `components/orders/tracking-page.tsx`,
+      `lib/orders/index.ts`. Owner: Next.js.
 - [ ] Decide whether the remaining Design I geometry deltas are still targets: the 74 px header vs
       the built 76 px, the 709 px desktop menu vs the built 592 px, the home section order and the home
       product row (which follows `new-in` order rather than the four frame products). Record accepted
@@ -224,7 +227,8 @@ Confirm each against the current code before acting; the linked doc is a snapsho
 - [ ] Create the production Vercel project and domain; replace the stale anonymous Vercel artifact.
 - [ ] Run the deployment verification checklist against a preview: catalog, cart, checkout,
       content pages, sitemap/robots/llms, webhook HMAC, revalidation and analytics.
-- [ ] Verify checkout, Customer Account OAuth, Eve, analytics and tag invalidation against a preview.
+- [ ] Verify checkout, Customer Account OAuth, order tracking and cancellation requests, Eve,
+      analytics and tag invalidation against a preview.
 - [ ] Settle the known performance levers before tuning: per-image width/quality policy, initial
       grid size, analytics weight, remote cache handler for self-hosting, server region for live
       routes and client-side navigation. Verify the LCP element per template and check that grids do
