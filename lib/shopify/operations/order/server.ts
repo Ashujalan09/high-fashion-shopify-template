@@ -12,7 +12,6 @@ const ORDER_CONFIRMATION_QUERY = `#graphql
       processedAt
       displayFinancialStatus
       displayFulfillmentStatus
-      statusPageUrl
       discountCodes
       customer {
         id
@@ -148,7 +147,6 @@ interface AdminOrder {
     province?: string | null;
     zip?: string | null;
   } | null;
-  statusPageUrl: string;
   subtotalPriceSet?: MoneyBag | null;
   totalPriceSet?: MoneyBag | null;
   totalShippingPriceSet?: MoneyBag | null;
@@ -237,7 +235,6 @@ export async function fetchConfirmationOrder(orderId: string): Promise<Confirmat
           unit: order.shippingAddress.address2 ?? "",
         }
       : null,
-    statusPageUrl: order.statusPageUrl,
     subtotal: toMoney(order.subtotalPriceSet),
     tax: toMoney(order.totalTaxSet),
     total,

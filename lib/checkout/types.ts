@@ -58,7 +58,7 @@ export interface ConfirmationOrder {
   processedAt: string;
   shipping: Money | null;
   shippingAddress: ConfirmationAddress | null;
-  statusPageUrl: string;
+  statusPageUrl?: string | null;
   subtotal: Money | null;
   tax: Money | null;
   total: Money;

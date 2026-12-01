@@ -32,7 +32,7 @@ export function ConfirmationView({ order, policyState, returnTo }: ConfirmationV
   const isPending = policyState === "pending";
   const statusCopy = getPaymentStatusCopy(order);
   const firstName = order.shippingAddress?.name?.split(" ")[0];
-  const trackingHref = order.tracking?.url ?? order.statusPageUrl;
+  const trackingHref = order.tracking?.url ?? order.statusPageUrl ?? null;
   const invoiceHref = buildSupportHref(order, "Tax invoice request");
 
   return (
@@ -88,7 +88,7 @@ export function ConfirmationView({ order, policyState, returnTo }: ConfirmationV
 
               {isPending ? (
                 <StatusRefreshButton />
-              ) : (
+              ) : trackingHref ? (
                 <Button
                   className="h-10.5 w-full bg-ink-strong hover:bg-ink-strong/80 tablet:w-auto"
                   render={<a href={trackingHref} rel="noopener noreferrer" target="_blank" />}
@@ -96,7 +96,7 @@ export function ConfirmationView({ order, policyState, returnTo }: ConfirmationV
                   {order.tracking ? "Track Live Courier Progress" : "Track Order"}
                   <ArrowUpRightIcon aria-hidden="true" className="size-3.5" strokeWidth={1.25} />
                 </Button>
-              )}
+              ) : null}
             </div>
 
             {isPending ? (
