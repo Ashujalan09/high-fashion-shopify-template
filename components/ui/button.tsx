@@ -10,11 +10,9 @@ const buttonVariants = cva(
       variant: {
         default: "bg-ink text-inverse hover:bg-ink/80",
         destructive: "border-error-rule bg-error-soft text-error-rule hover:bg-error/10",
-        emphasis: "bg-ink-strong text-inverse hover:bg-ink-strong/80",
         ghost: "text-ink hover:bg-surface",
         link: "h-auto border-0 bg-transparent p-0 text-ink underline underline-offset-4 hover:opacity-60",
         outline: "border-ink bg-paper text-ink hover:bg-surface",
-        outlineStrong: "border-ink-strong bg-paper text-ink-strong hover:bg-surface",
         overlay: "border-paper bg-transparent text-paper hover:bg-paper/10",
         secondary: "bg-surface text-ink hover:bg-rule",
       },
@@ -25,7 +23,6 @@ const buttonVariants = cva(
         "icon-sm": "size-9 p-0",
         lg: "h-11 px-6",
         sm: "h-10 px-4",
-        xl: "h-12 px-6",
       },
     },
     defaultVariants: {

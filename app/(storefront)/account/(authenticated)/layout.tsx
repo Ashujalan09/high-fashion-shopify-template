@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 
-import { ACCOUNT_LINKS } from "@/components/account/links";
-import { AccountMobileMenu } from "@/components/account/mobile-menu";
-import { SidebarClient } from "@/components/account/sidebar-client";
+import { AccountMobileNav } from "@/components/account/mobile-nav";
+import { AccountSidebar } from "@/components/account/sidebar";
 import { SignOutButton } from "@/components/account/sign-out-button";
+import { Container } from "@/components/ui/container";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCustomerAccessToken, requireCustomerSession } from "@/lib/auth/server";
@@ -21,34 +21,34 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
-    <Page className="flex flex-1 flex-col pt-0">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col desktop:flex-row">
-        <aside className="hidden w-72 shrink-0 border-r border-ink-strong px-10 py-10 desktop:block">
-          <div className="sticky top-10 grid gap-6">
+    <Page className="flex flex-1 flex-col">
+      <Container className="flex flex-1 flex-col desktop:flex-row">
+        <aside className="hidden w-72 shrink-0 desktop:block desktop:border-r desktop:border-rule desktop:pr-10">
+          <div className="sticky top-24 grid gap-6">
             <Suspense fallback={<AccountLabelSkeleton />}>
               <AccountLabel />
             </Suspense>
             <Suspense fallback={<SidebarSkeleton />}>
-              <SidebarClient links={ACCOUNT_LINKS} />
+              <AccountSidebar />
             </Suspense>
-            <div className="grid gap-6">
-              <hr className="border-rule" />
-              <SignOutButton />
-            </div>
+            <hr className="border-rule" />
+            <SignOutButton />
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col px-6 py-6 desktop:px-10 desktop:py-10">
-          <div className="mb-6 desktop:hidden">
-            <AccountMobileMenu links={ACCOUNT_LINKS} signOut={<SignOutButton />} />
+        <div className="flex min-w-0 flex-1 flex-col gap-6 desktop:pl-10">
+          <div className="desktop:hidden">
+            <Suspense fallback={<MobileNavSkeleton />}>
+              <AccountMobileNav />
+            </Suspense>
           </div>
-          <Suspense>
-            <AccountGate>
-              <div className="grid gap-6">{children}</div>
-            </AccountGate>
-          </Suspense>
+          <div className="grid gap-6">
+            <Suspense>
+              <AccountGate>{children}</AccountGate>
+            </Suspense>
+          </div>
         </div>
-      </div>
+      </Container>
     </Page>
   );
 }
@@ -64,14 +64,14 @@ async function AccountLabel() {
   await requireCustomerSession();
   const accessToken = await getCustomerAccessToken();
   if (!accessToken) {
-    return <p className="type-h3 text-ink-strong">My account</p>;
+    return <p className="type-h3 text-ink">My account</p>;
   }
   const profile = await getCustomerProfile();
   if (!profile) return null;
   const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ");
   return (
-    <div className="grid gap-1">
-      <p className="type-h3 text-ink-strong">My account</p>
+    <div className="grid gap-3">
+      <p className="type-h3 text-ink">My account</p>
       <p className="type-body-sm text-ink-muted">{name || profile.email}</p>
     </div>
   );
@@ -79,19 +79,30 @@ async function AccountLabel() {
 
 function AccountLabelSkeleton() {
   return (
-    <div className="grid gap-1.5">
-      <Skeleton className="h-5 w-28" />
-      <Skeleton className="h-3 w-32" />
+    <div className="grid gap-3">
+      <Skeleton className="h-5 w-24" />
+      <Skeleton className="h-4 w-32" />
     </div>
   );
 }
 
 function SidebarSkeleton() {
   return (
-    <div className="flex flex-col gap-1">
-      {Array.from({ length: ACCOUNT_LINKS.length }).map((_, index) => (
-        <Skeleton className="h-10 w-full rounded-none" key={index} />
+    <div className="grid gap-1">
+      {Array.from({ length: 7 }).map((_, index) => (
+        <Skeleton className="h-9 w-full rounded-none" key={index} />
       ))}
+    </div>
+  );
+}
+
+function MobileNavSkeleton() {
+  return (
+    <div className="grid gap-3">
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="h-4 w-32" />
+      <Skeleton className="h-9 w-full rounded-none" />
+      <Skeleton className="h-px w-full" />
     </div>
   );
 }

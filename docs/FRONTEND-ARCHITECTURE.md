@@ -98,10 +98,8 @@ request-time domains such as search and cart export uncached or per-request help
 app/                      Next.js routes, route handlers and route groups
   (auth)/                 Login gate and sign-in failure
   (checkout)/             Pre-checkout address and shipping
-  (orders)/               Post-purchase account shell: brand bar, account rail, cart overlay
-    account/              Customer account routes, gated by layout
-    track/                Public order lookup form
   (storefront)/           Storefront pages
+    account/              Customer account routes, gated by layout
     blogs/                Shopify blog and article routes
     collections/          Collection index, detail and request-time refine route
     pages/                Shopify pages plus app-owned contact and size guide
@@ -122,7 +120,6 @@ lib/                      Universal, server, client, request, action and type mo
   shopify/                Shopify transports, operations, fragments, transforms, logging
   cart/                   Hydrogen cart handlers, store and checkout
   auth/                   Customer session adapter and read helpers
-  orders/                 Order stage, cancellation and payment-trail derivation
   product/ collection/ search/ filters/ blog/ pages/ policies/
   money/ seo/ markdown/ nav/ content/ wishlist/ config/ agent/ botid/
 agent/                    Eve agent definition, channels, tools and instructions
@@ -161,10 +158,8 @@ turbo.json                globalEnv declarations
 | `/search`                                                                     | `app/(storefront)/search/page.tsx`                              | `fetchSearchResults`                                     | Request-time; `noindex`                                     |
 | `/cart`                                                                       | `app/(storefront)/cart/page.tsx`                                | Hydrogen cart store / handlers                           | Per-request; never cached                                   |
 | `/login`                                                                      | `app/(auth)/login/page.tsx`                                     | `isCustomerLoggedIn`; `LoginGate`                        | App-owned gate; `noindex`; signed-in redirect to `/account` |
-| `/account/*`                                                                  | `app/(orders)/account/(authenticated)/…`                        | Customer Account API                                     | Per-request; `noindex`; layout gate                         |
-| `/account/orders/[id]`                                                        | `app/(orders)/account/orders/[id]/page.tsx`                     | Customer Account API                                     | Per-request; `noindex`; gate in the page                    |
-| `/account/wishlist`                                                           | `app/(orders)/account/(authenticated)/wishlist/page.tsx`        | `localStorage`; live refresh action                      | Client-only list; `noindex`; layout gate                    |
-| `/track`                                                                      | `app/(orders)/track/page.tsx`                                   | Local form                                               | Public; `noindex`; lookup capability unavailable            |
+| `/account/*`                                                                  | `app/(storefront)/account/(authenticated)/…`                    | Customer Account API                                     | Per-request; `noindex`; layout gate                         |
+| `/account/wishlist`                                                           | `app/(storefront)/account/(authenticated)/wishlist/page.tsx`    | `localStorage`; live refresh action                      | Client-only list; `noindex`; layout gate                    |
 | `/account/sign-in-failed`                                                     | `app/(auth)/account/sign-in-failed/page.tsx`                    | Static failure copy                                      | App-owned; `noindex`                                        |
 | `/checkout/address`                                                           | `app/(checkout)/checkout/address/page.tsx`                      | Hydrogen cart; `getCheckoutAddresses`                    | Request-time; empty cart redirects to `/cart`               |
 | `/pages/[handle]`                                                             | `app/(storefront)/pages/[handle]/page.tsx`                      | `getPage`                                                | Cached, `pages` + `page-<handle>`                           |
@@ -368,9 +363,9 @@ effects, browser APIs and handlers live in leaves.
 | Auth           | `app/(auth)/login/page.tsx`, `app/(auth)/account/sign-in-failed/page.tsx`, `components/auth/login-gate.tsx`, `lib/auth/**`                                                                                                             |
 | Checkout       | `app/(checkout)/checkout/address/page.tsx`, `components/checkout/**`, `lib/checkout/**`                                                                                                                                                |
 | Footer         | `components/footer/index.tsx`, `payment-marks.tsx`, `components/newsletter/form.tsx`, `components/currency/selector.tsx`                                                                                                               |
-| Account        | `app/(orders)/account/(authenticated)/**`, `app/(orders)/account/orders/[id]/page.tsx`, `components/account/**`, `components/orders/**`, `components/nav/account.tsx`                                                                  |
+| Account        | `app/(storefront)/account/(authenticated)/**`, `components/account/**`, `components/nav/account.tsx`                                                                                                                                   |
 | Content        | `app/(storefront)/pages/**`, `app/(storefront)/policies/**`, `app/(storefront)/blogs/**`, `components/content/**`, `components/blog/**`                                                                                                |
-| Wishlist       | `app/(orders)/account/(authenticated)/wishlist/page.tsx`, `components/wishlist/**`, `components/product-card/wishlist-button.tsx`, `lib/wishlist/**`                                                                                   |
+| Wishlist       | `app/(storefront)/account/(authenticated)/wishlist/page.tsx`, `components/wishlist/**`, `components/product-card/wishlist-button.tsx`, `lib/wishlist/**`                                                                               |
 | Agent          | `components/agent/**`, `components/action-bar/index.tsx`, `agent/**`                                                                                                                                                                   |
 | Analytics      | `components/analytics/**`, `lib/analytics/client.ts`                                                                                                                                                                                   |
 | Schema         | `components/schema/**`, `components/product-detail/schema.tsx`                                                                                                                                                                         |

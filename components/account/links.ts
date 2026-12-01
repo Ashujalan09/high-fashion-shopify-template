@@ -17,3 +17,7 @@ export const ACCOUNT_LINKS: AccountLink[] = [
 export function isAccountLinkActive(pathname: string, link: AccountLink): boolean {
   return link.exact ? pathname === link.href : pathname.startsWith(link.href);
 }
+
+export function getAccountPageLabel(pathname: string): string {
+  return ACCOUNT_LINKS.find((link) => isAccountLinkActive(pathname, link))?.label ?? "Overview";
+}
