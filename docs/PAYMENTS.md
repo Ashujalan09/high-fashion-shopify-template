@@ -11,7 +11,7 @@ exists on 10 November 2026.
 | Item                      | State                                                                                               |
 | ------------------------- | --------------------------------------------------------------------------------------------------- |
 | Checkout handoff          | **Implemented**: `prepareCheckoutAction` reads `cart.checkoutUrl` and redirects to Shopify checkout |
-| Payment provider          | **Test payment gateway active** for dummy transactions; no live gateway                             |
+| Payment provider          | **Razorpay Secure test mode** — `01 Cards, UPI, NB, Wallets by Razorpay`; no live gateway           |
 | Checkout test order       | **Blocked by the store password**; cart and checkout handoff verified, no order placed              |
 | Payment code in this repo | **None, by design**: no card form, no UPI form, no gateway SDK, no payment state                    |
 | GoKwik / Magic Checkout   | **Not implemented**; the reference storefront uses GoKwik for Indian traffic                        |
@@ -21,11 +21,16 @@ exists on 10 November 2026.
 
 ```
 Buy buttons / cart
-  → Hydrogen cart handlers (/api/cart)          lib/cart/request.ts
+  → /checkout/address                           components/checkout/*
+  → /checkout/payment                           payment review + handoff
   → prepareCheckoutAction reads checkoutUrl     lib/cart/action.ts
   → browser leaves for Shopify-hosted checkout  Shopify + payment provider
   → Shopify returns the shopper to the order status page
 ```
+
+The storefront payment step is a review, not a card form: it confirms the delivery and payment method
+and hands off to Shopify checkout, where Razorpay Secure opens its hosted page for cards, UPI,
+netbanking and wallets. No card data reaches the Next.js app.
 
 Everything after the redirect — address, payment method list, UPI app handoff, card 3DS, OTP,
 retries, receipts — belongs to Shopify checkout and the provider. **The app never touches payment
@@ -98,11 +103,12 @@ can appear. There is no remaining currency work for launch.
 
 The free-shipping threshold and copy are ₹10,000.
 
-## 4. How Razorpay is incorporated (recommended path)
+## 4. How Razorpay is incorporated
 
 ### What the integration is
 
-The standard Razorpay Shopify app is **"Razorpay Secure"** — an **external** provider. It appears in
+The store uses the Shopify listing **"01 Cards, UPI, NB, Wallets by Razorpay"**, which is
+**"Razorpay Secure"** — an **external** provider. It appears in
 Shopify checkout as "Razorpay Secure (UPI, Card, Int'l Card, Apple Pay)". The shopper completes the
 Shopify checkout, is redirected to Razorpay's hosted page, enters a phone number, chooses UPI/card/
 netbanking/wallet, pays, and returns to Shopify's confirmation. UPI always takes this redirect path.
@@ -111,6 +117,25 @@ Razorpay also publishes **"Razorpay Direct - Credit Card"**, a separate **onsite
 Because Shopify allows one credit-card provider at a time, choosing between the all-method redirect
 app and the cards-only onsite app is effectively exclusive; confirm the current behaviour with
 Shopify and Razorpay before committing.
+
+### Checkout domain and the return path
+
+Checkout is Shopify-hosted, so the shopper changes host at payment. Shopify builds `checkoutUrl` on
+the store's primary domain; this development store has only `dummy-store-f0ejfuh9.myshopify.com`, so
+checkout and the post-purchase order status page stay on that host.
+
+1. Connect a checkout subdomain to Shopify, such as `checkout.<storefront-domain>`, with a
+   `checkout` CNAME to `shops.myshopify.com`, then set it as the store's primary domain. Checkout
+   cannot share the exact host with the Next.js app; a subdomain avoids that.
+2. Set `SHOPIFY_CHECKOUT_DOMAIN` to that subdomain. `prepareCheckoutAction` rewrites the host of
+   `cart.checkoutUrl`, because Shopify can keep returning the myshopify host even when a primary
+   domain is set.
+3. Publish the [Hydrogen redirect theme](https://github.com/Shopify/hydrogen-redirect-theme) with
+   `storefront_hostname` set to the storefront domain. It redirects myshopify traffic, including the
+   order status page's **Continue shopping** button, to the storefront; non-Plus has no native
+   post-purchase redirect.
+4. Remove the Online Store password and set checkout branding, or the password page and an unbranded
+   checkout remain visible.
 
 ### Setup sequence
 
@@ -376,7 +401,9 @@ vendor register, incident-response plan, least-privilege admin, CSP and log hygi
 ### Shopify admin
 
 - [ ] Complete gateway KYC and activate the provider.
-- [ ] Enable UPI (Intent/QR), cards, netbanking, wallets and EMI as the business allows.
+- [x] Enable cards, UPI, netbanking and wallets: Razorpay Secure is installed and in test mode. EMI,
+      pay-later and international cards are separate activations.
+- [ ] Turn off Razorpay test mode before launch.
 - [ ] Set INR pricing, taxes, shipping zones and return/refund policy.
 - [ ] Add COD as a manual payment method only with verification rules.
 - [ ] Set checkout customer contact to phone or email; Razorpay needs a phone number.
@@ -387,9 +414,10 @@ vendor register, incident-response plan, least-privilege admin, CSP and log hygi
 
 ### Repository
 
-- [ ] No checkout code changes are required for the Shopify checkout path.
-- [ ] Update `components/footer/payment-marks.tsx` to the methods actually offered (add UPI; drop
-      marks the store does not accept).
+- [x] No checkout code changes are required for the Shopify checkout path; the gateway lives in
+      Shopify checkout.
+- [x] Show UPI beside the card marks in `components/footer/payment-marks.tsx`; netbanking and wallets
+      are named in the payment review copy.
 - [ ] Keep `prepareCheckoutAction` as the only checkout entry point; do not add a second checkout.
 - [ ] If order webhooks are added, extend the existing handler with HMAC verification and
       idempotency; use an app-managed subscription if the storefront domain is attached to Shopify.

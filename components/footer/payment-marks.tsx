@@ -117,6 +117,34 @@ const PAYMENT_MARKS = [
     ),
   },
   {
+    label: "UPI",
+    mark: (
+      <svg aria-label="UPI" className="block h-6 w-auto" role="img" viewBox="0 0 38 24">
+        <rect
+          x=".5"
+          y=".5"
+          width="37"
+          height="23"
+          rx="3"
+          stroke="#000"
+          strokeOpacity=".07"
+          fill="#fff"
+        />
+        <text
+          fill="#E9661C"
+          fontSize="11"
+          fontWeight="700"
+          letterSpacing=".4"
+          textAnchor="middle"
+          x="19"
+          y="16.5"
+        >
+          UPI
+        </text>
+      </svg>
+    ),
+  },
+  {
     label: "Visa",
     mark: (
       <svg

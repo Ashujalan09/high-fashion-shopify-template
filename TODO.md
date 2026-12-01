@@ -128,8 +128,9 @@ Owners follow [`AGENTS.md`](./AGENTS.md): **Shopify** owns commerce, **Next.js**
       previews, plus `CUSTOMER_ACCOUNT_SESSION_SECRET`,
       `SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_ID` and `SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_SECRET` in
       Vercel. Detail: [`AUTHENTICATION.md`](./docs/AUTHENTICATION.md).
-- [ ] **Configure payments, shipping, taxes and duties.** The development store cannot take live
-      payments. Detail: [`PAYMENTS.md`](./docs/PAYMENTS.md).
+- [ ] **Configure payments, shipping, taxes and duties.** Razorpay Secure (`01 Cards, UPI, NB,
+      Wallets by Razorpay`) is installed in test mode; the store cannot take live payments. Detail:
+      [`PAYMENTS.md`](./docs/PAYMENTS.md).
 - [ ] **Move to a merchant-owned production store.** A development store cannot be transferred or
       converted into the brand's production store.
 - [ ] **Legal and privacy review** of the seeded policies, contact details, shipping thresholds and
