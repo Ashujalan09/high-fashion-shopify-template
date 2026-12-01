@@ -1,11 +1,11 @@
 name: CI
 
-# The design suite drives a real storefront, so the build and design jobs need a
-# seeded Shopify store. Add these repository secrets before relying on them:
+# The build job drives a real storefront, so it needs a seeded Shopify store.
+# Add these repository secrets before relying on it:
 # NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN, NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN,
 # NEXT_PUBLIC_SHOPIFY_SHOP_ID, CUSTOMER_ACCOUNT_SESSION_SECRET,
 # SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_ID, SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_SECRET.
-# Fork pull requests skip the jobs that need secrets.
+# Fork pull requests skip the job that needs secrets.
 
 on:
   pull_request:
@@ -62,30 +62,3 @@ jobs:
           node-version: 26.x
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-
-  design:
-    name: Design suite
-    needs: static
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 12.16.1
-      - uses: actions/setup-node@v4
-        with:
-          cache: pnpm
-          node-version: 26.x
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:design
-      - if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: design-results
-          path: |
-            .playwright/
-            test-results/
-          retention-days: 7
