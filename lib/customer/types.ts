@@ -3,11 +3,7 @@ import type { CustomerAddressInput as ShopifyCustomerAddressInput } from "@shopi
 import type { Image } from "@/lib/media/types";
 import type { Money } from "@/lib/money/types";
 import type { PageInfo } from "@/lib/pagination/types";
-import type {
-  ReturnNonReturnableSummary,
-  ReturnSelectedOption,
-  ReturnSummary,
-} from "@/lib/returns/types";
+import type { ReturnNonReturnableSummary, ReturnSummary } from "@/lib/returns/types";
 
 export interface AccountActionResult {
   error?: string;
@@ -32,21 +28,35 @@ export interface CustomerProfile {
   phoneNumber: string | null;
 }
 
-export interface OrderLinePreview {
-  quantity: number;
-  title: string;
-  variantTitle: string | null;
+export interface OrderFulfillmentEvent {
+  happenedAt: string;
+  status: string;
+}
+
+export interface OrderShipmentTracking {
+  carrier: string | null;
+  number: string | null;
+  url: string | null;
+}
+
+export interface OrderFulfillment {
+  createdAt: string;
+  events: OrderFulfillmentEvent[];
+  latestShipmentStatus: string | null;
+  recentEvents: OrderFulfillmentEvent[];
+  status: string | null;
+  tracking: OrderShipmentTracking[];
 }
 
 export interface OrderLineItem {
   id: string;
   image: Image | null;
-  options: ReturnSelectedOption[];
   productId: string | null;
   quantity: number;
   title: string;
   totalPrice: Money | null;
   variantId: string | null;
+  variantOptions: Array<{ name: string; value: string }>;
   variantTitle: string | null;
 }
 
@@ -58,31 +68,87 @@ export interface CustomerOrderReturn {
 }
 
 export interface CustomerOrderSummary {
+  cancelledAt: string | null;
   financialStatus: string | null;
   fulfillmentStatus: string;
+  fulfillments: OrderFulfillment[];
+  fulfillmentsTruncated: boolean;
   id: string;
   name: string;
   number: number;
-  previewLineItems: OrderLinePreview[];
   processedAt: string;
   returns: CustomerOrderReturn[];
   statusPageUrl: string;
   totalPrice: Money;
 }
 
+export interface CustomerOrderListRow extends CustomerOrderSummary {
+  lineItems: OrderLineItem[];
+  lineItemsTruncated: boolean;
+  totalQuantity: number;
+}
+
+export interface OrderEditableLineItem {
+  lineItemId: string;
+  quantity: number;
+}
+
+export interface OrderRequestedEdit {
+  id: string;
+  status: string;
+}
+
+export interface OrderDiscount {
+  amount: Money | null;
+  code: string | null;
+  label: string;
+  percentage: number | null;
+}
+
+export interface OrderPayment {
+  outstanding: Money;
+  paid: Money;
+  status: string | null;
+}
+
+export interface OrderRefund {
+  amount: Money;
+  createdAt: string | null;
+  id: string;
+}
+
+export interface OrderTransaction {
+  amount: Money;
+  createdAt: string;
+  giftCardLast4: string | null;
+  id: string;
+  kind: string | null;
+  status: string | null;
+  type: string;
+}
+
 export interface CustomerOrder extends Omit<CustomerOrderSummary, "returns"> {
+  cancelReason: string | null;
+  discounts: OrderDiscount[];
+  editableLineItems: OrderEditableLineItem[];
+  hasEditableLineItems: boolean;
   lineItems: OrderLineItem[];
   nonReturnableSummary: ReturnNonReturnableSummary | null;
+  payment: OrderPayment;
+  refunds: OrderRefund[];
+  requestedEdits: OrderRequestedEdit[];
   returnableLineItemCount: number;
   returns: ReturnSummary[];
   shippingAddress: CustomerAddress | null;
   subtotal: Money | null;
+  totalRefunded: Money;
   totalShipping: Money | null;
   totalTax: Money | null;
+  transactions: OrderTransaction[];
 }
 
 export interface CustomerOrdersPage {
-  orders: CustomerOrderSummary[];
+  orders: CustomerOrderListRow[];
   pageInfo: PageInfo;
 }
 

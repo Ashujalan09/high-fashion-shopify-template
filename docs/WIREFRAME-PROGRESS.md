@@ -263,18 +263,17 @@ because Shopify's new customer accounts do not accept a phone number.
 
 Built from the Account & Wallet frames 11–18: overview at `/account`, order list and detail,
 account balance at `/account/wallet`, tax invoices at `/account/invoices`, saved addresses and
-profile details. The account routes keep the storefront header and footer and reuse the existing
-tokens: `#353535` ink, `#dcdcdc` rules, 4px controls and the existing type roles, so the frames'
-pure-black hairlines and 2px/46px controls are normalised rather than copied.
+profile details. The account routes use the post-purchase brand bar and 288px account rail instead
+of the storefront header and footer, and reuse the existing tokens: `#353535` ink, `#dcdcdc` rules,
+4px controls and the existing type roles, so the frames' pure-black hairlines and 2px/46px controls
+are normalised rather than copied.
 
 The overview reads real orders, addresses and the default address. Order cards derive their copy
-from fulfillment and return states; the primary action is `Track order` for in-flight orders,
-`View return request` for an open return, and `View order` otherwise. Signed-in verification covered
-a preparing order, a fulfilled order with an open return, the Preparing, Fulfilled and Returns
-filters, and the return action's jump to the Returns section of the order detail. Order detail
-accepts the encoded Shopify GID in its route. The Customer Account API in this app version exposes no
-`taxInvoices` field, no delivery date, and no line-item summary, so the order cards use line-item
-previews and the Invoices & notes page shows an honest empty state instead of fabricating documents.
+from the tracking stage and return state, and both the overview and the orders list open the same
+`/account/orders/[id]` tracking page. The orders list has no status filter: the Customer Account
+query takes no search argument. Order detail accepts the encoded Shopify GID in its route. The
+Customer Account API in this app version exposes no `taxInvoices` field and no delivery date, so the
+Invoices & notes page shows an honest empty state instead of fabricating documents.
 
 The wallet reads `storeCreditAccounts` balance and transactions, maps `StoreCreditSystemEvent` to
 shopper labels, and keeps credit/debit sign-only. The test customer carries ₹50,000 in store credit:

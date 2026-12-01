@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AccountCard } from "@/components/account/card";
-import { OrderCard } from "@/components/account/order-card";
 import { AccountPageHeader } from "@/components/account/page-header";
 import { SummaryCard } from "@/components/account/summary-card";
 import { WishlistSummaryCard } from "@/components/account/wishlist-summary-card";
+import { OrderCard } from "@/components/orders/order-card";
 import { Link } from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAddressName, getActiveOrderCount } from "@/lib/customer";
@@ -78,7 +78,7 @@ async function AccountOverviewContent() {
       <section className="grid gap-6">
         <h2 className="type-h4 text-ink">Latest order</h2>
         {latestOrder ? (
-          <OrderCard order={latestOrder} placedDate primaryAction />
+          <OrderCard order={latestOrder} primaryAction />
         ) : (
           <AccountCard className="grid gap-4">
             <p className="type-h4 text-ink">No orders yet</p>
