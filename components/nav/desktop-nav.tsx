@@ -277,7 +277,7 @@ export function DesktopNav({
         <Dialog.Backdrop className="fixed inset-0 z-(--z-overlay) bg-black/20 transition-opacity duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
           aria-label={`${navLabel(item.label)} menu`}
-          className="group/navpanel fixed inset-y-0 left-0 z-(--z-overlay) hidden h-dvh w-[709px] max-w-full flex-col outline-none desktop:flex"
+          className="group/navpanel fixed inset-y-0 left-0 z-(--z-overlay) hidden h-dvh w-[709px] max-w-full flex-col outline-none transition-[clip-path] duration-(--motion-long) ease-(--ease-standard) [clip-path:inset(0_0_0_0)] data-ending-style:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none desktop:flex"
           id="nav-panel"
           initialFocus={panelRef}
           onPointerEnter={(event) => {

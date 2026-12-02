@@ -1,64 +1,60 @@
 "use client";
 
+import { Dialog } from "@base-ui/react/dialog";
 import { Search as SearchIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { NAV_ITEM_CLASS } from "./nav-chip";
+import { searchDialog } from "./search-dialog";
 
 const SEARCH_SIBLING_DIM_CLASS =
   "group-has-[nav:focus-within]/navleft:text-ink-muted group-has-[nav:hover]/navleft:text-ink-muted";
 
 const ICON_CLASS = "focus-ring flex size-9 items-center justify-center text-ink desktop:hidden";
+const TEXT_CLASS = `${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS} data-[open=true]:after:scale-x-100`;
 
 interface SearchTriggerProps {
-  onOpen: () => void;
   open: boolean;
   variant: "icon" | "text";
 }
 
-// The overlay is the search entry everywhere; on the results page the control returns to its input.
-export function SearchTrigger({ onOpen, open, variant }: SearchTriggerProps) {
+// Pressing the header control again closes the panel; on the results page it returns to the input.
+export function SearchTrigger({ open, variant }: SearchTriggerProps) {
   const pathname = usePathname();
-
-  function handleClick() {
-    if (pathname === "/search") {
-      document.getElementById("search-input")?.focus();
-      return;
-    }
-    onOpen();
-  }
+  const className = variant === "icon" ? ICON_CLASS : TEXT_CLASS;
 
   function preload() {
     void import("@/components/search/search-explorer");
   }
 
-  if (variant === "icon") {
+  if (pathname === "/search") {
     return (
       <button
         aria-controls="nav-search-panel"
-        aria-label="Search"
-        className={ICON_CLASS}
-        onClick={handleClick}
+        aria-label={variant === "icon" ? "Search" : undefined}
+        className={className}
+        data-slot="search-trigger"
+        onClick={() => document.getElementById("search-input")?.focus()}
         onFocus={preload}
         onPointerEnter={preload}
         type="button"
       >
-        <SearchIcon className="size-5" strokeWidth={1.5} />
+        {variant === "icon" ? <SearchIcon className="size-5" strokeWidth={1.5} /> : "Search"}
       </button>
     );
   }
 
   return (
-    <button
-      aria-controls="nav-search-panel"
-      className={`${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS} data-[open=true]:after:scale-x-100`}
+    <Dialog.Trigger
+      aria-label={variant === "icon" ? "Search" : undefined}
+      className={className}
       data-open={open}
-      onClick={handleClick}
+      data-slot="search-trigger"
+      handle={searchDialog}
       onFocus={preload}
       onPointerEnter={preload}
-      type="button"
     >
-      Search
-    </button>
+      {variant === "icon" ? <SearchIcon className="size-5" strokeWidth={1.5} /> : "Search"}
+    </Dialog.Trigger>
   );
 }

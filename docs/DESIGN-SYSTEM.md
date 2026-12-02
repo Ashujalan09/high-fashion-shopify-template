@@ -297,7 +297,8 @@ tokens. Do not move domain types into `components/ui/`.
   40px bottom padding; link columns + two 260 × 418 portrait tiles at 60px gap.
 - Opens on hover and `:focus-visible`, closes on leave, focus-out and Escape; it does not close on
   route change.
-- 300ms opacity + 4px translate with `--ease-standard`; trigger underline stays active.
+- 500ms `clip-path` wipe in and out with `--ease-standard`; the backdrop fades over 300ms and the
+  trigger underline stays active.
 - Escape returns focus to the trigger. The trigger is a disclosure button (`aria-expanded`,
   `aria-controls`), not a menu item unless the panel adopts a menu keyboard model.
 - Disabled at <1100px; the mobile menu owns that range.
@@ -317,7 +318,8 @@ tokens. Do not move domain types into `components/ui/`.
   mobile header icon, the mega menu's Search row and the mobile menu's search icon all open it; none
   links to `/search`. `/search?q=` is the results page, and its header control returns focus to the
   input.
-- Opens with focus in the input; Cmd/Ctrl+K toggles. Escape closes and returns focus.
+- The header control toggles the panel. Opens with focus in the input; Cmd/Ctrl+K toggles. Escape or
+  a second press closes it and returns focus to `SEARCH`.
 - 300ms `clip-path` reveal downward with `--ease-standard`, no opacity fade. The header is
   `bg-paper` from the first frame, so the reveal looks the same whether the page was scrolled or
   the header was transparent.
@@ -411,7 +413,7 @@ tokens. Do not move domain types into `components/ui/`.
 | Announcement        | 3s timer            | 500ms opacity + 4px translate                  |
 | Header collapse     | scroll > 24px       | 300ms height/opacity with `--ease-standard`    |
 | Nav underline       | hover/focus/open    | 350ms scaleX from the left                     |
-| Mega menu           | hover/focus-visible | 300ms opacity + 4px translate                  |
+| Mega menu           | hover/focus-visible | 500ms clip-path wipe, in and out               |
 | Drawers and dialogs | open/close          | 300ms transform/opacity; overlay 300ms opacity |
 | Newsletter          | open/close          | 300ms fade + 4px/2% scale                      |
 | Product image       | card hover/focus    | 600ms scale 1.03; second image 500ms crossfade |
