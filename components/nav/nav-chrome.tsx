@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import { DesktopNav } from "./desktop-nav";
 import { Header } from "./header";
-import { SearchModal } from "./search-modal";
+import { SearchPanel } from "./search-panel";
 
 const HOVER_OPEN_DELAY_MS = 200;
 const HOVER_CLOSE_DELAY_MS = 150;
@@ -86,6 +86,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
   const handleMenuOpenChange = useCallback(
     (open: boolean) => {
       clearTimers();
+      if (open) setSearchOpen(false);
       setMenuOpen(open);
     },
     [clearTimers],
@@ -119,7 +120,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
       mobileActions={mobileActions}
       search={
         searchEnabled ? (
-          <SearchModal onOpenChange={handleSearchOpenChange} open={searchOpen} />
+          <SearchPanel onOpenChange={handleSearchOpenChange} open={searchOpen} />
         ) : null
       }
       searchOpen={searchOpen}
