@@ -88,7 +88,7 @@ export function SearchPanel({ onOpenChange, open }: SearchPanelProps) {
           role="dialog"
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
-          <Container className="max-w-[1440px] py-10 desktop:py-20">
+          <Container className="max-w-[1440px] pt-5 pb-10 desktop:pt-10 desktop:pb-20">
             <SearchExplorer
               autoFocus
               inputId="search-drawer-input"

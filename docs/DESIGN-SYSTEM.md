@@ -175,12 +175,16 @@ component contract. Do not use Tailwind's default 150ms timing function for auth
 
 ### 2.6 Breakpoints
 
-| Name      | Width  | Behaviour                                                            |
-| --------- | ------ | -------------------------------------------------------------------- |
-| `mobile`  | <750px | 56px header, hamburger, 2-column grid, snap gallery                  |
-| `tablet`  | 750px  | 3-column grid, compact header, mobile-style drawers                  |
-| `desktop` | 1100px | 30px gutter, large home masthead, full nav, mega menu, 4-column grid |
-| `wide`    | 1440px | Reference capture width; no separate layout                          |
+| Name      | Width        | Behaviour                                                                |
+| --------- | ------------ | ------------------------------------------------------------------------ |
+| `mobile`  | `0–749px`    | 56px header, hamburger, search icon, 2-column grid, snap gallery         |
+| `tablet`  | `750–1099px` | 3-column grid, mobile header and menu, search icon, mobile-style drawers |
+| `desktop` | `≥1100px`    | 30px gutter, full nav with the `SEARCH` item, mega menu, 4-column grid   |
+| `wide`    | `≥1440px`    | Reference capture width; no separate layout                              |
+
+`1024px` is **tablet**, not desktop. The desktop nav, 30px gutter and mega menu start at 1100px.
+The header search icon is shown below 1100px (mobile and tablet); the desktop nav's `SEARCH` item
+is used at 1100px and above.
 
 Tailwind's `xl` (1280px) is not the desktop breakpoint. `@theme` registers `desktop: 68.75rem`,
 `tablet: 46.875rem` and `wide: 90rem`; header, nav, gutter and grid rules use `desktop:`. The
@@ -273,7 +277,8 @@ tokens. Do not move domain types into `components/ui/`.
 
 **Header**
 
-- Sticky white header. Home: 110px masthead + 76px bar at ≥1100. Other routes: 56px mobile /
+- Sticky header. Transparent at the top of the page; `bg-paper` after scroll, or while the search
+  panel or mega menu is open. Home: 110px masthead + 76px bar at ≥1100. Other routes: 56px mobile /
   76px desktop bar. The home header reserves 186px in flow, with a separate 30px announcement above
   it, so content does not jump on collapse.
 - Collapses after 24px of scroll over 300ms with `--ease-standard`; the compact wordmark fades in as
@@ -281,7 +286,9 @@ tokens. Do not move domain types into `components/ui/`.
 - Nav: 13/18 400 uppercase, 25px gap, 12px vertical padding. Active/hover underline is a 1px scaleX
   line that grows from the left over 350ms.
 - Utilities: 13/18 400 uppercase, 16px gap, opacity hover instead of the nav underline. Order is
-  currency, search, wishlist, help, account when enabled, cart.
+  currency, wishlist, help, account when enabled, cart.
+- Search is not a utility: it is the `SEARCH` nav item at desktop and a header icon below 1100px
+  (mobile and tablet).
 - Every utility control has a 36px hit area.
 
 **Mega menu**

@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "cn";
-import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -11,6 +10,7 @@ import { MobileMenu } from "./mobile-menu";
 interface HeaderProps {
   actions: ReactNode;
   desktopNav: ReactNode;
+  menuOpen?: boolean;
   mobileActions?: ReactNode;
   search?: ReactNode;
   searchOpen?: boolean;
@@ -19,14 +19,13 @@ interface HeaderProps {
 export function Header({
   actions,
   desktopNav,
+  menuOpen = false,
   mobileActions,
   search,
   searchOpen = false,
 }: HeaderProps) {
-  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const isHome = pathname === "/";
-  const solid = scrolled || !isHome || searchOpen;
+  const solid = scrolled || searchOpen || menuOpen;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 0);

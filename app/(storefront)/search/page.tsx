@@ -67,7 +67,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
     fetchSearchResults({ query: getParam(resolved, "q")?.trim(), statePromise }),
   );
   return (
-    <Page className="desktop:pt-20">
+    <Page className="pt-3 desktop:pt-10">
       <Container className="max-w-[1440px] pb-10 desktop:pb-20">
         <Suspense fallback={<SearchPageSkeleton />}>
           <SearchExperience
@@ -249,10 +249,7 @@ function SearchResultsSkeleton() {
 function SearchPageSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-10">
-      <div className="grid gap-3 tablet:grid-cols-[1fr_276px] tablet:gap-10">
-        <Skeleton className="h-[57px] w-full" />
-        <Skeleton className="h-[57px] w-full tablet:max-w-[276px] tablet:justify-self-end" />
-      </div>
+      <Skeleton className="h-[57px] w-full" />
       <div className="grid gap-4 pl-8">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-5 w-28" />

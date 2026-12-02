@@ -117,6 +117,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
           open={menuOpen}
         />
       }
+      menuOpen={menuOpen}
       mobileActions={mobileActions}
       search={
         searchEnabled ? (

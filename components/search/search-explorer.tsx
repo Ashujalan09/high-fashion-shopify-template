@@ -190,7 +190,7 @@ function SearchExplorerContent({
     <div>
       <form
         action="/search"
-        className="grid gap-3 tablet:grid-cols-[1fr_276px] tablet:gap-10"
+        className="grid gap-3"
         method="get"
         onSubmit={handleSubmit}
         role="search"
@@ -233,12 +233,6 @@ function SearchExplorerContent({
             </button>
           ) : null}
         </div>
-        <button
-          className="type-nav flex h-[57px] w-full cursor-pointer items-center justify-center rounded-control bg-ink-strong text-inverse uppercase tablet:max-w-[276px] tablet:justify-self-end"
-          type="submit"
-        >
-          Search
-        </button>
       </form>
 
       {isTyping ? (
