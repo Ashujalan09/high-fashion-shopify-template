@@ -144,7 +144,8 @@ Create a Shopify webhook for each topic the storefront consumes:
 | `orders/paid`                                                    | `https://<domain>/api/webhooks/shopify` |
 
 `orders/paid` clears the bought lines from the bag and does not invalidate cache. It needs
-`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the deployment environment.
+`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the deployment environment. See
+[`PAID-CART-CLEARING.md`](./PAID-CART-CLEARING.md) for the full setup and operations.
 
 Shopify's admin webhook console rejects a URL on a custom domain that is attached to the store, so a
 headless storefront usually needs an app-managed subscription (Admin API `webhookSubscriptionCreate`

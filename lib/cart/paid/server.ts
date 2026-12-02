@@ -1,3 +1,4 @@
+// Marker/snapshot contract and operations: docs/PAID-CART-CLEARING.md.
 import {
   CART_MARKER_TTL_SECONDS,
   type CheckoutLine,

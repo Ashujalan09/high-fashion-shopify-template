@@ -4,6 +4,22 @@ How to place a paid test order on the dev store and confirm the bag clears. The 
 **Razorpay Secure test mode**; no live keys or real cards are involved.
 
 Source: [Razorpay test cards](https://razorpay.com/docs/payments/payment-methods/cards/test-cards/).
+The paid-marker and snapshot contract behind the bag clearing is in
+[`PAID-CART-CLEARING.md`](./PAID-CART-CLEARING.md).
+
+## Full user journey
+
+1. The shopper adds an item and opens `/cart`.
+2. **Checkout** writes the checkout snapshot and redirects to Shopify.
+3. Shopify owns the address, shipping method, payment method and confirmation. With this store, the
+   payment method is **Razorpay Secure**.
+4. A successful payment sends Shopify's `orders/paid` webhook. The app records the paid cart token.
+5. On the next storefront request, the bought lines leave the bag. Anything added after checkout
+   stays.
+6. A failed or cancelled payment sends no paid marker, so the bag stays intact.
+
+The detailed test procedure is below. The full marker/snapshot design and operations are in
+[`PAID-CART-CLEARING.md`](./PAID-CART-CLEARING.md).
 
 ## Test mode rules
 
