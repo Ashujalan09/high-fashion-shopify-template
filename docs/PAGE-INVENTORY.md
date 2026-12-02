@@ -39,16 +39,14 @@ The complete handle list is on `/collections` and in `/sitemap.xml`; do not dupl
 
 ## Cart and checkout
 
-| Step                         | Path                 | Current behavior                                                                                   |
-| ---------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| Product                      | `/products/[handle]` | Choose a variant and add to cart                                                                   |
-| Cart                         | `/cart`              | Full-page bag; Checkout opens the address step                                                     |
-| Address and shipping         | `/checkout/address`  | Guest form, saved addresses, gift, promo and totals; Proceed opens the payment review              |
-| Payment review               | `/checkout/payment`  | Reviews delivery and payment method, then hands off to Shopify checkout where Razorpay Secure runs |
-| Shipping, payment, placement | Shopify checkout     | Generated per cart from `cart.checkoutUrl`; no fixed storefront URL                                |
+| Step                         | Path                 | Current behavior                                                    |
+| ---------------------------- | -------------------- | ------------------------------------------------------------------- |
+| Product                      | `/products/[handle]` | Choose a variant and add to cart                                    |
+| Cart                         | `/cart`              | Full-page bag; Checkout opens Shopify's hosted checkout             |
+| Shipping, payment, placement | Shopify checkout     | Generated per cart from `cart.checkoutUrl`; no fixed storefront URL |
 
 `/checkout` is a Hydrogen redirect to Shopify's checkout, not a storefront page. The cart Checkout
-action opens `/checkout/address`. Shopify's order status page is the post-checkout landing.
+action opens Shopify's hosted checkout. Shopify's order status page is the post-checkout landing.
 
 ## Authentication and account
 

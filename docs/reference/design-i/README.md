@@ -1,6 +1,6 @@
 # Design I reference
 
-The storefront's pre-checkout surfaces are built from **“Lorem Ipsum Design I (Copy)”**, not from the
+The storefront's designed surfaces come from **“Lorem Ipsum Design I (Copy)”**, not from the
 earlier wireframe. This directory is the repo-resident reading of that file.
 
 ## Source of truth

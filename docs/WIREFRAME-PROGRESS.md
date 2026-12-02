@@ -15,9 +15,9 @@ Mobile is now built for the three surfaces that already exist on desktop — hom
 from `mobile-frames.md`. The 24 px gutter, the 36 px hero, the 4-up overflow rows, the full-bleed
 2-up browse grid and the 24/40 product column all come from the 390 frames.
 
-**P7 handoff.** The cart and the pre-checkout Address and Shipping step are built. The next action
-is the cart Checkout handoff to `/checkout/address`; the PDP slide-over and the shared
-recommendation-card variant remain with their owners.
+**P7 handoff.** The cart is built and its Checkout action opens Shopify's hosted checkout. Address,
+shipping and payment are Shopify-owned, so the storefront has no pre-checkout step. The PDP
+slide-over and the shared recommendation-card variant remain with their owners.
 
 ## Phase status
 
@@ -30,7 +30,7 @@ recommendation-card variant remain with their owners.
 | P4 Shell and navigation              | Done — bar, panel and mobile header match the frames                                                          |
 | P5 Browse                            | Not started                                                                                                   |
 | P6 Product page                      | Not started                                                                                                   |
-| P7 Cart and checkout handoff         | In progress — cart and pre-checkout step built; cart CTA handoff pending                                      |
+| P7 Cart and checkout handoff         | Done — cart page and direct Shopify checkout handoff                                                          |
 | P8 Search                            | Not started                                                                                                   |
 | P9 Account                           | Built — signed-in verification covers orders, wallet, addresses and profile; invoices have no document source |
 | P10 Private wishlist                 | Not started                                                                                                   |
@@ -278,10 +278,9 @@ previews and the Invoices & notes page shows an honest empty state instead of fa
 
 The wallet reads `storeCreditAccounts` balance and transactions, maps `StoreCreditSystemEvent` to
 shopper labels, and keeps credit/debit sign-only. The test customer carries ₹50,000 in store credit:
-the wallet renders the balance and the account-credit transaction, the cart summary shows the
-balance, and the pre-checkout step projects the deduction. Shopify checkout applies the credit only
-when its own `Apply store credit` checkbox is selected, so the pre-checkout toggle is a projection
-rather than the control. An API denial still renders the unavailable state.
+the wallet renders the balance and the account-credit transaction, and the cart summary shows the
+balance. Shopify checkout applies the credit when its own `Apply store credit` checkbox is selected.
+An API denial still renders the unavailable state.
 
 Profile edits first and last name and real email-marketing consent. Email and phone are read-only
 with a contact path; date of birth is omitted. Address cards derive `Home · Default` and
@@ -304,23 +303,8 @@ header Bag links to `/cart`. Cart writes stay on `/api/cart`; totals and prices 
 
 Recommendations use `new-in` because `bestsellers` is empty. They render the cart card variant:
 250 × 447 art on desktop with a 14 px stacked caption, and 180.75-wide 2/3 art on mobile with a
-12/600 title and 10 px price. The cart Checkout still opens Shopify directly; the built pre-checkout
-step at `/checkout/address` needs the cart-owned handoff. The PDP add-to-bag drawer still opens
-until the PDP workstream ships its slide-over confirmation.
-
-## Checkout
-
-Built as the pre-checkout Address and Shipping step at `/checkout/address` from
-`docs/DESIGN-I-CHECKOUT-JOURNEY.md` §4.6. The `(checkout)` group renders the 60 px brand bar and the
-800 + 592 split: guest form with `+91` and pincode validation, saved-address cards for members,
-delivery, an ITEMS accordion that starts collapsed with quantity and remove, gift attributes, promo
-codes, totals and the Proceed handoff through `prepareCheckoutAction`.
-
-`Delivery` reads `Calculated at checkout`; no ETA or pincode promise is drawn while Shiprocket is
-unverified. Account credit balances are read from the Customer Account API and applied by Shopify at
-checkout, so the pre-checkout toggle only projects the deduction. The cart page's Checkout action
-still opens Shopify directly; the step is reachable at `/checkout/address` until the cart owner links
-it.
+12/600 title and 10 px price. The PDP add-to-bag drawer still opens until the PDP workstream ships
+its slide-over confirmation.
 
 ## Mobile
 
