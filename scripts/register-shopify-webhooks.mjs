@@ -143,27 +143,23 @@ const report = {
   missing,
   created: [],
   userErrors: [],
-  warnings: canReadOrders
-    ? []
-    : [
-        "Missing read_orders. orders/paid subscriptions and payloads need it, plus protected customer data approval.",
-      ],
+  warnings: [
+    ...(canReadOrders
+      ? []
+      : [
+          "Missing read_orders. orders/paid subscriptions and payloads need it, plus protected customer data approval.",
+        ]),
+    ...(canWrite
+      ? []
+      : [
+          "write_webhooks is not listed in accessScopes. Creation is still attempted because the scope list can lag.",
+        ]),
+  ],
 };
-
-if (!canWrite) {
-  report.userErrors.push(
-    "Missing write_webhooks. Add it to the Dev Dashboard app, release the version, approve it on the store, then retry.",
-  );
-}
 
 if (dryRun) {
   console.log(JSON.stringify({ dryRun: true, ...report }, null, 2));
-  process.exit(canWrite ? 0 : 1);
-}
-
-if (!canWrite) {
-  console.log(JSON.stringify({ dryRun: false, ...report }, null, 2));
-  process.exit(1);
+  process.exit(0);
 }
 
 for (const topic of missing) {
