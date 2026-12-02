@@ -288,7 +288,7 @@ tokens. Do not move domain types into `components/ui/`.
 - Utilities: 13/18 400 uppercase, 16px gap, opacity hover instead of the nav underline. Order is
   currency, wishlist, help, account when enabled, cart.
 - Search is not a utility: it is the `SEARCH` nav item at desktop and a header icon below 1100px
-  (mobile and tablet).
+  (mobile and tablet). Every search control opens the same panel.
 - Every utility control has a 36px hit area.
 
 **Mega menu**
@@ -313,13 +313,16 @@ tokens. Do not move domain types into `components/ui/`.
 
 **Search**
 
-- 440px right drawer on desktop; full width on mobile. 300ms slide.
+- Full-width panel anchored below the header bar on every surface. The desktop `SEARCH` item, the
+  mobile header icon, the mega menu's Search row and the mobile menu's search icon all open it; none
+  links to `/search`. `/search?q=` is the results page, and its header control returns focus to the
+  input.
 - Opens with focus in the input; Cmd/Ctrl+K toggles. Escape closes and returns focus.
-- Header row: close on the right, `SEARCH` label beneath.
-- Input: borderless line with a 35px height, 11px type-control submit label, clear control when
-  typed.
-- Results: one ungrouped list — queries, then collections, then products — with 40 × 60
-  thumbnails and 9px type-label names; the empty state shows recently viewed products.
+- 300ms `clip-path` reveal downward with `--ease-standard`, no opacity fade. The header is
+  `bg-paper` from the first frame, so the reveal looks the same whether the page was scrolled or
+  the header was transparent.
+- Input: borderless line with a 35px height, submit on Enter, clear control when typed; one
+  ungrouped suggestion list for queries, collections and products.
 - Result changes are announced politely; arrow keys move through results.
 
 **Contact**

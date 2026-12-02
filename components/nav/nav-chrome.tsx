@@ -4,7 +4,6 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import { DesktopNav } from "./desktop-nav";
 import { Header } from "./header";
-import { SearchPanel } from "./search-panel";
 
 const HOVER_OPEN_DELAY_MS = 200;
 const HOVER_CLOSE_DELAY_MS = 150;
@@ -19,6 +18,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
   const [activeIndex, setActiveIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchPinned, setSearchPinned] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -37,6 +37,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
 
   const handleTriggerPointerEnter = useCallback(
     (index?: number) => {
+      if (searchOpen) return;
       if (closeTimerRef.current !== null) {
         clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
@@ -54,7 +55,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
         setMenuOpen(true);
       }, HOVER_OPEN_DELAY_MS);
     },
-    [menuOpen],
+    [menuOpen, searchOpen],
   );
 
   const handleTriggerPointerLeave = useCallback(() => {
@@ -95,7 +96,12 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
   const handleSearchOpenChange = useCallback(
     (open: boolean) => {
       clearTimers();
-      if (open) setMenuOpen(false);
+      if (open) {
+        setMenuOpen(false);
+        setSearchPinned(true);
+      } else {
+        setSearchPinned(false);
+      }
       setSearchOpen(open);
     },
     [clearTimers],
@@ -111,6 +117,7 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
           onOpenChange={handleMenuOpenChange}
           onPanelPointerEnter={handlePanelPointerEnter}
           onPanelPointerLeave={handlePanelPointerLeave}
+          onSearchOpen={() => handleSearchOpenChange(true)}
           onTriggerPointerDown={handleTriggerPointerDown}
           onTriggerPointerEnter={handleTriggerPointerEnter}
           onTriggerPointerLeave={handleTriggerPointerLeave}
@@ -119,12 +126,10 @@ export function NavChrome({ actions, mobileActions, searchEnabled }: NavChromePr
       }
       menuOpen={menuOpen}
       mobileActions={mobileActions}
-      search={
-        searchEnabled ? (
-          <SearchPanel onOpenChange={handleSearchOpenChange} open={searchOpen} />
-        ) : null
-      }
+      onSearchOpenChange={handleSearchOpenChange}
+      searchEnabled={searchEnabled}
       searchOpen={searchOpen}
+      searchPinned={searchPinned}
     />
   );
 }

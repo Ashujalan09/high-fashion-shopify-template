@@ -22,7 +22,11 @@ const UTILITY_LINKS = [
 const PANEL_ICON_CLASS = "focus-ring flex size-9 items-center justify-center text-ink";
 const PANEL_LINK_CLASS = "type-h4 focus-ring flex transition-colors hover:text-ink-muted";
 
-export function MobileMenu() {
+interface MobileMenuProps {
+  onSearchOpen: () => void;
+}
+
+export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -117,14 +121,18 @@ export function MobileMenu() {
           </div>
           <div className="flex items-center">
             {shopConfig.search.isEnabled ? (
-              <Link
+              <button
+                aria-controls="nav-search-panel"
                 aria-label="Search"
                 className={PANEL_ICON_CLASS}
-                href="/search"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  onSearchOpen();
+                }}
+                type="button"
               >
                 <Search className="size-5" strokeWidth={1.5} />
-              </Link>
+              </button>
             ) : null}
             <Link
               aria-label="Bag"

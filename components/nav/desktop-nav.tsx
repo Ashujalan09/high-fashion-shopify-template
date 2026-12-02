@@ -45,6 +45,7 @@ interface DesktopNavProps {
   onOpenChange: (open: boolean) => void;
   onPanelPointerEnter: () => void;
   onPanelPointerLeave: () => void;
+  onSearchOpen: () => void;
   onTriggerPointerDown: () => void;
   onTriggerPointerEnter: (index: number) => void;
   onTriggerPointerLeave: () => void;
@@ -57,6 +58,7 @@ export function DesktopNav({
   onOpenChange,
   onPanelPointerEnter,
   onPanelPointerLeave,
+  onSearchOpen,
   onTriggerPointerDown,
   onTriggerPointerEnter,
   onTriggerPointerLeave,
@@ -311,13 +313,16 @@ export function DesktopNav({
                     {navLabel(entry.label)}
                   </Link>
                 ))}
-                <Link
+                <button
                   className={NAV_PANEL_LINK_CLASS}
-                  href="/search"
-                  onClick={() => onOpenChange(false)}
+                  onClick={() => {
+                    onOpenChange(false);
+                    onSearchOpen();
+                  }}
+                  type="button"
                 >
                   Search
-                </Link>
+                </button>
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute bottom-2 left-0 h-px w-px bg-ink transition-transform duration-(--motion-underline) ease-(--ease-standard) motion-reduce:transition-none"

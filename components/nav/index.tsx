@@ -6,7 +6,6 @@ import { shopConfig } from "@/lib/config";
 import { NavAccount, NavAccountFallback } from "./account";
 import { CartIcon, CartIconFallback } from "./cart";
 import { ContactDrawer } from "./contact-drawer";
-import { MobileSearchLink } from "./mobile-search-link";
 import { NAV_CHIP_CLASS } from "./nav-chip";
 import { NavChrome } from "./nav-chrome";
 
@@ -33,7 +32,6 @@ export function Nav() {
       }
       mobileActions={
         <>
-          {shopConfig.search.isEnabled && <MobileSearchLink />}
           <Suspense fallback={<CartIconFallback />}>
             <CartIcon />
           </Suspense>
