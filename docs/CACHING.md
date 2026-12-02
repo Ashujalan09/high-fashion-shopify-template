@@ -175,6 +175,9 @@ As of 2026-12-01, production uses Shopify webhooks for automatic invalidation:
 | Paid-cart clearing                 | `orders/paid` marks the cart token in Upstash Redis; the proxy removes the bought lines on the next request. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in production |
 | Cache freshness                    | Webhook-driven; changes with no topic, such as Search & Discovery edits and smart-collection membership, wait for `POST /api/revalidate?tag=collections` or the 30-day window              |
 
+See [`PAID-CART-CLEARING.md`](./PAID-CART-CLEARING.md) for the paid marker/snapshot contract, Upstash
+configuration and operations.
+
 Publishing or unpublishing a product that is already in a collection sends `products/update`, not
 `collections/update`. The cached grid does not carry a tag for a product that was not in its result,
 so run `POST /api/revalidate?tag=collections&tag=products-index` after bulk publishing.

@@ -287,7 +287,11 @@ Prices are `Money`, media are `Image`, pagination is `PageInfo`. Cross-domain pr
   un-awaited in the root layout, and shares one per-request promise. It is not a Next.js data-cache
   entry.
 - `prepareCheckoutAction` is the only cart Server Action. It reads the confirmed checkout URL and
-  does not mutate the cart.
+  writes the checkout snapshot (line IDs and quantities) for paid-cart clearing; it does not mutate
+  the cart.
+- Paid-cart cleanup runs outside the cart handlers: the `orders/paid` webhook records the cart
+  token, and `proxy.ts` removes only the bought lines on the next request. See
+  [`PAID-CART-CLEARING.md`](./PAID-CART-CLEARING.md).
 - `createEmptyCart` is the one cart write that bypasses the `/api/cart` handler: it calls Hydrogen's
   `cartCreate` query directly because `/api/agent/session` must create a cart before the agent's
   first turn.

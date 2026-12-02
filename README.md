@@ -143,6 +143,8 @@ Project-specific runbooks:
 - [`docs/FRONTEND-GLOSSARY.md`](./docs/FRONTEND-GLOSSARY.md) — plain-English definitions of every UI/frontend term this template uses, with where each one lives in the code and external learning resources.
 - [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md) — how customers sign in, where the one-time verification code comes from, and what Shopify owns versus this template.
 - [`docs/PAYMENTS.md`](./docs/PAYMENTS.md) — checkout architecture, India gateway research and recommendation, refresh/pending-payment behavior, and payment security and compliance.
+- [`docs/PAID-CART-CLEARING.md`](./docs/PAID-CART-CLEARING.md) — how bought items leave the bag after payment, the Upstash marker/snapshot contract, setup and operations.
+- [`docs/RAZORPAY-TESTING.md`](./docs/RAZORPAY-TESTING.md) — Razorpay test cards, the paid checkout journey, and how to verify the bag clears.
 - [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md) — the canonical template tokens, layout, brand, component, motion and accessibility system.
 - [`docs/DESIGN-SYSTEM-ENFORCEMENT.md`](./docs/DESIGN-SYSTEM-ENFORCEMENT.md) — the token, lint, computed-contract and governance system that keeps the storefront on-system.
 - [`docs/DESIGN-SYSTEM-AUDIT.md`](./docs/DESIGN-SYSTEM-AUDIT.md) — the historical gap analysis, migration record and current exceptions.

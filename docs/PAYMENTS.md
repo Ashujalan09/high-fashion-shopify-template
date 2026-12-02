@@ -335,6 +335,10 @@ with no snapshot is left intact.
 - Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in production. Without them the
   webhook returns `500` and the bag cannot be cleared.
 
+See [`PAID-CART-CLEARING.md`](./PAID-CART-CLEARING.md) for the marker/snapshot contract, Upstash
+setup, failure modes and operations, and [`RAZORPAY-TESTING.md`](./RAZORPAY-TESTING.md) for the
+test checkout journey.
+
 ## 9. Security and compliance
 
 ### Never touch payment credentials
