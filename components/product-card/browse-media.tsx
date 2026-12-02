@@ -22,6 +22,7 @@ interface BrowseProductMediaProps {
   featuredImage: StorefrontImage | null;
   hoverImage?: StorefrontImage | null;
   href: string;
+  images?: StorefrontImage[];
   imageSizes: string;
   loading: "eager" | "lazy";
   priority?: boolean;
@@ -44,11 +45,7 @@ function isCoarsePointer() {
 }
 
 function imageClassName(view: CardView) {
-  return cn(
-    "object-cover",
-    view === "model" ? "object-contain" : undefined,
-    view === "item" ? "scale-125" : undefined,
-  );
+  return cn("object-cover", view === "item" ? "scale-125" : undefined);
 }
 
 const ARROW_CLASS =
@@ -61,6 +58,7 @@ export function BrowseProductMedia({
   featuredImage,
   hoverImage,
   href,
+  images,
   imageSizes,
   loading,
   priority,
@@ -74,6 +72,7 @@ export function BrowseProductMedia({
       featuredImage={featuredImage}
       hoverImage={hoverImage}
       href={href}
+      images={images}
       imageSizes={imageSizes}
       loading={loading}
       priority={priority}
@@ -88,6 +87,7 @@ function BrowseProductMediaGallery({
   featuredImage,
   hoverImage,
   href,
+  images: propImages,
   imageSizes,
   loading,
   priority,
@@ -95,18 +95,29 @@ function BrowseProductMediaGallery({
   title,
   view,
 }: BrowseProductMediaProps & { view: CardView }) {
-  const images = [featuredImage, hoverImage].filter(
-    (image): image is StorefrontImage => image !== null && image !== undefined,
-  );
+  const images =
+    propImages && propImages.length > 0
+      ? propImages
+      : [featuredImage, hoverImage].filter(
+          (image): image is StorefrontImage => image !== null && image !== undefined,
+        );
   const [index, setIndex] = useState(view === "image" && images.length > 1 ? 1 : 0);
+  const [slide, setSlide] = useState<{
+    direction: 1 | -1;
+    fromIndex: number;
+    key: number;
+  } | null>(null);
   // A view change re-picks its opening photo without remounting the gallery and losing the measured tone.
   const [lastView, setLastView] = useState(view);
   if (lastView !== view) {
     setLastView(view);
+    setSlide(null);
     setIndex(view === "image" && images.length > 1 ? 1 : 0);
   }
   const activeIndex = Math.min(index, Math.max(images.length - 1, 0));
   const activeImage = images[activeIndex];
+  const outgoingImage =
+    slide && slide.fromIndex !== activeIndex ? images[slide.fromIndex] : undefined;
   const hasGallery = images.length > 1;
   const hasSizes = sizes.length > 0;
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -122,10 +133,17 @@ function BrowseProductMediaGallery({
   const [tones, setTones] = useState<EdgeTones>(DEFAULT_TONES);
 
   const step = useCallback(
-    (direction: number) => {
-      setIndex((current) => (current + direction + images.length) % images.length);
+    (direction: 1 | -1) => {
+      if (images.length <= 1) return;
+      const next = (activeIndex + direction + images.length) % images.length;
+      setSlide((prev) => ({
+        direction,
+        fromIndex: activeIndex,
+        key: (prev?.key ?? 0) + 1,
+      }));
+      setIndex(next);
     },
-    [images.length],
+    [activeIndex, images.length],
   );
 
   // The browser cancels the pointer when a gesture turns into a page scroll, so a swipe also completes there.
@@ -213,21 +231,63 @@ function BrowseProductMediaGallery({
       }}
       role="group"
     >
-      <Link aria-hidden="true" className="absolute inset-0 block" href={href} tabIndex={-1}>
+      <Link
+        aria-hidden="true"
+        className="absolute inset-0 block overflow-hidden"
+        href={href}
+        tabIndex={-1}
+      >
         {activeImage ? (
-          // Render only the active image so the alternate photograph loads on arrow intent.
-          <Image
-            alt={activeIndex === 0 ? activeImage.altText || title : ""}
-            className={imageClassName(view)}
-            draggable={false}
-            fill
-            loading={activeIndex === 0 ? loading : "lazy"}
-            onLoad={sampleOnLoad}
-            fetchPriority={priority && activeIndex === 0 ? "high" : undefined}
-            ref={imageRef}
-            sizes={imageSizes}
-            src={activeImage.url}
-          />
+          // Render only the active image (plus outgoing during a slide) so extra photos load on arrow/swipe intent.
+          <>
+            {outgoingImage ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0 block motion-reduce:animate-none",
+                  slide?.direction === 1
+                    ? "animate-carousel-out-next"
+                    : "animate-carousel-out-prev",
+                )}
+                key={`out-${slide?.key}-${outgoingImage.url}`}
+              >
+                <Image
+                  alt=""
+                  className={imageClassName(view)}
+                  draggable={false}
+                  fill
+                  loading="eager"
+                  sizes={imageSizes}
+                  src={outgoingImage.url}
+                />
+              </span>
+            ) : null}
+            <span
+              className={cn(
+                "absolute inset-0 block motion-reduce:animate-none",
+                outgoingImage
+                  ? slide?.direction === 1
+                    ? "animate-carousel-in-next"
+                    : "animate-carousel-in-prev"
+                  : undefined,
+              )}
+              key={activeImage.url}
+              onAnimationEnd={outgoingImage ? () => setSlide(null) : undefined}
+            >
+              <Image
+                alt={activeIndex === 0 ? activeImage.altText || title : ""}
+                className={imageClassName(view)}
+                draggable={false}
+                fill
+                loading={outgoingImage || activeIndex !== 0 ? "eager" : loading}
+                onLoad={sampleOnLoad}
+                fetchPriority={priority && activeIndex === 0 ? "high" : undefined}
+                ref={imageRef}
+                sizes={imageSizes}
+                src={activeImage.url}
+              />
+            </span>
+          </>
         ) : (
           <ImagePlaceholder className="size-full" />
         )}

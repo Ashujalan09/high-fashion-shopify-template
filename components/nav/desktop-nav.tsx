@@ -277,6 +277,7 @@ export function DesktopNav({
           aria-label={`${navLabel(item.label)} menu`}
           className="group/navpanel fixed inset-y-0 left-0 z-(--z-overlay) hidden h-dvh w-[709px] max-w-full flex-col outline-none desktop:flex"
           id="nav-panel"
+          initialFocus={panelRef}
           onPointerEnter={(event) => {
             if (event.pointerType !== "mouse") return;
             clearHoverClose();
