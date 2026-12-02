@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 
-import { CartProvider } from "@/lib/cart/client";
+import { CartProvider, useCheckoutReturnReload } from "@/lib/cart/client";
 
 interface CartDrawerContextValue {
   isOverlayOpen: boolean;
@@ -42,6 +42,8 @@ interface CartProviderWrapperProps {
 }
 
 export function CartProviderWrapper({ cartData, children }: CartProviderWrapperProps) {
+  useCheckoutReturnReload();
+
   return (
     <CartProvider initialData={cartData}>
       <CartDrawerProvider>{children}</CartDrawerProvider>

@@ -3,6 +3,7 @@
   "globalDependencies": [".env*"],
   "globalEnv": [
     "AI_GATEWAY_API_KEY",
+    "CART_BASE_URL",
     "CLONE_URL",
     "CUSTOMER_ACCOUNT_SESSION_SECRET",
     "DEBUG_SHOPIFY",
@@ -32,6 +33,8 @@
     "UNPUBLISH_OTHERS",
     "UPDATE",
     "UPLOAD_IMAGES",
+    "UPSTASH_REDIS_REST_TOKEN",
+    "UPSTASH_REDIS_REST_URL",
     "V0_CALLBACK_URL",
     "VERCEL_ENV",
     "VERCEL_PROJECT_PRODUCTION_URL"

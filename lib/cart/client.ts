@@ -8,8 +8,39 @@ import { prepareCheckoutAction } from "@/lib/cart/action";
 
 import type { cartHandlers } from "./request";
 
+const CHECKOUT_PENDING_KEY = "cart:checkout-pending";
+
+function markCheckoutPending() {
+  try {
+    window.sessionStorage.setItem(CHECKOUT_PENDING_KEY, "1");
+  } catch {
+    // Storage can be unavailable in private modes; checkout still proceeds.
+  }
+}
+
+function consumeCheckoutPending(): boolean {
+  try {
+    const pending = window.sessionStorage.getItem(CHECKOUT_PENDING_KEY) === "1";
+    if (pending) window.sessionStorage.removeItem(CHECKOUT_PENDING_KEY);
+    return pending;
+  } catch {
+    return false;
+  }
+}
+
 export const { CartProvider, useCart, useCartActions, useCartForm, useSuspenseCart } =
   createCartComponents<typeof cartHandlers>();
+
+export function useCheckoutReturnReload() {
+  useEffect(() => {
+    const reloadIfCheckoutReturned = (event: PageTransitionEvent) => {
+      // A bfcache restore keeps the pre-checkout cart in memory; reload to read the paid state.
+      if (consumeCheckoutPending() && event.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", reloadIfCheckoutReturned);
+    return () => window.removeEventListener("pageshow", reloadIfCheckoutReturned);
+  }, []);
+}
 
 export function useCartMutating() {
   return useCart((state) =>
@@ -76,6 +107,7 @@ export function useCheckout() {
       } else if (!checkoutUrl) {
         setCheckoutError("Checkout is unavailable. Refresh your cart and try again.");
       } else {
+        markCheckoutPending();
         window.location.href = checkoutUrl;
         return;
       }
