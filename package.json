@@ -15,6 +15,7 @@
     "seed:catalog": "node --env-file=.env.local scripts/seed-catalog.mjs",
     "seed:content": "node --env-file=.env.local scripts/seed-content.mjs",
     "start": "next start",
+    "test:cart": "playwright test --config=playwright.cart.config.ts",
     "test:design": "playwright test tests/design",
     "typecheck": "next typegen && tsc --noEmit",
     "webhooks:register": "node --env-file=.env.local scripts/register-shopify-webhooks.mjs"

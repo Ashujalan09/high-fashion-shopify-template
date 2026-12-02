@@ -132,15 +132,19 @@ in the Headless channel and that the token has the scopes the storefront queries
 ### Webhooks
 
 See [`CACHING.md`](./CACHING.md) for the topic-to-tag map, verification and troubleshooting.
-`pnpm webhooks:register --url=https://<domain>/api/webhooks/shopify` creates the six product and
-collection subscriptions from `.env.local` when the app has `write_webhooks`.
+`pnpm webhooks:register --url=https://<domain>/api/webhooks/shopify` creates the product and
+collection subscriptions plus `orders/paid` from `.env.local` when the app has `write_webhooks`.
 
-Create a Shopify webhook for each topic the storefront caches:
+Create a Shopify webhook for each topic the storefront consumes:
 
 | Topic                                                            | URL                                     |
 | ---------------------------------------------------------------- | --------------------------------------- |
 | `products/create`, `products/update`, `products/delete`          | `https://<domain>/api/webhooks/shopify` |
 | `collections/create`, `collections/update`, `collections/delete` | `https://<domain>/api/webhooks/shopify` |
+| `orders/paid`                                                    | `https://<domain>/api/webhooks/shopify` |
+
+`orders/paid` clears the bought lines from the bag and does not invalidate cache. It needs
+`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the deployment environment.
 
 Shopify's admin webhook console rejects a URL on a custom domain that is attached to the store, so a
 headless storefront usually needs an app-managed subscription (Admin API `webhookSubscriptionCreate`
@@ -148,7 +152,8 @@ or `shopify.app.toml`) or a separate endpoint domain. Verify delivery before rel
 invalidation.
 
 Use the same `SHOPIFY_WEBHOOK_SECRET` that is set in Vercel. The handler verifies the
-`X-Shopify-Hmac-Sha256` header and invalidates tags; it returns `404` when the secret is unset.
+`X-Shopify-Hmac-Sha256` header, invalidates tags, and records `orders/paid`; it returns `404` when
+the secret is unset.
 The handler also accepts metaobject topics and clears `metaobjects`/`metaobject-<handle>`, but no
 storefront read uses those tags today, so registering them has no cache effect.
 

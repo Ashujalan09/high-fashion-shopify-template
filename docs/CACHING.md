@@ -108,7 +108,7 @@ Automatic invalidation needs all four pieces below. Missing any one leaves the s
 2. **Grant `write_webhooks` to the seeding app.** The current Dev Dashboard app does not have it.
    Follow [`SHOPIFY-APP-SCOPES.md`](./SHOPIFY-APP-SCOPES.md): create a version, add
    `write_webhooks`, release it, and approve the change on the store.
-3. **Register the six product and collection topics.**
+3. **Register the product, collection and order topics.**
 
    ```bash
    pnpm webhooks:register --dry-run --url=https://<domain>/api/webhooks/shopify
@@ -116,11 +116,12 @@ Automatic invalidation needs all four pieces below. Missing any one leaves the s
    ```
 
    Without `--url`, the script uses `NEXT_PUBLIC_SITE_URL`. It is idempotent: existing subscriptions
-   for the same callback URL are left alone, missing topics are created. Metaobject topics are not
-   registered because no cached read uses their tags.
+   for the same callback URL are left alone, missing topics are created. `orders/paid` clears a
+   bought cart; it does not invalidate cache. Metaobject topics are not registered because no cached
+   read uses their tags.
 
-   If the app cannot be granted `write_webhooks`, create the same six subscriptions in the Shopify
-   admin webhook console and use the signing secret Shopify shows as `SHOPIFY_WEBHOOK_SECRET`.
+   If the app cannot be granted `write_webhooks`, create the same subscriptions in the Shopify admin
+   webhook console and use the signing secret Shopify shows as `SHOPIFY_WEBHOOK_SECRET`.
 
 4. **Redeploy** so the functions pick up the new environment variables.
 
@@ -166,12 +167,13 @@ Settings → Notifications → Webhooks.
 
 As of 2026-12-01, production uses Shopify webhooks for automatic invalidation:
 
-| Item                               | State                                                                                                                                                                         |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SHOPIFY_WEBHOOK_SECRET` in Vercel | Set; `POST /api/webhooks/shopify` returns `401` for a request without a valid signature                                                                                       |
-| `REVALIDATE_SECRET` in Vercel      | Set; `POST /api/revalidate` returns `401` without a bearer token                                                                                                              |
-| Shopify webhook subscriptions      | Products and collections create, update and delete, pointing at `https://high-fashion-shopify-template.vercel.app/api/webhooks/shopify`                                       |
-| Cache freshness                    | Webhook-driven; changes with no topic, such as Search & Discovery edits and smart-collection membership, wait for `POST /api/revalidate?tag=collections` or the 30-day window |
+| Item                               | State                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SHOPIFY_WEBHOOK_SECRET` in Vercel | Set; `POST /api/webhooks/shopify` returns `401` for a request without a valid signature                                                                                                    |
+| `REVALIDATE_SECRET` in Vercel      | Set; `POST /api/revalidate` returns `401` without a bearer token                                                                                                                           |
+| Shopify webhook subscriptions      | Products and collections create, update and delete, plus `orders/paid`, pointing at `https://high-fashion-shopify-template.vercel.app/api/webhooks/shopify`                                |
+| Paid-cart clearing                 | `orders/paid` marks the cart token in Upstash Redis; the proxy removes the bought lines on the next request. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in production |
+| Cache freshness                    | Webhook-driven; changes with no topic, such as Search & Discovery edits and smart-collection membership, wait for `POST /api/revalidate?tag=collections` or the 30-day window              |
 
 Publishing or unpublishing a product that is already in a collection sends `products/update`, not
 `collections/update`. The cached grid does not carry a tag for a product that was not in its result,

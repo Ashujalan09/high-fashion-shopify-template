@@ -11,6 +11,7 @@ exists on 10 November 2026.
 | Item                      | State                                                                                               |
 | ------------------------- | --------------------------------------------------------------------------------------------------- |
 | Checkout handoff          | **Implemented**: `prepareCheckoutAction` reads `cart.checkoutUrl` and redirects to Shopify checkout |
+| Paid-cart cleanup         | **Implemented**: `orders/paid` marks the cart; the proxy removes bought lines on the next request   |
 | Payment provider          | **Razorpay Secure test mode** — `01 Cards, UPI, NB, Wallets by Razorpay`; no live gateway           |
 | Checkout test order       | **Cart and checkout handoff verified through the password gate**; no order placed                   |
 | Payment code in this repo | **None, by design**: no card form, no UPI form, no gateway SDK, no payment state                    |
@@ -298,8 +299,9 @@ Browser (our site)          Shopify checkout              Payment provider / UPI
 - If the shopper pays and closes the tab, Shopify still records the payment and emails the order
   confirmation; the order appears in the admin and the customer's account.
 - `checkoutUrl` can go stale. Re-request it before navigating; do not cache it indefinitely.
-- Our cart cookie may be empty after a completed order, or still hold the cart after a failed
-  attempt. Both are normal; render the current cart state.
+- Our cart cookie may be empty after a completed order, still hold the cart after a failed attempt,
+  or still hold a completed cart that Shopify did not delete. The `orders/paid` marker and the
+  checkout snapshot decide what leaves the bag; never infer it from the return path.
 
 ### Rules this repo must keep
 
@@ -315,20 +317,23 @@ Browser (our site)          Shopify checkout              Payment provider / UPI
 6. **Do not build a custom "payment processing" screen.** Our app cannot know the result, and
    Shopify already owns that screen.
 
-### Webhooks, if a backend is added later
+### Webhooks
 
-Shopify can notify this app about `orders/paid`, `orders/cancelled` and `refunds/create`; that is
-needed only for fulfilment automation, server-side analytics or custom notifications. When added:
+`orders/paid` records the paid cart token in Upstash Redis; the storefront never trusts the browser
+return. `prepareCheckoutAction` stores the line IDs and quantities present at checkout, and the
+proxy removes only those lines on the next request, keeping anything added afterwards. A paid cart
+with no snapshot is left intact.
 
 - Verify `X-Shopify-Hmac-Sha256` over the raw body with a timing-safe compare.
-- Deduplicate on `X-Shopify-Webhook-Id`; Shopify retries, and handlers must be idempotent.
+- Recording a paid cart is idempotent, so Shopify retries are safe. `orders/cancelled` and
+  `refunds/create` are not handled; the purchase already happened, so the bag stays cleared.
 - Return `200` within 5 seconds; Shopify retries over about 4 hours, then deletes a failing
   subscription after repeated failures.
-- Treat the webhook as the source of truth, never the browser redirect.
-- **Admin-created webhooks cannot target a custom domain attached to the store.** Use an app-managed
-  subscription (Admin API `webhookSubscriptionCreate` / `shopify.app.toml`) or a separate endpoint
-  domain. The current handler (`app/api/webhooks/shopify/route.ts`) handles product, collection and
-  metaobject topics only.
+- **Admin-created webhooks cannot target a custom domain attached to the store.** Register with
+  `pnpm webhooks:register`, which uses Admin API `webhookSubscriptionCreate`. The app needs
+  `write_webhooks`, plus `read_orders` and protected customer data approval for `orders/paid`.
+- Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in production. Without them the
+  webhook returns `500` and the bag cannot be cleared.
 
 ## 9. Security and compliance
 
@@ -415,8 +420,9 @@ vendor register, incident-response plan, least-privilege admin, CSP and log hygi
       Shopify checkout.
 - [x] Show UPI beside the card marks in `components/footer/payment-marks.tsx`.
 - [ ] Keep `prepareCheckoutAction` as the only checkout entry point; do not add a second checkout.
-- [ ] If order webhooks are added, extend the existing handler with HMAC verification and
-      idempotency; use an app-managed subscription if the storefront domain is attached to Shopify.
+- [x] `orders/paid` uses the HMAC-verified handler and records the paid cart for cleanup. Register
+      it with `pnpm webhooks:register`; the app needs `read_orders` and protected customer data
+      approval.
 
 ### Verification
 
@@ -448,7 +454,7 @@ vendor register, incident-response plan, least-privilege admin, CSP and log hygi
 
 - [`GAP-CLOSURE-PLAN.md`](./GAP-CLOSURE-PLAN.md) G6 (currency) and G8 (GoKwik) — decision records.
 - [`VERCEL-DEPLOYMENT.md`](./VERCEL-DEPLOYMENT.md) — deployment and webhook configuration.
-- [`SHIPROCKET.md`](./SHIPROCKET.md) — fulfilment, the consumer of `orders/paid` if added.
+- [`SHIPROCKET.md`](./SHIPROCKET.md) — fulfilment, the future consumer of the same `orders/paid` delivery.
 - [`AUTHENTICATION.md`](./AUTHENTICATION.md) — account sign-in, a separate flow from checkout.
 - [`FRONTEND-ARCHITECTURE.md`](./FRONTEND-ARCHITECTURE.md) §6 — cart and checkout code ownership.
 - `docs/reference/interactions/product-detail.md` — the measured GoKwik overlay on the reference.

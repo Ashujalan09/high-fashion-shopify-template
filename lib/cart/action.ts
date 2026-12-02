@@ -1,5 +1,6 @@
 "use server";
 
+import { rememberCheckout } from "@/lib/cart/paid/server";
 import { getCart } from "@/lib/cart/server";
 import { withFallback } from "@/lib/shopify/errors/server";
 
@@ -21,5 +22,18 @@ export async function prepareCheckoutAction(): Promise<{
   checkoutUrl: string | null;
 }> {
   const cart = await withFallback(getCart(), undefined);
+
+  if (cart) {
+    // A failed marker must not block checkout; the webhook still records the paid cart.
+    try {
+      await rememberCheckout(
+        cart.id,
+        cart.lines.nodes.map((line) => ({ id: line.id, quantity: line.quantity })),
+      );
+    } catch (error) {
+      console.error("Checkout cart snapshot failed", error);
+    }
+  }
+
   return { checkoutUrl: withCheckoutDomain(cart?.checkoutUrl ?? null) };
 }

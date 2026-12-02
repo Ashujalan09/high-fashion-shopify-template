@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Registers the Shopify webhooks the storefront cache expects.
+ * Registers the Shopify webhooks the storefront expects.
  *
  * Requires NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN and either SHOPIFY_ADMIN_ACCESS_TOKEN or
- * SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET. The app needs write_webhooks.
+ * SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET. The app needs write_webhooks; orders/paid also
+ * needs read_orders and protected customer data approval.
  *
  * Run:
  *   pnpm webhooks:register --dry-run
@@ -24,6 +25,7 @@ const TOPICS = [
   "COLLECTIONS_CREATE",
   "COLLECTIONS_UPDATE",
   "COLLECTIONS_DELETE",
+  "ORDERS_PAID",
 ];
 
 const args = Object.fromEntries(
@@ -110,6 +112,7 @@ if (!callbackUrl) {
 const scopes = await admin(`query { currentAppInstallation { accessScopes { handle } } }`);
 const handles = new Set(scopes.currentAppInstallation.accessScopes.map((scope) => scope.handle));
 const canWrite = handles.has("write_webhooks");
+const canReadOrders = handles.has("read_orders");
 
 const existing = await admin(`query {
   webhookSubscriptions(first: 100) {
@@ -134,27 +137,29 @@ const missing = TOPICS.filter((topic) => !existingTopics.has(topic));
 
 const report = {
   callbackUrl,
+  canReadOrders,
   canWriteWebhooks: canWrite,
   existing: matching.map((subscription) => ({ id: subscription.id, topic: subscription.topic })),
   missing,
   created: [],
   userErrors: [],
+  warnings: [
+    ...(canReadOrders
+      ? []
+      : [
+          "Missing read_orders. orders/paid subscriptions and payloads need it, plus protected customer data approval.",
+        ]),
+    ...(canWrite
+      ? []
+      : [
+          "write_webhooks is not listed in accessScopes. Creation is still attempted because the scope list can lag.",
+        ]),
+  ],
 };
-
-if (!canWrite) {
-  report.userErrors.push(
-    "Missing write_webhooks. Add it to the Dev Dashboard app, release the version, approve it on the store, then retry.",
-  );
-}
 
 if (dryRun) {
   console.log(JSON.stringify({ dryRun: true, ...report }, null, 2));
-  process.exit(canWrite ? 0 : 1);
-}
-
-if (!canWrite) {
-  console.log(JSON.stringify({ dryRun: false, ...report }, null, 2));
-  process.exit(1);
+  process.exit(0);
 }
 
 for (const topic of missing) {

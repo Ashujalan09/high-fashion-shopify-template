@@ -95,8 +95,8 @@ refresh on `401`, not on every request. Never send the Shiprocket password to th
 
 1. **Order paid in Shopify.** Receive `orders/create` or `orders/paid` at a new Shopify webhook
    route, or reconcile on a schedule. Verify the Shopify webhook with `SHOPIFY_WEBHOOK_SECRET`
-   before doing anything. The existing `/api/webhooks/shopify` handler only caches catalog
-   topics, so add an order topic there or use a separate route.
+   before doing anything. The existing `/api/webhooks/shopify` handler already receives
+   `orders/paid` for paid-cart cleanup, so extend that branch or use a separate route.
 2. **Create the Shiprocket order.**
 
    ```http
