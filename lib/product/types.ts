@@ -64,6 +64,7 @@ export interface ProductCard {
   handle: string;
   hoverImage?: Image | null;
   id: string;
+  images?: Image[];
   isGiftCard: boolean;
   maxPrice: Money;
   options?: Array<{

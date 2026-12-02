@@ -205,6 +205,11 @@
   --motion-image: 600ms;
   --motion-underline: 350ms;
 
+  --animate-carousel-in-next: carousel-in-next var(--motion-base) var(--ease-standard) both;
+  --animate-carousel-out-next: carousel-out-next var(--motion-base) var(--ease-standard) both;
+  --animate-carousel-in-prev: carousel-in-prev var(--motion-base) var(--ease-standard) both;
+  --animate-carousel-out-prev: carousel-out-prev var(--motion-base) var(--ease-standard) both;
+
   --z-mega: 40;
   --z-header: 50;
   --z-overlay: 60;
@@ -511,6 +516,38 @@
     }
     to {
       background-position: 0 0;
+    }
+  }
+  @keyframes carousel-in-next {
+    from {
+      transform: translate3d(100%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes carousel-out-next {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+  @keyframes carousel-in-prev {
+    from {
+      transform: translate3d(-100%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes carousel-out-prev {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(100%, 0, 0);
     }
   }
 }

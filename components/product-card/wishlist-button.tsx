@@ -13,7 +13,7 @@ interface WishlistButtonProps {
 
 export function WishlistButton({ product, variant = "card" }: WishlistButtonProps) {
   const saved = useIsWishlisted(product.id);
-  return (
+  const button = (
     <button
       aria-label={
         saved ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`
@@ -23,7 +23,7 @@ export function WishlistButton({ product, variant = "card" }: WishlistButtonProp
         "focus-ring z-10 flex cursor-pointer items-center justify-center text-ink",
         variant === "card"
           ? "absolute bottom-2 left-2 size-11 bg-paper/90 opacity-0 backdrop-blur-sm transition-opacity duration-(--motion-base) ease-(--ease-standard) group-has-[:focus-visible]/card:opacity-100 group-hover/card:opacity-100 hover:bg-paper focus-visible:opacity-100 pointer-coarse:opacity-100"
-          : "relative -mr-1.5 size-10 shrink-0",
+          : "absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2",
       )}
       onClick={(event) => {
         // A pointer click keeps focus, and the next keypress would turn focus-visible on and re-reveal the card.
@@ -40,4 +40,10 @@ export function WishlistButton({ product, variant = "card" }: WishlistButtonProp
       />
     </button>
   );
+
+  if (variant === "inline") {
+    return <span className="relative h-4.5 w-5 shrink-0">{button}</span>;
+  }
+
+  return button;
 }

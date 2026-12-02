@@ -130,6 +130,7 @@ export function ProductCard({
             featuredImage={product.featuredImage}
             hoverImage={product.hoverImage}
             href={href}
+            images={product.images}
             imageSizes={imageSizes}
             loading={loading}
             priority={priority}
@@ -211,7 +212,7 @@ export function ProductCard({
         <div className="grid gap-1 px-6 pt-2 desktop:pt-6">
           <div className="flex min-w-0 items-start justify-between gap-2">
             <h3 className="type-caption min-w-0 flex-1 text-ink">
-              <ProductTitleLink href={href} title={product.title} />
+              <ProductTitleLink className="min-h-0" href={href} title={product.title} />
             </h3>
             {showActions ? <WishlistButton product={product} variant="inline" /> : null}
           </div>
@@ -244,7 +245,7 @@ export function ProductCard({
       ) : captionLayout === "compact" ? (
         <div className="grid gap-1 px-3 pt-3 desktop:px-6 desktop:pt-6">
           <h3 className="type-caption min-w-0 truncate text-ink">
-            <ProductTitleLink href={href} title={product.title} />
+            <ProductTitleLink className="min-h-0" href={href} title={product.title} />
           </h3>
           {showPrice ? (
             <Price
@@ -270,7 +271,7 @@ export function ProductCard({
       ) : (
         <div className="grid gap-1 px-2 pt-2 pb-2">
           <h3 className="type-caption min-w-0 truncate text-ink">
-            <ProductTitleLink href={href} title={product.title} />
+            <ProductTitleLink className="min-h-0" href={href} title={product.title} />
           </h3>
           {showPrice ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">

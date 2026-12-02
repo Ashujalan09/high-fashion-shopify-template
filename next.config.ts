@@ -5,7 +5,14 @@ import type { NextConfig } from "next";
 import { shopConfig } from "./lib/config";
 import { withShopConfig } from "./lib/config/server";
 
-const tunnelOrigins = ["*.ngrok-free.app", "*.ngrok-free.dev", "*.trycloudflare.com"];
+const tunnelOrigins = [
+  "*.ngrok-free.app",
+  "*.ngrok-free.dev",
+  "*.trycloudflare.com",
+  "192.168.1.33",
+  "192.168.*.*",
+  "172.20.*.*",
+];
 const isProduction = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
@@ -26,7 +33,7 @@ const nextConfig: NextConfig = {
         protocol: "https",
       },
     ],
-    unoptimized: !!process.env.V0_CALLBACK_URL,
+    unoptimized: !isProduction || !!process.env.V0_CALLBACK_URL,
   },
   partialPrefetching: true,
   reactCompiler: true,

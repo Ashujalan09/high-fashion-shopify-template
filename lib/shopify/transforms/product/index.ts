@@ -203,17 +203,27 @@ function transformProductCard(
   )?.firstSelectableVariant;
   const cardVariant = matchedVariant ?? defaultVariant;
   const featuredImage = matchedVariant?.image ?? product.featuredImage;
-  // Shopify appends CDN rendition parameters; strip them so the hover image never repeats the featured one.
+  // Shopify appends CDN rendition parameters; strip them so the carousel never repeats the featured image.
   const featuredUrl = featuredImage?.url.split("?")[0];
+  const transformedFeatured = transformImage(featuredImage);
+  const seenUrls = new Set(featuredUrl ? [featuredUrl] : []);
+  const extraImages: Image[] = [];
+  for (const node of product.images?.nodes ?? []) {
+    const baseUrl = node.url.split("?")[0];
+    if (seenUrls.has(baseUrl)) continue;
+    seenUrls.add(baseUrl);
+    const transformed = transformImage(node);
+    if (transformed) extraImages.push(transformed);
+  }
+  const images = transformedFeatured ? [transformedFeatured, ...extraImages] : extraImages;
 
   return {
     id: product.id,
     handle: product.handle,
     title: product.title,
-    featuredImage: transformImage(featuredImage),
-    hoverImage: transformImage(
-      product.images?.nodes?.find((image) => image.url.split("?")[0] !== featuredUrl),
-    ),
+    featuredImage: transformedFeatured,
+    hoverImage: extraImages[0] ?? null,
+    images,
     options: product.options?.map((option) => {
       const values = option.optionValues.map((value) => ({
         available: value.firstSelectableVariant?.availableForSale ?? true,

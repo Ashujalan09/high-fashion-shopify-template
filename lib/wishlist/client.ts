@@ -64,6 +64,7 @@ function isProductCard(value: unknown): value is ProductCard {
       value.featuredImage === null ||
       isImage(value.featuredImage)) &&
     (value.hoverImage === undefined || value.hoverImage === null || isImage(value.hoverImage)) &&
+    (value.images === undefined || (Array.isArray(value.images) && value.images.every(isImage))) &&
     (value.options === undefined ||
       (Array.isArray(value.options) && value.options.every(isOptionGroup))) &&
     (value.productType === undefined || typeof value.productType === "string") &&
