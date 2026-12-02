@@ -355,10 +355,6 @@ Cart drawer or cart page
 `prepareCheckoutAction` does not mutate the cart. Payment, taxes, shipping and order creation happen
 on Shopify's hosted checkout, outside this repo.
 
-A pre-checkout address and shipping surface also exists at `/checkout/address`. It requires a
-non-empty cart and redirects to `/cart` otherwise; the cart does not link to it yet, so today's
-cart path still opens Shopify directly.
-
 ### 8.4 Customer account
 
 ```
@@ -593,7 +589,6 @@ a substitute for the Admin API seeder.
 ```
 app/                         Next.js routes and route handlers
   (auth)/                    Login gate and sign-in failure
-  (checkout)/                Pre-checkout address and shipping
   (storefront)/              Storefront pages, account, content, cart and search
   api/webhooks/shopify/      Shopify webhook → cache tags
   api/revalidate/            Manual tag revalidation

@@ -12,7 +12,7 @@ exists on 10 November 2026.
 | ------------------------- | --------------------------------------------------------------------------------------------------- |
 | Checkout handoff          | **Implemented**: `prepareCheckoutAction` reads `cart.checkoutUrl` and redirects to Shopify checkout |
 | Payment provider          | **Razorpay Secure test mode** — `01 Cards, UPI, NB, Wallets by Razorpay`; no live gateway           |
-| Checkout test order       | **Blocked by the store password**; cart and checkout handoff verified, no order placed              |
+| Checkout test order       | **Cart and checkout handoff verified through the password gate**; no order placed                   |
 | Payment code in this repo | **None, by design**: no card form, no UPI form, no gateway SDK, no payment state                    |
 | GoKwik / Magic Checkout   | **Not implemented**; the reference storefront uses GoKwik for Indian traffic                        |
 | Store currency            | **INR**; store country **India**; ships to **India**; catalog prices are final INR values           |
@@ -21,16 +21,13 @@ exists on 10 November 2026.
 
 ```
 Buy buttons / cart
-  → /checkout/address                           components/checkout/*
-  → /checkout/payment                           payment review + handoff
   → prepareCheckoutAction reads checkoutUrl     lib/cart/action.ts
   → browser leaves for Shopify-hosted checkout  Shopify + payment provider
   → Shopify returns the shopper to the order status page
 ```
 
-The storefront payment step is a review, not a card form: it confirms the delivery and payment method
-and hands off to Shopify checkout, where Razorpay Secure opens its hosted page for cards, UPI,
-netbanking and wallets. No card data reaches the Next.js app.
+There is no storefront payment step: Razorpay Secure opens its hosted page for cards, UPI, netbanking
+and wallets inside Shopify checkout. No card data reaches the Next.js app.
 
 Everything after the redirect — address, payment method list, UPI app handoff, card 3DS, OTP,
 retries, receipts — belongs to Shopify checkout and the provider. **The app never touches payment
@@ -416,8 +413,7 @@ vendor register, incident-response plan, least-privilege admin, CSP and log hygi
 
 - [x] No checkout code changes are required for the Shopify checkout path; the gateway lives in
       Shopify checkout.
-- [x] Show UPI beside the card marks in `components/footer/payment-marks.tsx`; netbanking and wallets
-      are named in the payment review copy.
+- [x] Show UPI beside the card marks in `components/footer/payment-marks.tsx`.
 - [ ] Keep `prepareCheckoutAction` as the only checkout entry point; do not add a second checkout.
 - [ ] If order webhooks are added, extend the existing handler with HMAC verification and
       idempotency; use an app-managed subscription if the storefront domain is attached to Shopify.

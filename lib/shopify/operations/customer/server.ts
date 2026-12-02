@@ -12,7 +12,6 @@ import type {
   CustomerProfile,
   CustomerStoreCredit,
 } from "@/lib/customer/types";
-import type { Money } from "@/lib/money/types";
 import type { ReturnContext, ReturnEstimate, ReturnRequestDetail } from "@/lib/returns/types";
 import {
   customerAccountFetch,
@@ -216,21 +215,6 @@ const GET_CUSTOMER_ADDRESSES_QUERY = gql(
 `,
   [ADDRESS_FRAGMENT],
 );
-
-const GET_CUSTOMER_STORE_CREDIT_QUERY = gql(`#graphql
-  query getCustomerStoreCredit {
-    customer {
-      storeCreditAccounts(first: 10) {
-        nodes {
-          balance {
-            amount
-            currencyCode
-          }
-        }
-      }
-    }
-  }
-`);
 
 const GET_CUSTOMER_STORE_CREDIT_ACCOUNT_QUERY = gql(
   `#graphql
@@ -603,16 +587,6 @@ export async function fetchCustomerAddresses(
   );
 
   return addresses.sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
-}
-
-export async function fetchCustomerStoreCredit(): Promise<Money[]> {
-  const data = await customerFetch({
-    document: GET_CUSTOMER_STORE_CREDIT_QUERY,
-    operation: "getCustomerStoreCredit",
-    returnTo: "/checkout/address",
-  });
-
-  return data.customer?.storeCreditAccounts.nodes.map((account) => account.balance) ?? [];
 }
 
 export async function fetchCustomerStoreCreditAccount(

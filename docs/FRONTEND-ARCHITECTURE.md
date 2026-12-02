@@ -97,7 +97,6 @@ request-time domains such as search and cart export uncached or per-request help
 ```
 app/                      Next.js routes, route handlers and route groups
   (auth)/                 Login gate and sign-in failure
-  (checkout)/             Pre-checkout address and shipping
   (storefront)/           Storefront pages
     account/              Customer account routes, gated by layout
     blogs/                Shopify blog and article routes
@@ -161,8 +160,6 @@ turbo.json                globalEnv declarations
 | `/account/*`                                                                  | `app/(storefront)/account/(authenticated)/…`                    | Customer Account API                                     | Per-request; `noindex`; layout gate                         |
 | `/account/wishlist`                                                           | `app/(storefront)/account/(authenticated)/wishlist/page.tsx`    | `localStorage`; live refresh action                      | Client-only list; `noindex`; layout gate                    |
 | `/account/sign-in-failed`                                                     | `app/(auth)/account/sign-in-failed/page.tsx`                    | Static failure copy                                      | App-owned; `noindex`                                        |
-| `/checkout/address`                                                           | `app/(checkout)/checkout/address/page.tsx`                      | Hydrogen cart; `getCheckoutAddresses`                    | Request-time; empty cart redirects to `/cart`               |
-| `/checkout/payment`                                                           | `app/(checkout)/checkout/payment/page.tsx`                      | Hydrogen cart; `getCheckoutPaymentContext`               | Request-time; empty cart redirects to `/cart`; `noindex`    |
 | `/pages/[handle]`                                                             | `app/(storefront)/pages/[handle]/page.tsx`                      | `getPage`                                                | Cached, `pages` + `page-<handle>`                           |
 | `/pages/contact-us`                                                           | `app/(storefront)/pages/contact-us/page.tsx`                    | Local contact form and `shopConfig.site.contact`         | App-owned                                                   |
 | `/pages/size-guide`                                                           | `app/(storefront)/pages/size-guide/page.tsx`                    | Local size tables                                        | App-owned                                                   |
@@ -184,8 +181,7 @@ turbo.json                globalEnv declarations
 | `/account/authorize`, `/account/login`, `/account/logout`, `/account/refresh` | `proxy.ts`                                                      | Hydrogen customer handlers                               | OAuth lifecycle                                             |
 
 The cart Checkout action and `/checkout` hand off to Shopify's hosted checkout through
-`cart.checkoutUrl`. `/checkout/address` is the storefront pre-checkout step and requires a non-empty
-cart; the cart does not link to it yet.
+`cart.checkoutUrl`.
 
 ### Rendering rules the routes follow
 
@@ -292,9 +288,6 @@ Prices are `Money`, media are `Image`, pagination is `PageInfo`. Cross-domain pr
   entry.
 - `prepareCheckoutAction` is the only cart Server Action. It reads the confirmed checkout URL and
   does not mutate the cart.
-- The pre-checkout address and shipping step lives at `/checkout/address`, requires a non-empty
-  cart, and redirects to `/cart` otherwise. The cart Checkout action still opens Shopify's hosted
-  checkout and does not link to this step.
 - `createEmptyCart` is the one cart write that bypasses the `/api/cart` handler: it calls Hydrogen's
   `cartCreate` query directly because `/api/agent/session` must create a cart before the agent's
   first turn.
@@ -362,7 +355,6 @@ effects, browser APIs and handlers live in leaves.
 | Product        | `app/(storefront)/products/[handle]/page.tsx`, `components/product-detail/{product-detail-section,product-media,product-info,product-form,buy-buttons,product-tabs,size-guide,lightbox}.tsx`, `components/product-card/quick-shop.tsx` |
 | Cart           | `components/cart/{cart-ui,context,overlay,line-item,line-form,summary,discount-form,warnings,cart-page}.tsx`, `lib/cart/client.ts`                                                                                                     |
 | Auth           | `app/(auth)/login/page.tsx`, `app/(auth)/account/sign-in-failed/page.tsx`, `components/auth/login-gate.tsx`, `lib/auth/**`                                                                                                             |
-| Checkout       | `app/(checkout)/checkout/address/page.tsx`, `components/checkout/**`, `lib/checkout/**`                                                                                                                                                |
 | Footer         | `components/footer/index.tsx`, `payment-marks.tsx`, `components/newsletter/form.tsx`, `components/currency/selector.tsx`                                                                                                               |
 | Account        | `app/(storefront)/account/(authenticated)/**`, `components/account/**`, `components/nav/account.tsx`                                                                                                                                   |
 | Content        | `app/(storefront)/pages/**`, `app/(storefront)/policies/**`, `app/(storefront)/blogs/**`, `components/content/**`, `components/blog/**`                                                                                                |

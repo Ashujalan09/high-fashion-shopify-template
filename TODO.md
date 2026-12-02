@@ -55,9 +55,7 @@ Owners follow [`AGENTS.md`](./AGENTS.md): **Shopify** owns commerce, **Next.js**
       `app/(storefront)/products/[handle]/page.tsx`. Owner: Next.js.
 - [ ] Catch and announce Load more failures; keep the retry button and do not treat a parse failure
       as the end of results. `components/collections/infinite-product-grid.tsx`. Owner: Next.js.
-- [ ] Fix cart and checkout heading order: add an `h2` above the cart items and an `h1` for the
-      checkout address step. `components/cart/cart-page.tsx`,
-      `components/checkout/address-step.tsx`. Owner: Next.js.
+- [ ] Add an `h2` above the cart items. `components/cart/cart-page.tsx`. Owner: Next.js.
 - [ ] Complete the menu focus traps: Shift+Tab from the panel must wrap for both menus, and the
       desktop X must return focus to its trigger (mobile already does).
       `components/nav/mobile-menu.tsx`, `components/nav/desktop-nav.tsx`. Owner: Next.js.
@@ -86,10 +84,6 @@ Owners follow [`AGENTS.md`](./AGENTS.md): **Shopify** owns commerce, **Next.js**
 
 ## Design and interaction gaps
 
-- [ ] Decide the pre-checkout path: wire the cart Checkout action to `/checkout/address` or remove
-      the direct-link-only address step and keep Shopify checkout direct. The address step is built;
-      the cart still opens Shopify directly. Detail:
-      [`DESIGN-I-CHECKOUT-JOURNEY.md`](./docs/DESIGN-I-CHECKOUT-JOURNEY.md) §4.5–4.6. Owner: Next.js.
 - [ ] Add the designed PDP add-to-bag confirmation slide-over, or record that the cart drawer is the
       accepted replacement. `components/product-detail/buy-buttons.tsx`. Owner: Next.js.
 - [ ] Decide whether the remaining Design I geometry deltas are still targets: the 74 px header vs
@@ -117,8 +111,8 @@ Owners follow [`AGENTS.md`](./AGENTS.md): **Shopify** owns commerce, **Next.js**
 - [ ] **Complete checkout verification.** The Online Store password is still enabled, so local
       checkout needs the storefront password. The first Shopify checkout step verifies the line
       item, quantity, subtotal, currency, Standard ₹1,000 and Express ₹1,500 shipping, and the
-      ₹50,000 store credit covering the full total. The pre-checkout credit toggle is a projection,
-      not the control. Completing a test order still needs explicit approval. Detail:
+      ₹50,000 store credit covering the full total. Completing a test order still needs explicit
+      approval. Detail:
       GAP-CLOSURE-PLAN G5.
 - [ ] **Register production webhooks and verify invalidation.** Product, collection, metaobject and
       inventory topics; set `SHOPIFY_WEBHOOK_SECRET`; verify tag invalidation. The handler has no
