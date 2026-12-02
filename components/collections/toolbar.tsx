@@ -18,8 +18,8 @@ interface BrowseToolbarProps {
 
 export function BrowseToolbar({ filters, sortExclude }: BrowseToolbarProps) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-6">
+    <div className="flex min-w-0 items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-1">
         <CardDensityToggle />
         <CardViewToggle />
       </div>
@@ -44,8 +44,8 @@ export function BrowseToolbar({ filters, sortExclude }: BrowseToolbarProps) {
 
 export function BrowseToolbarFallback() {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-6">
+    <div className="flex min-w-0 items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-1">
         <CardDensityToggle />
         <CardViewToggle />
       </div>

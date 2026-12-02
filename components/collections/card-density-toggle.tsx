@@ -32,7 +32,7 @@ export function CardDensityToggle({ className }: { className?: string }) {
   return (
     <div
       aria-label="Product grid density"
-      className={cn("flex shrink-0 items-center gap-1", className)}
+      className={cn("flex shrink-0 items-center gap-0", className)}
       role="group"
     >
       {OPTIONS.map(({ desktopIcon: DesktopIcon, label, mobileIcon: MobileIcon, value }) => (
