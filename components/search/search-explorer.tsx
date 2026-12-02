@@ -133,12 +133,17 @@ function SearchExplorerContent({
       inputRef.current?.focus();
       return;
     }
+    onClose?.();
     router.push(`/search?q=${encodeURIComponent(nextTerm)}`);
   }
 
   function select(option: SuggestionOption) {
-    if (option.kind === "search" || option.kind === "see-all") navigate(option.term);
-    else router.push(option.href);
+    if (option.kind === "search" || option.kind === "see-all") {
+      navigate(option.term);
+      return;
+    }
+    onClose?.();
+    router.push(option.href);
   }
 
   function handleChange(next: string) {
@@ -219,9 +224,9 @@ function SearchExplorerContent({
           />
           {value || onClose ? (
             <button
-              aria-label={value ? "Clear search" : "Close search"}
+              aria-label={onClose ? "Close search" : "Clear search"}
               className="focus-ring -mr-2 flex size-9 shrink-0 cursor-pointer items-center justify-center text-ink"
-              onClick={value ? clear : onClose}
+              onClick={onClose ?? clear}
               type="button"
             >
               <CloseIcon className="size-5" strokeWidth={1.25} />
@@ -312,8 +317,7 @@ interface SuggestionProductRowProps {
   title: string;
 }
 
-// A suggestion is one line of result, so revealing its title ahead of its photograph reads as a
-// missing thumbnail. The row holds its space and appears when the picture it carries can paint.
+// The row holds its place with a placeholder so its title never waits on the photograph.
 function SuggestionProductRow({
   active,
   id,
@@ -334,11 +338,7 @@ function SuggestionProductRow({
   return (
     <button
       aria-selected={active}
-      className={cn(
-        SUGGESTION_ROW_CLASS,
-        "gap-4 py-2 transition-opacity duration-(--motion-fast) ease-(--ease-standard) motion-reduce:transition-none",
-        !ready && "pointer-events-none opacity-0",
-      )}
+      className={cn(SUGGESTION_ROW_CLASS, "gap-4 py-2")}
       id={id}
       onClick={onSelect}
       onMouseEnter={onActivate}
@@ -347,10 +347,14 @@ function SuggestionProductRow({
       type="button"
     >
       <span className="relative size-10 shrink-0 overflow-hidden bg-surface">
+        <ImagePlaceholder className="size-full" />
         {image ? (
           <Image
             alt=""
-            className="object-cover"
+            className={cn(
+              "object-cover transition-opacity duration-(--motion-fast) ease-(--ease-standard) motion-reduce:transition-none",
+              !ready && "opacity-0",
+            )}
             fill
             onError={markReady}
             onLoad={markReady}
@@ -358,9 +362,7 @@ function SuggestionProductRow({
             sizes="40px"
             src={image.url}
           />
-        ) : (
-          <ImagePlaceholder className="size-full" />
-        )}
+        ) : null}
       </span>
       <span className="min-w-0 flex-1 truncate">
         <Highlight parts={buildTermParts(title, term)} />
