@@ -30,9 +30,10 @@ export function CardDensityToggle({ className }: { className?: string }) {
   const density = useCardDensity();
 
   return (
+    // The 36px targets overlap in the empty gap between the 20px glyphs, so the pair reads 8px apart.
     <div
       aria-label="Product grid density"
-      className={cn("flex shrink-0 items-center gap-0", className)}
+      className={cn("-space-x-2 flex shrink-0 items-center", className)}
       role="group"
     >
       {OPTIONS.map(({ desktopIcon: DesktopIcon, label, mobileIcon: MobileIcon, value }) => (
