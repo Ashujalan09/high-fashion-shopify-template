@@ -13,22 +13,22 @@ export async function NavAccount() {
   if (!loggedIn) {
     return (
       <>
-        <Link aria-label="Account" className={MOBILE_ACCOUNT_CLASS} href="/login">
+        <Link aria-label="Login" className={MOBILE_ACCOUNT_CLASS} href="/login">
           <UserRoundPlus className="size-5" strokeWidth={1.5} />
         </Link>
         <Link className={ACCOUNT_CLASS} href="/login">
-          Account
+          Login
         </Link>
       </>
     );
   }
   return (
     <>
-      <Link aria-label="Account" className={MOBILE_ACCOUNT_CLASS} href="/account">
+      <Link aria-label="My Account" className={MOBILE_ACCOUNT_CLASS} href="/account">
         <UserRound className="size-5" strokeWidth={1.5} />
       </Link>
       <Link className={ACCOUNT_CLASS} href="/account">
-        Account
+        My Account
       </Link>
     </>
   );
