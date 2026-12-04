@@ -15,6 +15,7 @@ import type { ProductCard as ProductCardType } from "@/lib/product/types";
 
 interface InfiniteProductGridProps {
   cardProps?: Omit<ProductCardProps, "loading" | "product">;
+  cardVariant?: ProductCardProps["variant"];
   children: ReactNode;
   gridClassName?: string;
   initialPageInfo: PageInfo;
@@ -28,6 +29,7 @@ const DEFAULT_GRID_CLASS =
 
 export function InfiniteProductGrid({
   cardProps,
+  cardVariant,
   children,
   gridClassName = DEFAULT_GRID_CLASS,
   initialPageInfo,
@@ -107,6 +109,7 @@ export function InfiniteProductGrid({
             <ProductCard
               key={product.id}
               outOfStockText="Out of stock"
+              variant={cardVariant}
               {...cardProps}
               product={product}
             />

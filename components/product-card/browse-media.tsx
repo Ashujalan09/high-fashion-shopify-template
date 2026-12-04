@@ -328,7 +328,7 @@ function BrowseProductMediaGallery({
       {hasSizes ? (
         <div
           aria-label="Sizes"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-11 translate-y-full items-center gap-1 border-t border-rule bg-paper px-3 transition-transform duration-(--motion-base) ease-(--ease-standard) group-has-[:focus-visible]/media:translate-y-0 group-hover/card:translate-y-0 pointer-coarse:translate-y-0 motion-reduce:transition-none tablet:flex tablet:group-hover/card:duration-(--motion-long) tablet:group-hover/card:ease-(--ease-accent)"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-11 translate-y-full items-center gap-1 overflow-x-auto overscroll-x-contain border-t border-rule bg-paper px-3 transition-transform duration-(--motion-base) ease-(--ease-standard) [scrollbar-width:none] group-has-[:focus-visible]/media:translate-y-0 group-hover/card:translate-y-0 pointer-coarse:translate-y-0 motion-reduce:transition-none tablet:flex tablet:group-hover/card:duration-(--motion-long) tablet:group-hover/card:ease-(--ease-accent) [&::-webkit-scrollbar]:hidden"
           role="group"
         >
           {sizes.map((size) =>
@@ -345,7 +345,7 @@ function BrowseProductMediaGallery({
             ) : (
               <button
                 aria-label={`Size ${size.name} is unavailable for ${title}`}
-                className={cn(SIZE_CLASS, "cursor-not-allowed text-ink-muted")}
+                className={cn(SIZE_CLASS, "cursor-not-allowed text-ink-muted line-through opacity-50")}
                 disabled
                 key={size.name}
                 type="button"

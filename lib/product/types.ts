@@ -59,6 +59,7 @@ export interface OptionGroupState {
 export interface ProductCard {
   availableForSale: boolean;
   compareAtPrice?: Money;
+  createdAt?: string;
   defaultVariantSelectedOptions?: SelectedOption[];
   featuredImage: Image | null;
   handle: string;
@@ -73,7 +74,9 @@ export interface ProductCard {
   }>;
   price: Money;
   productType?: string;
+  tags?: string[];
   title: string;
+  totalInventory?: number | null;
   vendor?: string;
 }
 

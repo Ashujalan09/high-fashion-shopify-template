@@ -44,6 +44,7 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
   }
   return (
     <InfiniteProductGrid
+      cardVariant="browse"
       gridClassName={BROWSE_GRID_CLASS}
       key={`${JSON.stringify(source)}?${dataSearch}`}
       initialPageInfo={pageInfo}

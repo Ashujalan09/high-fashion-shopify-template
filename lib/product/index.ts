@@ -3,6 +3,7 @@ import { buildProductSelectionSearchParams, getSelectedProductOptions } from "@s
 import type { Image, MediaItem } from "@/lib/media/types";
 import type {
   OptionValueSwatch,
+  ProductCard,
   ProductDetails,
   ProductOption,
   ProductVariant,
@@ -83,6 +84,45 @@ export function requiresBundleConfiguration(
 }
 
 export const LOW_STOCK_THRESHOLD = 5;
+
+const NEW_PRODUCT_DAYS = 14;
+const DAY_MS = 86_400_000;
+
+export type ProductBadgeTone = "low-stock" | "new" | "sale" | "sold-out";
+
+export interface ProductBadge {
+  label: string;
+  tone: ProductBadgeTone;
+}
+
+// One status per card: sold out, then a real markdown, then scarcity, then recency.
+export function getProductStatusBadge(
+  product: Pick<
+    ProductCard,
+    "availableForSale" | "compareAtPrice" | "createdAt" | "price" | "tags" | "totalInventory"
+  >,
+  now = Date.now(),
+): ProductBadge | null {
+  if (!product.availableForSale) return { label: "Sold out", tone: "sold-out" };
+
+  if (isMarkedDown(product.price.amount, product.compareAtPrice?.amount)) {
+    return { label: "Sale", tone: "sale" };
+  }
+
+  const inventory = product.totalInventory;
+  if (inventory !== null && inventory !== undefined && inventory > 0 && inventory <= LOW_STOCK_THRESHOLD) {
+    return { label: "Low stock", tone: "low-stock" };
+  }
+
+  const tags = product.tags?.map((tag) => tag.toLowerCase()) ?? [];
+  const taggedNew = tags.includes("new") || tags.includes("new-in");
+  const createdRecently = product.createdAt
+    ? now - Date.parse(product.createdAt) <= NEW_PRODUCT_DAYS * DAY_MS
+    : false;
+  if (taggedNew || createdRecently) return { label: "New", tone: "new" };
+
+  return null;
+}
 
 // Inventory is null when the store does not expose it to the storefront token, so absence is the default.
 export function getLowStockLabel(quantityAvailable: number | null | undefined): string | null {
