@@ -59,7 +59,6 @@ export interface OptionGroupState {
 export interface ProductCard {
   availableForSale: boolean;
   compareAtPrice?: Money;
-  createdAt?: string;
   defaultVariantSelectedOptions?: SelectedOption[];
   featuredImage: Image | null;
   handle: string;

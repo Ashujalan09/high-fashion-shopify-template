@@ -85,9 +85,6 @@ export function requiresBundleConfiguration(
 
 export const LOW_STOCK_THRESHOLD = 5;
 
-const NEW_PRODUCT_DAYS = 14;
-const DAY_MS = 86_400_000;
-
 export type ProductBadgeTone = "low-stock" | "new" | "sale" | "sold-out";
 
 export interface ProductBadge {
@@ -95,13 +92,12 @@ export interface ProductBadge {
   tone: ProductBadgeTone;
 }
 
-// One status per card: sold out, then a real markdown, then scarcity, then recency.
+// One status per card: sold out, then a real markdown, then scarcity, then the merchant's new tag.
 export function getProductStatusBadge(
   product: Pick<
     ProductCard,
-    "availableForSale" | "compareAtPrice" | "createdAt" | "price" | "tags" | "totalInventory"
+    "availableForSale" | "compareAtPrice" | "price" | "tags" | "totalInventory"
   >,
-  now = Date.now(),
 ): ProductBadge | null {
   if (!product.availableForSale) return { label: "Sold out", tone: "sold-out" };
 
@@ -120,11 +116,9 @@ export function getProductStatusBadge(
   }
 
   const tags = product.tags?.map((tag) => tag.toLowerCase()) ?? [];
-  const taggedNew = tags.includes("new") || tags.includes("new-in");
-  const createdRecently = product.createdAt
-    ? now - Date.parse(product.createdAt) <= NEW_PRODUCT_DAYS * DAY_MS
-    : false;
-  if (taggedNew || createdRecently) return { label: "New", tone: "new" };
+  if (tags.includes("new") || tags.includes("new-in")) {
+    return { label: "New", tone: "new" };
+  }
 
   return null;
 }

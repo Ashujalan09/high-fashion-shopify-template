@@ -149,7 +149,6 @@ export const PRODUCT_CARD_FRAGMENT = gql(
     productType
     vendor
     availableForSale
-    createdAt
     isGiftCard
     tags
     totalInventory
