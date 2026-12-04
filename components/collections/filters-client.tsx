@@ -22,7 +22,7 @@ import { Link } from "@/components/ui/link";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Swatch } from "@/components/ui/swatch";
 import { parseFilterInput } from "@/lib/collections";
-import { formatPriceRangeLabel, getActiveFilterBadges } from "@/lib/filters";
+import { formatPriceRangeLabel, getActiveFilterBadges, isColorFilter } from "@/lib/filters";
 import type { Filter, PriceRange } from "@/lib/filters/types";
 import { formatCurrencySymbol } from "@/lib/money";
 import { getColorSwatch } from "@/lib/product/color-swatches";
@@ -169,16 +169,16 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
       {filters.map((filter) =>
         filter.values.length === 0 ? null : (
           <FilterSection key={filter.id} title={filter.label}>
-            {filter.presentation === "swatch" ? (
-              <div className="flex flex-wrap gap-2">
+            {isColorFilter(filter) ? (
+              <div className="flex flex-col">
                 {filter.values.map((value) => {
                   const isSelected = isFilterInputActive(state.filters, value.input);
                   return (
                     <Link
                       key={value.id}
-                      aria-label={`Filter by ${filter.label}: ${value.label}`}
+                      aria-label={`Filter by ${filter.label}: ${value.label}, ${value.count} products`}
                       aria-pressed={isSelected}
-                      className="focus-ring -mx-1 flex min-h-9 cursor-pointer items-center gap-2 px-1 transition-colors hover:bg-surface"
+                      className="focus-ring -mx-2 flex min-h-9 cursor-pointer items-center gap-2 px-2 transition-colors hover:bg-surface"
                       href={buildToggleHref(state, value.input)}
                       onKeyDown={pressOnSpace}
                       role="button"
@@ -194,6 +194,8 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
                         label={value.label}
                         selected={isSelected}
                       />
+                      <span className="type-body-sm flex-1">{value.label}</span>
+                      <span className="type-label tabular-nums text-ink-muted">{value.count}</span>
                     </Link>
                   );
                 })}

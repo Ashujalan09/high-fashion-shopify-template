@@ -4,6 +4,13 @@ import { shopConfig } from "@/lib/config";
 import type { ActiveFilterBadge, Filter } from "@/lib/filters/types";
 import { formatPrice } from "@/lib/money";
 
+// Shopify may return a colour facet as text when no swatch values are configured.
+export function isColorFilter(filter: Filter): boolean {
+  if (filter.presentation === "swatch") return true;
+  const key = `${filter.label} ${filter.paramKey}`.toLowerCase();
+  return key.includes("color") || key.includes("colour");
+}
+
 export function getActiveFilterBadges(
   filters: Filter[],
   activeFilters: ProductFilter[],
