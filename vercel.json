@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then exit 1; fi; exit 0"
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ] || [ -n \"$VERCEL_GIT_PULL_REQUEST_ID\" ] || [ \"$VERCEL_GIT_COMMIT_REF\" = \"fix/global-navigation-design-system\" ]; then exit 1; fi; exit 0"
 }
