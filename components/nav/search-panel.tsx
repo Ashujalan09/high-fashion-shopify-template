@@ -7,6 +7,8 @@ import { useEffect, useRef } from "react";
 
 import { Container } from "@/components/ui/container";
 
+import { searchDialog } from "./search-dialog";
+
 // The explorer and its predictive-search provider stay out of the shell bundle until the panel opens.
 const SearchExplorer = dynamic(
   () => import("@/components/search/search-explorer").then((module) => module.SearchExplorer),
@@ -54,7 +56,7 @@ export function SearchPanel({ onOpenChange, open }: SearchPanelProps) {
   }, [onOpenChange, open, pathname]);
 
   return (
-    <Dialog.Root modal={false} onOpenChange={onOpenChange} open={open}>
+    <Dialog.Root handle={searchDialog} modal={false} onOpenChange={onOpenChange} open={open}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-x-0 top-(--header-bar-h) bottom-0 z-(--z-overlay) bg-black/20 transition-opacity duration-(--motion-base) ease-(--ease-standard) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup

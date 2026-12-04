@@ -1,24 +1,25 @@
 "use client";
 
-import { Search as SearchIcon, X as CloseIcon } from "lucide-react";
+import { Dialog } from "@base-ui/react/dialog";
+import { Search as SearchIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { NAV_ITEM_CLASS } from "./nav-chip";
+import { searchDialog } from "./search-dialog";
 
 const SEARCH_SIBLING_DIM_CLASS =
   "group-has-[nav:focus-within]/navleft:text-ink-muted group-has-[nav:hover]/navleft:text-ink-muted";
 
 const ICON_CLASS = "focus-ring flex size-9 items-center justify-center text-ink desktop:hidden";
-const TEXT_CLASS = `${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS}`;
+const TEXT_CLASS = `${NAV_ITEM_CLASS} ${SEARCH_SIBLING_DIM_CLASS} data-[open=true]:after:scale-x-100`;
 
 interface SearchTriggerProps {
-  onOpenChange: (open: boolean) => void;
   open: boolean;
   variant: "icon" | "text";
 }
 
-// The control holds its slot; an open panel swaps it for a close button instead of moving the exit.
-export function SearchTrigger({ onOpenChange, open, variant }: SearchTriggerProps) {
+// Pressing the header control again closes the panel; on the results page it returns to the input.
+export function SearchTrigger({ open, variant }: SearchTriggerProps) {
   const pathname = usePathname();
   const className = variant === "icon" ? ICON_CLASS : TEXT_CLASS;
 
@@ -44,25 +45,16 @@ export function SearchTrigger({ onOpenChange, open, variant }: SearchTriggerProp
   }
 
   return (
-    <button
-      aria-controls="nav-search-panel"
-      aria-expanded={open}
-      aria-label={open || variant === "icon" ? (open ? "Close search" : "Search") : undefined}
+    <Dialog.Trigger
+      aria-label={variant === "icon" ? "Search" : undefined}
       className={className}
       data-open={open}
       data-slot="search-trigger"
-      onClick={() => onOpenChange(!open)}
+      handle={searchDialog}
       onFocus={preload}
       onPointerEnter={preload}
-      type="button"
     >
-      {open ? (
-        <CloseIcon className="size-5" strokeWidth={1.5} />
-      ) : variant === "icon" ? (
-        <SearchIcon className="size-5" strokeWidth={1.5} />
-      ) : (
-        "Search"
-      )}
-    </button>
+      {variant === "icon" ? <SearchIcon className="size-5" strokeWidth={1.5} /> : "Search"}
+    </Dialog.Trigger>
   );
 }

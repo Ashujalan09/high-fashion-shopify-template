@@ -64,9 +64,7 @@ export function Header({
         <div className="flex h-full items-center justify-between gap-3 px-(--gutter) desktop:hidden">
           <Wordmark variant="nav" />
           <div className="flex shrink-0 items-center gap-0">
-            {searchEnabled ? (
-              <SearchTrigger onOpenChange={onSearchOpenChange} open={searchOpen} variant="icon" />
-            ) : null}
+            {searchEnabled ? <SearchTrigger open={searchOpen} variant="icon" /> : null}
             {mobileActions}
             <MobileMenu onSearchOpen={openSearch} />
           </div>
@@ -75,9 +73,7 @@ export function Header({
         <div className="hidden h-full grid-cols-[1fr_auto_1fr] items-center gap-4 px-(--gutter) desktop:grid">
           <div className="group/navleft flex min-w-0 items-center gap-6">
             {desktopNav}
-            {searchEnabled ? (
-              <SearchTrigger onOpenChange={onSearchOpenChange} open={searchOpen} variant="text" />
-            ) : null}
+            {searchEnabled ? <SearchTrigger open={searchOpen} variant="text" /> : null}
           </div>
 
           <Wordmark className="justify-self-center" variant="nav" />
