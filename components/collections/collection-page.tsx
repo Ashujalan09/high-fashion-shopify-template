@@ -88,9 +88,9 @@ export function CollectionDetailSkeleton() {
     <Page aria-busy="true" className="pt-6">
       <Container>
         <div className="grid gap-6">
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <div className="flex flex-nowrap gap-x-6 overflow-hidden">
             {[56, 44, 38, 48, 42, 60, 66, 48, 82, 38, 42].map((width, index) => (
-              <Skeleton className="h-5" key={index} style={{ width }} />
+              <Skeleton className="h-9" key={index} style={{ width }} />
             ))}
           </div>
           <BrowseToolbarFallback />
@@ -106,14 +106,17 @@ export function CollectionDetailSkeleton() {
 function CollectionTabs({ activeHandle }: { activeHandle: string }) {
   const tabs = getCollectionTabs(activeHandle);
   return (
-    <nav aria-label="Collections" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <nav
+      aria-label="Collections"
+      className="flex flex-nowrap items-center gap-x-6 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {tabs.map((tab) => {
         const active = tab.href === `/collections/${activeHandle}`;
         return (
           <Link
             aria-current={active ? "page" : undefined}
             className={cn(
-              "type-caption focus-ring flex min-h-9 min-w-9 items-center justify-center transition-colors",
+              "type-caption focus-ring flex min-h-9 min-w-9 shrink-0 items-center justify-center transition-colors",
               active
                 ? "text-ink-strong underline decoration-1 underline-offset-4"
                 : "text-ink-muted hover:text-ink",
