@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { Suspense } from "react";
 
 import { SearchViewedTracker } from "@/components/analytics/trackers";
@@ -15,8 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import { readBrowseState } from "@/lib/collections/server";
 import type { BrowseResults, BrowseState } from "@/lib/collections/types";
-import { TRENDING_SEARCH_TERMS } from "@/lib/search";
 import { fetchClosestSearchResults, fetchSearchResults } from "@/lib/search/server";
+import { getTrendingSearchTerms, recordSearchTerm } from "@/lib/search/trending/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -91,6 +92,7 @@ async function SearchExperience({
   statePromise: Promise<BrowseState>;
 }) {
   const query = (getParam(await searchParamsPromise, "q") ?? "").trim();
+  if (query) after(() => recordSearchTerm(query));
   return (
     <>
       <Suspense fallback={null}>
@@ -182,7 +184,10 @@ function SearchProductCard({
 }
 
 async function SearchZeroState({ query }: { query: string }) {
-  const closest = await fetchClosestSearchResults();
+  const [closest, trendingTerms] = await Promise.all([
+    fetchClosestSearchResults(),
+    getTrendingSearchTerms(),
+  ]);
 
   if (closest.length === 0) {
     return (
@@ -192,7 +197,7 @@ async function SearchZeroState({ query }: { query: string }) {
           <div className="grid gap-4 pl-8">
             <p className="type-h3 text-ink-muted">Trending search -</p>
             <ul className="grid gap-4" role="list">
-              {TRENDING_SEARCH_TERMS.map((trending) => (
+              {trendingTerms.map((trending) => (
                 <li key={trending}>
                   <Link
                     className="type-h3 focus-ring flex text-ink"

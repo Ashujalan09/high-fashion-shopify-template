@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -24,6 +25,26 @@ import { usePredictiveSearch } from "@/lib/search/client";
 
 const SUGGESTION_ROW_CLASS = "type-h3 focus-ring flex w-full cursor-pointer items-center text-left";
 const SUGGESTIONS_CLASS = "mt-6 grid grid-cols-1 gap-4 pl-8";
+
+let trendingRequest: Promise<string[]> | null = null;
+
+function parseTrendingTerms(value: unknown): string[] | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { terms } = value as { terms?: unknown };
+  if (!Array.isArray(terms)) return null;
+  const parsed = terms.filter(
+    (term): term is string => typeof term === "string" && term.length > 0,
+  );
+  return parsed.length > 0 ? parsed : null;
+}
+
+function loadTrendingTerms(): Promise<string[]> {
+  trendingRequest ??= fetch("/api/search/trending")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((payload) => parseTrendingTerms(payload) ?? [...TRENDING_SEARCH_TERMS])
+    .catch(() => [...TRENDING_SEARCH_TERMS]);
+  return trendingRequest;
+}
 
 interface SearchExplorerProps {
   autoFocus?: boolean;
@@ -70,10 +91,21 @@ function SearchExplorerContent({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(initialQuery);
+  const [trendingTerms, setTrendingTerms] = useState<readonly string[]>(TRENDING_SEARCH_TERMS);
   const { activeIndex, error, isLoading, reset, results, setActiveIndex, setQuery } =
     usePredictiveSearch();
   const term = value.trim();
   const isTyping = term.length > 0 && term !== initialQuery;
+
+  useEffect(() => {
+    let active = true;
+    void loadTrendingTerms().then((terms) => {
+      if (active) setTrendingTerms(terms);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const typedResults = isTyping && results ? results : null;
   const suggestions = typedResults
     ? [...typedResults.queries, ...typedResults.collections, ...typedResults.products]
@@ -272,7 +304,7 @@ function SearchExplorerContent({
         <div className="mt-10 pl-8">
           <p className="type-h3 text-ink-muted">Trending search -</p>
           <ul className="mt-6 grid gap-4" role="list">
-            {TRENDING_SEARCH_TERMS.map((trending) => (
+            {trendingTerms.map((trending) => (
               <li key={trending}>
                 <Link
                   className="type-h3 focus-ring flex text-ink"
