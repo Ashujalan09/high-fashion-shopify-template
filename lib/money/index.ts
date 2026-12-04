@@ -11,7 +11,10 @@ export function formatCurrencySymbol(
 }
 
 export function formatPrice(money: Money, locale: string = shopConfig.localization.locale): string {
-  return formatMoney(money, { locale }).localizedString;
+  return formatMoney(money, {
+    locale,
+    withoutTrailingZeros: money.currencyCode === "INR",
+  }).localizedString;
 }
 
 // Shopify minor units follow each currency's ISO 4217 exponent, which Intl reports.
