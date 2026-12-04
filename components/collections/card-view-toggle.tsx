@@ -28,7 +28,7 @@ export function CardViewToggle({ className }: { className?: string }) {
           ) : null}
           <button
             aria-pressed={view === option.value}
-            className="type-caption focus-ring flex h-9 min-w-9 cursor-pointer items-center justify-center text-ink-muted underline-offset-4 transition-colors data-[active=true]:text-ink data-[active=true]:underline"
+            className="type-caption focus-ring flex h-9 min-w-9 cursor-pointer items-center justify-center text-ink-muted underline-offset-4 transition-colors hover:bg-surface hover:text-ink data-[active=true]:text-ink data-[active=true]:underline"
             data-active={view === option.value}
             onClick={() => setCardView(option.value)}
             type="button"

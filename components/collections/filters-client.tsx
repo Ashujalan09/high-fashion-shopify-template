@@ -178,7 +178,7 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
                       key={value.id}
                       aria-label={`Filter by ${filter.label}: ${value.label}`}
                       aria-pressed={isSelected}
-                      className="block cursor-pointer"
+                      className="focus-ring -mx-1 flex min-h-9 cursor-pointer items-center gap-2 px-1 transition-colors hover:bg-surface"
                       href={buildToggleHref(state, value.input)}
                       onKeyDown={pressOnSpace}
                       role="button"
@@ -288,7 +288,7 @@ function FilterOption({ count, href, label, onClick, pending, selected }: Filter
       onKeyDown={pressOnSpace}
       role="button"
       data-selected={selected}
-      className="type-body-sm flex min-h-9 items-center gap-3 text-left transition-opacity hover:opacity-80 data-[selected=true]:font-normal"
+      className="type-body-sm -mx-2 flex min-h-9 items-center gap-3 px-2 text-left text-ink transition-colors hover:bg-surface focus-ring"
       onClick={onClick}
     >
       <span
