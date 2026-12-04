@@ -4,8 +4,8 @@ import type { SortValue } from "@/lib/collections/types";
 
 import { CardDensityToggle } from "./card-density-toggle";
 import { CardViewToggle } from "./card-view-toggle";
-import { FilterSheet } from "./filters-client";
 import { FilterTrigger } from "./filter-trigger";
+import { FilterSheet } from "./filters-client";
 import { CollectionsSortOptions } from "./sort-options";
 
 interface BrowseToolbarProps {

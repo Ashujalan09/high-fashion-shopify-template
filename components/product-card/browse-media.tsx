@@ -345,7 +345,10 @@ function BrowseProductMediaGallery({
             ) : (
               <button
                 aria-label={`Size ${size.name} is unavailable for ${title}`}
-                className={cn(SIZE_CLASS, "cursor-not-allowed text-ink-muted line-through opacity-50")}
+                className={cn(
+                  SIZE_CLASS,
+                  "cursor-not-allowed text-ink-muted line-through opacity-50",
+                )}
                 disabled
                 key={size.name}
                 type="button"

@@ -110,7 +110,12 @@ export function getProductStatusBadge(
   }
 
   const inventory = product.totalInventory;
-  if (inventory !== null && inventory !== undefined && inventory > 0 && inventory <= LOW_STOCK_THRESHOLD) {
+  if (
+    inventory !== null &&
+    inventory !== undefined &&
+    inventory > 0 &&
+    inventory <= LOW_STOCK_THRESHOLD
+  ) {
     return { label: "Low stock", tone: "low-stock" };
   }
 

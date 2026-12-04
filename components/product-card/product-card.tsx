@@ -76,7 +76,13 @@ function cardSwatch(value: { name: string; swatch?: { color?: string; image?: st
     : undefined;
 }
 
-function ProductBadge({ product, soldOutLabel }: { product: ProductCardType; soldOutLabel: string }) {
+function ProductBadge({
+  product,
+  soldOutLabel,
+}: {
+  product: ProductCardType;
+  soldOutLabel: string;
+}) {
   const badge = getProductStatusBadge(product);
   if (!badge) return null;
   return (
