@@ -277,7 +277,7 @@ export function ProductCard({
       ) : captionLayout === "compact" ? (
         <div className="grid gap-1 px-3 pt-3 desktop:px-6 desktop:pt-6">
           <h3 className="type-caption min-w-0 truncate text-ink">
-            <ProductTitleLink className="min-h-0" href={href} title={product.title} />
+            <ProductTitleLink href={href} title={product.title} />
           </h3>
           {showPrice ? (
             <Price
