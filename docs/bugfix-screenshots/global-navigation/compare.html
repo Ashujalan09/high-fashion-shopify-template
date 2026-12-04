@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Global navigation — deployed vs branch</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --shell: #f5f5f3;
+        --ink: #222222;
+        --muted: #666666;
+        --rule: #dcdcdc;
+        --accent: #353535;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--shell);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Helvetica,
+          Arial,
+          sans-serif;
+        line-height: 1.5;
+      }
+      a {
+        color: inherit;
+      }
+      .wrap {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 40px 28px 96px;
+      }
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(30px, 3vw, 46px);
+        line-height: 1.1;
+      }
+      .lede {
+        max-width: 900px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        margin-top: 24px;
+        padding: 16px 20px;
+        border: 1px solid var(--rule);
+        background: var(--paper);
+        font-size: 14px;
+      }
+      .legend strong {
+        font-weight: 600;
+      }
+      .issue {
+        margin-top: 56px;
+        padding-top: 28px;
+        border-top: 1px solid var(--rule);
+      }
+      .issue-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px 14px;
+      }
+      .id {
+        padding: 3px 8px;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h2 {
+        margin: 0;
+        font-size: clamp(22px, 2vw, 30px);
+        line-height: 1.2;
+      }
+      .summary {
+        max-width: 1000px;
+        margin: 12px 0 0;
+      }
+      .summary p {
+        margin: 6px 0;
+      }
+      .summary strong {
+        font-weight: 600;
+      }
+      .callout {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-left: 3px solid var(--accent);
+        background: var(--paper);
+        font-size: 14px;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .compare.three {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      figure {
+        margin: 0;
+        background: var(--paper);
+        border: 1px solid var(--rule);
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .tag {
+        color: var(--ink);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .deployed .tag {
+        color: #9a3412;
+      }
+      .branch .tag {
+        color: #166534;
+      }
+      .crop-right img {
+        height: 74px;
+        object-fit: cover;
+        object-position: right;
+      }
+      .crop-left img {
+        height: 74px;
+        object-fit: cover;
+        object-position: left;
+      }
+      .crop-right-mobile img {
+        height: 56px;
+        object-fit: cover;
+        object-position: right;
+      }
+      .card img {
+        width: 100%;
+        max-width: 360px;
+        margin: 0 auto;
+      }
+      .wide-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .audit {
+        margin: 12px 0 0;
+        padding-left: 20px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .audit code {
+        color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+      }
+      footer {
+        margin-top: 64px;
+        padding-top: 24px;
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 980px) {
+        .compare,
+        .compare.three,
+        .wide-pair {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <p class="eyebrow">Bugfix review · Global navigation &amp; design system</p>
+      <h1>Deployed vs. this branch</h1>
+      <p class="lede">
+        Left: the current production deployment at
+        <a href="https://high-fashion-shopify-template.vercel.app"
+          >high-fashion-shopify-template.vercel.app</a
+        >. Right: this branch running locally through the whitelisted ngrok tunnel
+        <a href="https://pointing-backtrack-maturing.ngrok-free.dev"
+          >pointing-backtrack-maturing.ngrok-free.dev</a
+        >. The account proof uses the real UniPlus session.
+      </p>
+      <div class="legend">
+        <span><strong>Deployed</strong> — production baseline</span>
+        <span><strong>Branch</strong> — fix/global-navigation-design-system</span>
+        <span
+          ><strong>Baseline main</strong> — 6774a96 (search-trigger refactor already present)</span
+        >
+      </div>
+
+      <section class="issue" id="ux-005">
+        <div class="issue-head">
+          <span class="id">UX 005</span>
+          <h2>Search close stays where the trigger was</h2>
+        </div>
+        <div class="summary">
+          <p>
+            <strong>Asked:</strong> an expanding search with the close (X) in the trigger's exact
+            position.
+          </p>
+          <p>
+            <strong>Deployed:</strong> the panel opens but the nav keeps saying “Search”; the only
+            close X sits at the far right of the input.
+          </p>
+          <p>
+            <strong>Branch:</strong> the trigger slot becomes the X while open, and that same button
+            closes the panel. The input's own X remains for clearing/closing.
+          </p>
+        </div>
+        <div class="callout">
+          The panel architecture is retained rather than adding a second inline input to the header.
+          That keeps one search field, the existing focus contract and the upstream trigger preload.
+        </div>
+        <div class="compare">
+          <figure class="deployed">
+            <img
+              src="deployed/ux-005-search-open-desktop.png"
+              alt="Deployed search open: the nav still says Search and the close X is at the far right of the input"
+            />
+            <figcaption><span class="tag">Deployed</span> trigger still says “Search”</figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-005-search-open-desktop.png"
+              alt="Branch search open: the nav trigger has become an X in the same slot"
+            />
+            <figcaption><span class="tag">Branch</span> trigger becomes the close X</figcaption>
+          </figure>
+        </div>
+        <div class="compare">
+          <figure class="branch">
+            <img
+              src="ux-005-search-open-mobile.png"
+              alt="Branch mobile search open: the search icon has become an X in the same position"
+            />
+            <figcaption>
+              <span class="tag">Branch · mobile</span> X sits where the icon was
+            </figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-005-search-closed-mobile.png"
+              alt="Branch mobile search closed: the X has returned to the search icon"
+            />
+            <figcaption>
+              <span class="tag">Branch · closed</span> same slot, search icon restored
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="issue" id="ux-007">
+        <div class="issue-head">
+          <span class="id">UX 007 / UX 035</span>
+          <h2>One ink shade, accessible secondary states</h2>
+        </div>
+        <div class="summary">
+          <p>
+            <strong>Asked:</strong> standardize the primary black text and the secondary color, and
+            enforce accessible contrast.
+          </p>
+          <p>
+            <strong>Deployed:</strong> the login page still renders two pure-black text nodes (<code
+              >rgb(0, 0, 0)</code
+            >) beside the canonical ink.
+          </p>
+          <p>
+            <strong>Branch:</strong> every text role resolves to `ink` (#353535) or `ink-muted`
+            (#666); no pure-black text remains. Legacy aliases and the AA-failing opacity/error
+            states were migrated.
+          </p>
+        </div>
+        <ul class="audit">
+          <li>
+            <strong>Deployed heading:</strong> <code>rgb(0, 0, 0)</code> (plus 53, 53, 53 and 102,
+            102, 102).
+          </li>
+          <li>
+            <strong>Branch heading:</strong> <code>rgb(53, 53, 53)</code>; no
+            <code>rgb(0, 0, 0)</code> text nodes.
+          </li>
+          <li>
+            <strong>Secondary copy:</strong> <code>rgb(102, 102, 102)</code> on both; the branch
+            removes the drift around it.
+          </li>
+        </ul>
+        <div class="compare">
+          <figure class="deployed">
+            <img
+              src="deployed/ux-007-035-login.png"
+              alt="Deployed login page with pure-black heading text"
+            />
+            <figcaption><span class="tag">Deployed</span> pure-black heading remains</figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-007-035-ink-consistency-login.png"
+              alt="Branch login page with all text in ink or ink-muted"
+            />
+            <figcaption>
+              <span class="tag">Branch</span> one ink shade, accessible secondary
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="issue" id="ux-029">
+        <div class="issue-head">
+          <span class="id">UX 029</span>
+          <h2>Search underline uses the site border token</h2>
+        </div>
+        <div class="summary">
+          <p>
+            <strong>Asked:</strong> the search bar's bottom border should match the site-wide
+            border.
+          </p>
+          <p>
+            <strong>Deployed:</strong> resting underline is <code>border-ink</code> (#353535, 1px).
+          </p>
+          <p>
+            <strong>Branch:</strong> resting underline is <code>border-rule</code> (#dcdcdc, 1px);
+            focus keeps the strong cue at <code>#353535</code>, 2px.
+          </p>
+        </div>
+        <div class="compare">
+          <figure class="deployed">
+            <img
+              src="deployed/ux-029-search-border-rest.png"
+              alt="Deployed search underline at rest, dark ink"
+            />
+            <figcaption><span class="tag">Deployed · rest</span> #353535 / 1px</figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-029-search-border-rest.png"
+              alt="Branch search underline at rest, standard rule gray"
+            />
+            <figcaption><span class="tag">Branch · rest</span> #dcdcdc / 1px</figcaption>
+          </figure>
+        </div>
+        <div class="compare">
+          <figure class="deployed">
+            <img
+              src="deployed/ux-029-search-border-focused.png"
+              alt="Deployed focused search underline"
+            />
+            <figcaption><span class="tag">Deployed · focus</span> #353535 / 2px</figcaption>
+          </figure>
+          <figure class="branch">
+            <img src="ux-029-search-border-focused.png" alt="Branch focused search underline" />
+            <figcaption><span class="tag">Branch · focus</span> #353535 / 2px</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="issue" id="ux-031">
+        <div class="issue-head">
+          <span class="id">UX 031 / UX 034</span>
+          <h2>Woman / Man, singular category nouns</h2>
+        </div>
+        <div class="summary">
+          <p><strong>Asked:</strong> normalize the gender labels and the product category nouns.</p>
+          <p>
+            <strong>Direction:</strong> the gender headings stay <strong>Woman</strong> and
+            <strong>Man</strong> in both the desktop navigation and mobile menu; the tracker's
+            Women/Men suggestion is not applied.
+          </p>
+          <p>
+            <strong>Deployed:</strong> Woman/Man already; the menu mixes Bralettes, Bodysuits, Racer
+            Backs, Shirts and Tops with Dress/Skirt/T-shirt/Pants.
+          </p>
+          <p>
+            <strong>Branch:</strong> Woman/Man retained; category links and PLP tabs are singular:
+            Bralette, Bodysuit, Dress, Pants, Racer Back, Shirt, Skirt, Shorts, T-shirt, Top.
+          </p>
+        </div>
+        <div class="callout">
+          Pants and Shorts stay plural because they are the natural garment nouns. Shopify
+          collection titles and Search &amp; Discovery filter labels are merchant data and still
+          need an Admin update to match.
+        </div>
+        <div class="compare">
+          <figure class="deployed crop-left">
+            <img
+              src="deployed/ux-031-nav-desktop.png"
+              alt="Deployed header showing Woman and Man"
+            />
+            <figcaption><span class="tag">Deployed</span> Woman / Man</figcaption>
+          </figure>
+          <figure class="branch crop-left">
+            <img
+              src="ux-031-034-nav-woman-man-desktop.png"
+              alt="Branch header showing Woman and Man"
+            />
+            <figcaption><span class="tag">Branch</span> Woman / Man retained</figcaption>
+          </figure>
+        </div>
+        <div class="compare">
+          <figure class="deployed">
+            <img
+              src="deployed/ux-034-nav-categories-panel.png"
+              alt="Deployed menu with plural category labels"
+            />
+            <figcaption><span class="tag">Deployed</span> Bralettes, Tops, Shirts…</figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-031-034-nav-categories-panel.png"
+              alt="Branch menu with singular category labels"
+            />
+            <figcaption><span class="tag">Branch</span> Bralette, Top, Shirt…</figcaption>
+          </figure>
+        </div>
+        <div class="compare">
+          <figure class="branch">
+            <img
+              src="ux-031-034-nav-mobile-menu.png"
+              alt="Branch mobile menu showing Woman and Man tabs and singular category links"
+            />
+            <figcaption>
+              <span class="tag">Branch · mobile menu</span> same labels in the menu
+            </figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-031-034-nav-categories-desktop.png"
+              alt="Branch desktop menu open over the product grid"
+            />
+            <figcaption><span class="tag">Branch · desktop menu</span> full context</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="issue" id="ux-032">
+        <div class="issue-head">
+          <span class="id">UX 032</span>
+          <h2>Live wishlist count</h2>
+        </div>
+        <div class="summary">
+          <p><strong>Asked:</strong> show the saved-item count whenever the wishlist has items.</p>
+          <p><strong>Deployed:</strong> “Wishlist” with no count, even with saved items.</p>
+          <p>
+            <strong>Branch:</strong> desktop uses <strong>Wishlist (N)</strong>, matching
+            <strong>Bag (N)</strong>. Mobile shows a heart with a small badge when N &gt; 0.
+          </p>
+        </div>
+        <div class="callout">
+          The first pass used a circular badge on desktop; that was corrected after review so the
+          desktop count matches the Bag text style. The mobile badge stays because the icon has no
+          text label.
+        </div>
+        <div class="compare">
+          <figure class="deployed crop-right">
+            <img
+              src="deployed/ux-032-wishlist-desktop.png"
+              alt="Deployed header with Wishlist but no count"
+            />
+            <figcaption><span class="tag">Deployed</span> Wishlist (no count)</figcaption>
+          </figure>
+          <figure class="branch crop-right">
+            <img
+              src="ux-032-wishlist-count-desktop.png"
+              alt="Branch header with Wishlist (6) matching Bag (1)"
+            />
+            <figcaption><span class="tag">Branch</span> Wishlist (6) · Bag (1)</figcaption>
+          </figure>
+        </div>
+        <div class="compare">
+          <figure class="branch crop-right-mobile">
+            <img
+              src="ux-032-wishlist-count-mobile.png"
+              alt="Branch mobile header with a wishlist heart and count badge"
+            />
+            <figcaption><span class="tag">Branch · mobile</span> heart + count badge</figcaption>
+          </figure>
+          <figure class="branch crop-right">
+            <img
+              src="ux-033-account-logged-in.png"
+              alt="Branch signed-in header showing My Account and the text wishlist count"
+            />
+            <figcaption>
+              <span class="tag">Branch · signed in</span> the count updates live
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="issue" id="ux-033">
+        <div class="issue-head">
+          <span class="id">UX 033</span>
+          <h2>Account label follows the session</h2>
+        </div>
+        <div class="summary">
+          <p><strong>Asked:</strong> “My Account” when logged in, “Login” when logged out.</p>
+          <p>
+            <strong>Deployed:</strong> the label is always “Account”, even with the UniPlus session
+            active.
+          </p>
+          <p>
+            <strong>Branch:</strong> logged out renders “Login”; the real logged-in UniPlus session
+            renders “My Account”. Mobile aria labels follow the same state.
+          </p>
+        </div>
+        <div class="compare">
+          <figure class="deployed crop-right">
+            <img
+              src="deployed/ux-033-account-desktop.png"
+              alt="Deployed signed-in header still showing Account"
+            />
+            <figcaption><span class="tag">Deployed · signed in</span> still “Account”</figcaption>
+          </figure>
+          <figure class="branch crop-right">
+            <img
+              src="ux-033-account-logged-in.png"
+              alt="Branch signed-in header showing My Account"
+            />
+            <figcaption><span class="tag">Branch · signed in</span> “My Account”</figcaption>
+          </figure>
+        </div>
+        <div class="compare">
+          <figure class="branch crop-right">
+            <img src="ux-033-account-logged-out.png" alt="Branch logged-out header showing Login" />
+            <figcaption><span class="tag">Branch · logged out</span> “Login”</figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-033-account-logged-in-full.png"
+              alt="Branch signed-in home page with My Account in the header"
+            />
+            <figcaption><span class="tag">Branch · signed in context</span> full page</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="issue" id="ux-038">
+        <div class="issue-head">
+          <span class="id">UX 038</span>
+          <h2>Whole-rupee INR formatting</h2>
+        </div>
+        <div class="summary">
+          <p><strong>Asked:</strong> remove unnecessary trailing decimals from INR prices.</p>
+          <p><strong>Deployed:</strong> ₹20,900.00, ₹4,000.00, ₹7,200.00 on the PLP.</p>
+          <p>
+            <strong>Branch:</strong> ₹20,900, ₹4,000, ₹7,200. Fractional paise still render with
+            decimals.
+          </p>
+        </div>
+        <div class="compare">
+          <figure class="deployed card">
+            <img
+              src="deployed/ux-038-inr-price-card.png"
+              alt="Deployed product card with trailing .00"
+            />
+            <figcaption><span class="tag">Deployed</span> ₹20,900.00</figcaption>
+          </figure>
+          <figure class="branch card">
+            <img src="ux-038-inr-price-card.png" alt="Branch product card with whole-rupee price" />
+            <figcaption><span class="tag">Branch</span> ₹20,900</figcaption>
+          </figure>
+        </div>
+        <div class="compare">
+          <figure class="deployed">
+            <img
+              src="deployed/ux-038-inr-prices-desktop.png"
+              alt="Deployed PLP with two-decimal prices"
+            />
+            <figcaption><span class="tag">Deployed · PLP</span> every price carries .00</figcaption>
+          </figure>
+          <figure class="branch">
+            <img src="ux-038-inr-prices-desktop.png" alt="Branch PLP with whole-rupee prices" />
+            <figcaption><span class="tag">Branch · PLP</span> whole rupees only</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="issue" id="ux-051">
+        <div class="issue-head">
+          <span class="id">UX 051</span>
+          <h2>Trending searches come from recorded searches</h2>
+        </div>
+        <div class="summary">
+          <p><strong>Asked:</strong> stop showing a hardcoded trending list; reflect live data.</p>
+          <p><strong>Deployed:</strong> the same six static terms on every visit.</p>
+          <p>
+            <strong>Branch:</strong> search views record normalized terms in Upstash; the current
+            week's top terms lead the list (with the previous week and the static list as fallback).
+            A test search for “velvet trousers” is now first.
+          </p>
+        </div>
+        <div class="callout">
+          True search-volume ranking, not merchant curation. No GA/Shopify Analytics read API exists
+          in this runtime; Upstash is already provisioned for the store. Terms are lowercased and
+          capped, with a 30-day weekly key and no user identifiers.
+        </div>
+        <div class="compare">
+          <figure class="deployed">
+            <img
+              src="deployed/ux-051-trending.png"
+              alt="Deployed search page with the static trending list"
+            />
+            <figcaption><span class="tag">Deployed</span> static list</figcaption>
+          </figure>
+          <figure class="branch">
+            <img
+              src="ux-051-trending-searches.png"
+              alt="Branch search page with velvet trousers leading the trending list"
+            />
+            <figcaption>
+              <span class="tag">Branch</span> recorded “velvet trousers” leads
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          Detailed decisions and scope notes:
+          <a href="../GLOBAL-NAV-DECISIONS.md">docs/GLOBAL-NAV-DECISIONS.md</a>. Verification:
+          <code>pnpm typecheck</code>, <code>pnpm lint</code> and <code>pnpm test:design</code>
+          (20/20) pass.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
