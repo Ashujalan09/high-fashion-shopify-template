@@ -40,10 +40,12 @@ function ProductTitleLink({
   className,
   href,
   title,
+  titleClassName,
 }: {
   className?: string;
   href: string;
   title: string;
+  titleClassName?: string;
 }) {
   return (
     <Link
@@ -54,7 +56,7 @@ function ProductTitleLink({
       )}
       href={href}
     >
-      <span className="truncate">{title}</span>
+      <span className={cn("min-w-0", titleClassName ?? "truncate")}>{title}</span>
     </Link>
   );
 }
@@ -234,7 +236,11 @@ export function ProductCard({
       ) : isBrowse ? (
         <div className="grid gap-1 px-6 pt-2 desktop:pt-6">
           <h3 className="type-caption min-w-0 text-ink">
-            <ProductTitleLink className="min-h-0" href={href} title={product.title} />
+            <ProductTitleLink
+              href={href}
+              title={product.title}
+              titleClassName="line-clamp-2 tablet:line-clamp-1"
+            />
           </h3>
           {showPrice ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">
