@@ -1,6 +1,6 @@
 "use client";
 
-import { CollectionProvider, useCollection } from "@shopify/hydrogen/react";
+import { CollectionProvider } from "@shopify/hydrogen/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   createContext,
@@ -80,16 +80,6 @@ function createBrowsePublicationStore() {
 
 function subscribeToNothing() {
   return () => {};
-}
-
-export function CollectionActiveFilterCountBadge() {
-  const activeCount = useCollection((state) => state.filters.length);
-  if (activeCount === 0) return null;
-  return (
-    <span className="flex size-5 items-center justify-center rounded-full bg-ink text-xs text-paper">
-      {activeCount}
-    </span>
-  );
 }
 
 export function CollectionBrowseProvider({ state, ...props }: CollectionBrowseProviderProps) {
