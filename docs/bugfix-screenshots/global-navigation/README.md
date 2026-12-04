@@ -12,7 +12,7 @@ Branch: `fix/global-navigation-design-system`, based on `origin/main` `6774a96`.
 
 | Issue  | Branch screenshots                                                                                               | Deployed baseline                                                                     |
 | ------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| UX 005 | `ux-005-search-open-desktop.png`, `ux-005-search-open-mobile.png`, `ux-005-search-closed-mobile.png`             | `deployed/ux-005-search-open-desktop.png`                                             |
+| UX 005 | Retained from `main`; no branch screenshot                                                                       | `deployed/ux-005-search-open-desktop.png`                                             |
 | UX 007 | `ux-007-035-ink-consistency-login.png`                                                                           | `deployed/ux-007-035-login.png`                                                       |
 | UX 029 | `ux-029-search-border-rest.png`, `ux-029-search-border-focused.png`                                              | `deployed/ux-029-search-border-rest.png`, `deployed/ux-029-search-border-focused.png` |
 | UX 031 | `ux-031-034-nav-woman-man-desktop.png`, `ux-031-034-nav-mobile-menu.png`                                         | `deployed/ux-031-nav-desktop.png`                                                     |
@@ -21,12 +21,13 @@ Branch: `fix/global-navigation-design-system`, based on `origin/main` `6774a96`.
 | UX 034 | `ux-031-034-nav-categories-panel.png`, `ux-031-034-nav-categories-desktop.png`, `ux-031-034-nav-mobile-menu.png` | `deployed/ux-034-nav-categories-panel.png`                                            |
 | UX 035 | `ux-007-035-ink-consistency-login.png`                                                                           | `deployed/ux-007-035-login.png`                                                       |
 | UX 038 | `ux-038-inr-price-card.png`, `ux-038-inr-prices-desktop.png`                                                     | `deployed/ux-038-inr-price-card.png`, `deployed/ux-038-inr-prices-desktop.png`        |
-| UX 051 | `ux-051-trending-searches.png`, `ux-005-search-open-mobile.png`                                                  | `deployed/ux-051-trending.png`                                                        |
+| UX 051 | `ux-051-trending-searches.png`                                                                                   | `deployed/ux-051-trending.png`                                                        |
 
 ## What the screenshots show
 
-- **UX 005:** the header trigger becomes the close X in place on desktop and mobile. The deployed
-  trigger stays “Search” and the only close is at the far right of the field.
+- **UX 005:** retained the existing `main` behavior. Search stays “Search” (icon on mobile) and
+  toggles the panel open/closed; there is no X swap in the header. The deployed baseline screenshot
+  records the retained behavior.
 - **UX 007 / UX 035:** deployed login text includes `rgb(0, 0, 0)`; the branch computes every text
   role to `rgb(53, 53, 53)` or `rgb(102, 102, 102)` with no pure-black text.
 - **UX 029:** deployed resting underline is `rgb(53, 53, 53)` / 1px; the branch is

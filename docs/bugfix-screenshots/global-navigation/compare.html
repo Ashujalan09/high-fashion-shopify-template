@@ -226,67 +226,6 @@
         >
       </div>
 
-      <section class="issue" id="ux-005">
-        <div class="issue-head">
-          <span class="id">UX 005</span>
-          <h2>Search close stays where the trigger was</h2>
-        </div>
-        <div class="summary">
-          <p>
-            <strong>Asked:</strong> an expanding search with the close (X) in the trigger's exact
-            position.
-          </p>
-          <p>
-            <strong>Deployed:</strong> the panel opens but the nav keeps saying “Search”; the only
-            close X sits at the far right of the input.
-          </p>
-          <p>
-            <strong>Branch:</strong> the trigger slot becomes the X while open, and that same button
-            closes the panel. The input's own X remains for clearing/closing.
-          </p>
-        </div>
-        <div class="callout">
-          The panel architecture is retained rather than adding a second inline input to the header.
-          That keeps one search field, the existing focus contract and the upstream trigger preload.
-        </div>
-        <div class="compare">
-          <figure class="deployed">
-            <img
-              src="deployed/ux-005-search-open-desktop.png"
-              alt="Deployed search open: the nav still says Search and the close X is at the far right of the input"
-            />
-            <figcaption><span class="tag">Deployed</span> trigger still says “Search”</figcaption>
-          </figure>
-          <figure class="branch">
-            <img
-              src="ux-005-search-open-desktop.png"
-              alt="Branch search open: the nav trigger has become an X in the same slot"
-            />
-            <figcaption><span class="tag">Branch</span> trigger becomes the close X</figcaption>
-          </figure>
-        </div>
-        <div class="compare">
-          <figure class="branch">
-            <img
-              src="ux-005-search-open-mobile.png"
-              alt="Branch mobile search open: the search icon has become an X in the same position"
-            />
-            <figcaption>
-              <span class="tag">Branch · mobile</span> X sits where the icon was
-            </figcaption>
-          </figure>
-          <figure class="branch">
-            <img
-              src="ux-005-search-closed-mobile.png"
-              alt="Branch mobile search closed: the X has returned to the search icon"
-            />
-            <figcaption>
-              <span class="tag">Branch · closed</span> same slot, search icon restored
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
       <section class="issue" id="ux-007">
         <div class="issue-head">
           <span class="id">UX 007 / UX 035</span>
