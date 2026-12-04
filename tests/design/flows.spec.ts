@@ -6,7 +6,7 @@ test.describe("shell and commerce flows", () => {
     await page.waitForTimeout(500);
     const trigger = page
       .getByRole("navigation", { name: "Menu" })
-      .getByRole("link", { name: "Woman" });
+      .getByRole("link", { name: "Women" });
     await trigger.hover();
     const panel = page.locator("#nav-panel");
     await expect(panel).toBeVisible();

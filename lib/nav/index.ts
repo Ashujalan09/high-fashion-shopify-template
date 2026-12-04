@@ -30,22 +30,22 @@ export interface FooterColumn {
 export const MAIN_NAV: NavItem[] = [
   {
     href: "/collections/womenswear",
-    label: "Woman",
+    label: "Women",
     columns: [
       {
-        title: "Shop Woman",
+        title: "Shop Women",
         links: [
           { href: "/collections/womenswear", label: "All" },
-          { href: "/collections/bralettes", label: "Bralettes" },
-          { href: "/collections/bodysuits", label: "Bodysuits" },
+          { href: "/collections/bralettes", label: "Bralette" },
+          { href: "/collections/bodysuits", label: "Bodysuit" },
           { href: "/collections/dresses", label: "Dress" },
           { href: "/collections/bottoms", label: "Pants" },
-          { href: "/collections/racer-backs", label: "Racer Backs" },
-          { href: "/collections/shirts", label: "Shirts" },
+          { href: "/collections/racer-backs", label: "Racer Back" },
+          { href: "/collections/shirts", label: "Shirt" },
           { href: "/collections/skirts", label: "Skirt" },
           { href: "/collections/shorts", label: "Shorts" },
           { href: "/collections/tshirts", label: "T-shirt" },
-          { href: "/collections/tops", label: "Tops" },
+          { href: "/collections/tops", label: "Top" },
         ],
       },
     ],
@@ -69,15 +69,15 @@ export const MAIN_NAV: NavItem[] = [
   },
   {
     href: "/collections/menswear",
-    label: "Man",
+    label: "Men",
     columns: [
       {
         title: "Shop Men",
         links: [
           { href: "/collections/menswear", label: "All" },
-          { href: "/collections/jackets", label: "Jackets" },
+          { href: "/collections/jackets", label: "Jacket" },
           { href: "/collections/bottoms-unisex", label: "Pants" },
-          { href: "/collections/shirts-and-tshirts", label: "Shirts" },
+          { href: "/collections/shirts-and-tshirts", label: "Shirt" },
           { href: "/collections/shorts", label: "Shorts" },
           { href: "/collections/tshirts", label: "T-shirt" },
         ],
@@ -112,12 +112,12 @@ export const COLLECTION_TABS: NavLink[] = [
   { href: "/collections/skirts", label: "Skirt" },
   { href: "/collections/shorts", label: "Shorts" },
   { href: "/collections/dresses", label: "Dress" },
-  { href: "/collections/bralettes", label: "Bralettes" },
-  { href: "/collections/bodysuits", label: "Bodysuits" },
+  { href: "/collections/bralettes", label: "Bralette" },
+  { href: "/collections/bodysuits", label: "Bodysuit" },
   { href: "/collections/tshirts", label: "T-shirt" },
-  { href: "/collections/racer-backs", label: "Racer Backs" },
-  { href: "/collections/tops", label: "Tops" },
-  { href: "/collections/shirts", label: "Shirts" },
+  { href: "/collections/racer-backs", label: "Racer Back" },
+  { href: "/collections/tops", label: "Top" },
+  { href: "/collections/shirts", label: "Shirt" },
 ];
 
 export const FOOTER_COLUMNS: FooterColumn[] = [

@@ -9,7 +9,7 @@ import { Link } from "@/components/ui/link";
 import { shopConfig } from "@/lib/config";
 import { MAIN_NAV } from "@/lib/nav";
 
-import { NAV_TAB_CLASS, navLabel } from "./nav-chip";
+import { NAV_TAB_CLASS } from "./nav-chip";
 
 // Built from Mobile Menu-Women (2022:4641) and Mobile Menu-Men (2022:4768).
 const UTILITY_LINKS = [
@@ -89,7 +89,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
       {/* Visibility is delayed so the panel stays painted through the close wipe. */}
       <div
         aria-hidden={!open}
-        aria-label={open ? `${navLabel(item.label)} menu` : undefined}
+        aria-label={open ? `${item.label} menu` : undefined}
         aria-modal={open || undefined}
         className={cn(
           "fixed inset-0 z-(--z-overlay) flex h-dvh flex-col bg-paper outline-none transition-[clip-path,visibility] duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none desktop:hidden",
@@ -115,7 +115,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
                 onClick={() => setActiveIndex(index)}
                 type="button"
               >
-                {navLabel(entry.label)}
+                {entry.label}
               </button>
             ))}
           </div>
