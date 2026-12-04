@@ -1,24 +1,19 @@
 import { Suspense } from "react";
 
-import { Link } from "@/components/ui/link";
 import { shopConfig } from "@/lib/config";
 
 import { NavAccount, NavAccountFallback } from "./account";
 import { CartIcon, CartIconFallback } from "./cart";
 import { ContactDrawer } from "./contact-drawer";
-import { NAV_CHIP_CLASS } from "./nav-chip";
 import { NavChrome } from "./nav-chrome";
+import { NavWishlist } from "./wishlist";
 
 export function Nav() {
   return (
     <NavChrome
       actions={
         <>
-          {shopConfig.auth.isEnabled ? (
-            <Link className={`${NAV_CHIP_CLASS} hidden desktop:flex`} href="/account/wishlist">
-              Wishlist
-            </Link>
-          ) : null}
+          {shopConfig.auth.isEnabled ? <NavWishlist /> : null}
           <Suspense fallback={<CartIconFallback />}>
             <CartIcon />
           </Suspense>
@@ -35,6 +30,7 @@ export function Nav() {
           <Suspense fallback={<CartIconFallback />}>
             <CartIcon />
           </Suspense>
+          {shopConfig.auth.isEnabled ? <NavWishlist /> : null}
           {shopConfig.auth.isEnabled && (
             <Suspense fallback={<NavAccountFallback />}>
               <NavAccount />
