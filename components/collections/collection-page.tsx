@@ -113,8 +113,10 @@ function CollectionTabs({ activeHandle }: { activeHandle: string }) {
           <Link
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-ring flex min-h-9 min-w-9 items-center justify-center",
-              active ? "type-tab-active" : "type-caption",
+              "type-caption focus-ring flex min-h-9 min-w-9 items-center justify-center transition-colors",
+              active
+                ? "text-ink-strong underline decoration-1 underline-offset-4"
+                : "text-ink-muted hover:text-ink",
             )}
             href={tab.href}
             key={tab.href}
