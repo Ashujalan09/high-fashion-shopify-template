@@ -150,7 +150,7 @@ export function SizeGuide({ defaultCategory }: { defaultCategory?: string } = {}
           <button
             aria-pressed={active === entry.id}
             className={cn(
-              "type-body-sm focus-ring flex min-h-9 min-w-9 cursor-pointer items-center justify-center transition-opacity hover:opacity-60",
+              "type-body-sm focus-ring flex min-h-9 min-w-9 cursor-pointer items-center justify-center transition-opacity hover:opacity-80",
               active === entry.id && "underline underline-offset-4",
             )}
             key={entry.id}

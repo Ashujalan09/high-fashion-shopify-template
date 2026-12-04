@@ -29,7 +29,7 @@ export function CartNotifications() {
       <span>We couldn&apos;t update your cart. Please try again.</span>
       <button
         aria-label="Dismiss"
-        className="focus-ring flex size-9 cursor-pointer items-center justify-center transition-opacity hover:opacity-60"
+        className="focus-ring flex size-9 cursor-pointer items-center justify-center transition-opacity hover:opacity-80"
         onClick={() => setDismissedAt(errorAt)}
         type="button"
       >

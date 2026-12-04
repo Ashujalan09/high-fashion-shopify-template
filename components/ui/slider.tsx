@@ -116,7 +116,7 @@ function SliderNav({ className, ...props }: ComponentProps<"div">) {
     >
       <button
         aria-label="Scroll left"
-        className="cursor-pointer text-foreground transition-colors disabled:cursor-not-allowed disabled:text-foreground/30"
+        className="cursor-pointer text-ink transition-colors disabled:cursor-not-allowed disabled:text-ink/30"
         disabled={!canScrollLeft}
         onClick={() => scroll("left")}
         type="button"
@@ -125,7 +125,7 @@ function SliderNav({ className, ...props }: ComponentProps<"div">) {
       </button>
       <button
         aria-label="Scroll right"
-        className="cursor-pointer text-foreground transition-colors disabled:cursor-not-allowed disabled:text-foreground/30"
+        className="cursor-pointer text-ink transition-colors disabled:cursor-not-allowed disabled:text-ink/30"
         disabled={!canScrollRight}
         onClick={() => scroll("right")}
         type="button"

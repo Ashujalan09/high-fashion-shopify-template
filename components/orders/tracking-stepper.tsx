@@ -23,7 +23,7 @@ export function TrackingStepper({ steps }: { steps: TrackingStep[] }) {
                   isCurrent
                     ? "border-ink-strong bg-ink-strong text-inverse"
                     : isComplete
-                      ? "border-ink-strong bg-paper text-ink-strong"
+                      ? "border-ink-strong bg-paper text-ink"
                       : "border-rule bg-paper text-ink-muted",
                 )}
               >
@@ -47,12 +47,12 @@ export function TrackingStepper({ steps }: { steps: TrackingStep[] }) {
               <p
                 className={cn(
                   "type-body-sm",
-                  step.state === "upcoming" ? "text-ink-muted" : "text-ink-strong",
+                  step.state === "upcoming" ? "text-ink-muted" : "text-ink",
                 )}
               >
                 {step.label}
               </p>
-              <p className={cn("type-body-sm", isCurrent ? "text-ink-strong" : "text-ink-muted")}>
+              <p className={cn("type-body-sm", isCurrent ? "text-ink" : "text-ink-muted")}>
                 {step.sublabel}
               </p>
             </div>

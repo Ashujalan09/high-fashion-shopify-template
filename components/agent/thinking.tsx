@@ -17,7 +17,7 @@ export function AgentThinking({ active, tool }: { active: boolean; tool?: string
   };
 
   return (
-    <p className="shimmer w-fit text-muted-foreground text-sm" role="status">
+    <p className="shimmer w-fit text-ink-muted text-sm" role="status">
       {tool && Object.hasOwn(toolLabels, tool) ? toolLabels[tool] : "Thinking…"}
     </p>
   );

@@ -99,7 +99,7 @@ export function ReturnRequestView({ detail }: ReturnRequestViewProps) {
       }
     >
       <ReturnBreadcrumb orderId={orderId} />
-      <h1 className="type-h2 text-ink-strong">
+      <h1 className="type-h2 text-ink">
         {request.status === "REQUESTED" ? "Your return request is received" : statusTitle}
       </h1>
       <p className="type-body-sm text-ink-muted">Order reference: {orderName}</p>

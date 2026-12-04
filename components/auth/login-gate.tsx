@@ -106,7 +106,7 @@ export function LoginGate() {
       </p>
 
       <Link
-        className="type-body-sm focus-ring flex h-12 w-fit items-center gap-3 text-ink-strong"
+        className="type-body-sm focus-ring flex h-12 w-fit items-center gap-3 text-ink"
         href="/"
       >
         Continue as guest
@@ -114,7 +114,7 @@ export function LoginGate() {
       </Link>
 
       <Button
-        className="h-10.5 w-full border-ink-strong text-ink-strong"
+        className="h-10.5 w-full border-ink-strong text-ink"
         onClick={() => window.location.assign(getLoginPath())}
         type="button"
         variant="outline"

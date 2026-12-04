@@ -69,7 +69,7 @@ async function ReturnResolutionContent({
       }
     >
       <ReturnBreadcrumb orderId={orderId} />
-      <h1 className="type-h2 text-ink-strong">Exchange or return?</h1>
+      <h1 className="type-h2 text-ink">Exchange or return?</h1>
       <p className="type-body-sm text-ink-muted">Order reference: {context.orderName}</p>
       <ReturnStepper current={2} />
 

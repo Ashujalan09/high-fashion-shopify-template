@@ -214,7 +214,7 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
         </div>
         <DialogPrimitive.Close
           aria-label="Close quick shop"
-          className="focus-ring absolute top-2 right-2 z-10 flex size-9 cursor-pointer items-center justify-center bg-paper/90 text-ink transition-opacity hover:opacity-60"
+          className="focus-ring absolute top-2 right-2 z-10 flex size-9 cursor-pointer items-center justify-center bg-paper/90 text-ink transition-opacity hover:opacity-80"
           ref={closeButtonRef}
         >
           <XIcon className="size-5" />

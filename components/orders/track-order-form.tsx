@@ -23,8 +23,8 @@ export function TrackOrderForm({ lookupAvailable }: TrackOrderFormProps) {
 
   return (
     <form action={formAction} className="grid gap-5">
-      <h1 className="type-h2 text-ink-strong">Track your order</h1>
-      <p className="type-body-sm text-ink-strong">No login required</p>
+      <h1 className="type-h2 text-ink">Track your order</h1>
+      <p className="type-body-sm text-ink">No login required</p>
       <p className="type-body-sm text-ink-muted">
         Enter your order reference and the email address used at checkout to see the latest delivery
         status.
@@ -32,7 +32,7 @@ export function TrackOrderForm({ lookupAvailable }: TrackOrderFormProps) {
 
       {!lookupAvailable || state?.status === "unavailable" ? (
         <div className="grid gap-2 border border-ink-strong p-4" role="status">
-          <p className="type-h4 text-ink-strong">Order lookup is unavailable</p>
+          <p className="type-h4 text-ink">Order lookup is unavailable</p>
           <p className="type-body-sm text-ink-muted">
             Contact support with your order reference and the email used at checkout, and we’ll
             share the latest delivery status.
@@ -41,7 +41,7 @@ export function TrackOrderForm({ lookupAvailable }: TrackOrderFormProps) {
       ) : null}
 
       <div className="grid gap-2">
-        <Label className="type-body-sm text-ink-strong" htmlFor="orderReference">
+        <Label className="type-body-sm text-ink" htmlFor="orderReference">
           Order reference
         </Label>
         <Input
@@ -62,7 +62,7 @@ export function TrackOrderForm({ lookupAvailable }: TrackOrderFormProps) {
       </div>
 
       <div className="grid gap-2">
-        <Label className="type-body-sm text-ink-strong" htmlFor="email">
+        <Label className="type-body-sm text-ink" htmlFor="email">
           Email used at checkout
         </Label>
         <Input
@@ -91,7 +91,7 @@ export function TrackOrderForm({ lookupAvailable }: TrackOrderFormProps) {
         {isPending ? "Tracking…" : "Track Order"}
       </Button>
       <Link
-        className="type-body-sm focus-ring inline-flex min-h-9 items-center text-ink-strong hover:underline"
+        className="type-body-sm focus-ring inline-flex min-h-9 items-center text-ink hover:underline"
         href="/pages/contact-us"
       >
         Need help? Contact support

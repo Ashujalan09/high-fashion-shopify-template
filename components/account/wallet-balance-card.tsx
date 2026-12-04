@@ -20,7 +20,7 @@ export function WalletBalanceCard({
           We couldn’t load your store credit right now. Please try again later.
         </p>
         <Link
-          className="type-body-sm focus-ring inline-flex min-h-9 w-fit items-center text-ink underline underline-offset-4 hover:opacity-60"
+          className="type-body-sm focus-ring inline-flex min-h-9 w-fit items-center text-ink underline underline-offset-4 hover:opacity-80"
           href="/pages/contact-us"
         >
           Contact us

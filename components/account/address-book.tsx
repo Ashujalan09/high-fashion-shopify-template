@@ -186,7 +186,7 @@ function AddressCard({
         ) : null}
       </div>
       {error ? (
-        <p className="type-body-sm text-error" role="alert">
+        <p className="type-body-sm text-error-rule" role="alert">
           {error}
         </p>
       ) : null}

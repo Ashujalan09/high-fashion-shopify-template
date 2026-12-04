@@ -69,7 +69,7 @@ export function ChatMessage({
         confirmation={showsLiveCart ? { warnings } : undefined}
         fallback={
           isLatest && !isStreaming && !text && !waitsForInput ? (
-            <p className="text-muted-foreground">No response. Try asking again.</p>
+            <p className="text-ink-muted">No response. Try asking again.</p>
           ) : null
         }
         isLatest={isLatest}

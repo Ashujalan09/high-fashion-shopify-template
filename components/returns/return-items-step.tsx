@@ -101,7 +101,7 @@ export function ReturnItemsStep({ context, initialEstimate }: ReturnItemsStepPro
         }
       >
         <ReturnBreadcrumb orderId={context.orderId} />
-        <h1 className="type-h2 text-ink-strong">Select items to return</h1>
+        <h1 className="type-h2 text-ink">Select items to return</h1>
         <p className="type-body-sm text-ink-muted">Order reference: {context.orderName}</p>
         <div className="grid gap-4 border border-ink p-5">
           <p className="type-body">No items in this order are eligible for return.</p>
@@ -129,7 +129,7 @@ export function ReturnItemsStep({ context, initialEstimate }: ReturnItemsStepPro
   return (
     <ReturnShell summary={summary}>
       <ReturnBreadcrumb orderId={context.orderId} />
-      <h1 className="type-h2 text-ink-strong">Select items to return</h1>
+      <h1 className="type-h2 text-ink">Select items to return</h1>
       <p className="type-body-sm text-ink-muted">Order reference: {context.orderName}</p>
       <ReturnStepper current={1} />
 

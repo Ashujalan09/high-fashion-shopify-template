@@ -146,7 +146,7 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
               placeholder="From"
               value={minInput}
             />
-            <span className="text-muted-foreground">–</span>
+            <span className="text-ink-muted">–</span>
             <PriceInput
               currencyCode={priceRange.currencyCode}
               label="Maximum price"
@@ -288,20 +288,18 @@ function FilterOption({ count, href, label, onClick, pending, selected }: Filter
       onKeyDown={pressOnSpace}
       role="button"
       data-selected={selected}
-      className="type-body-sm flex min-h-9 items-center gap-3 text-left transition-opacity hover:opacity-60 data-[selected=true]:font-normal"
+      className="type-body-sm flex min-h-9 items-center gap-3 text-left transition-opacity hover:opacity-80 data-[selected=true]:font-normal"
       onClick={onClick}
     >
       <span
         aria-hidden="true"
-        className="flex size-3 shrink-0 items-center justify-center border border-foreground"
+        className="flex size-3 shrink-0 items-center justify-center border border-ink"
       >
-        {selected ? <span className="size-1.5 bg-foreground" /> : null}
+        {selected ? <span className="size-1.5 bg-ink" /> : null}
       </span>
       <span className="flex-1">{label}</span>
       {count !== undefined && <span className="type-label text-ink-muted">{count}</span>}
-      {pending ? (
-        <LoaderCircleIcon className="size-3.5 animate-spin text-muted-foreground" />
-      ) : null}
+      {pending ? <LoaderCircleIcon className="size-3.5 animate-spin text-ink-muted" /> : null}
     </Link>
   );
 }
@@ -317,7 +315,7 @@ interface PriceInputProps {
 function PriceInput({ currencyCode, label, onChange, placeholder, value }: PriceInputProps) {
   return (
     <div className="flex h-9 flex-1 items-center border-b border-rule">
-      <span className="text-xs text-muted-foreground">
+      <span className="text-xs text-ink-muted">
         {currencyCode ? formatCurrencySymbol(currencyCode) : null}
       </span>
       <Input

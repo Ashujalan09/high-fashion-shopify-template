@@ -75,7 +75,7 @@ async function ReturnExchangeContent({
       }
     >
       <ReturnBreadcrumb orderId={orderId} />
-      <h1 className="type-h2 text-ink-strong">Choose your replacement</h1>
+      <h1 className="type-h2 text-ink">Choose your replacement</h1>
       <p className="type-body-sm text-ink-muted">Order reference: {context.orderName}</p>
       <ReturnStepper current={2} />
 

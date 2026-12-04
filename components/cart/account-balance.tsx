@@ -29,7 +29,7 @@ export async function CartAccountBalance() {
       </div>
       <p className="type-body-sm text-ink-muted">
         Applied at checkout.{" "}
-        <Link className="underline underline-offset-4 hover:opacity-60" href="/account/wallet">
+        <Link className="underline underline-offset-4 hover:opacity-80" href="/account/wallet">
           View wallet
         </Link>
       </p>

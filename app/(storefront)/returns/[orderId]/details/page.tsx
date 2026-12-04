@@ -92,7 +92,7 @@ async function ReturnDetailsContent({
       }
     >
       <ReturnBreadcrumb orderId={orderId} />
-      <h1 className="type-h2 text-ink-strong">
+      <h1 className="type-h2 text-ink">
         {resolution === "exchange" ? "Reason & pickup" : "Reason & refund method"}
       </h1>
       <p className="type-body-sm text-ink-muted">Order reference: {context.orderName}</p>

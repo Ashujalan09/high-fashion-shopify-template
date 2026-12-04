@@ -20,7 +20,7 @@ import { RefreshStatusButton } from "./refresh-status-button";
 import { TrackingStepper } from "./tracking-stepper";
 
 const TEXT_LINK_CLASS =
-  "type-body-sm focus-ring inline-flex min-h-9 items-center text-ink-strong hover:underline";
+  "type-body-sm focus-ring inline-flex min-h-9 items-center text-ink hover:underline";
 
 interface TrackingPageProps {
   email: string | null;
@@ -37,13 +37,13 @@ export function TrackingPage({ email, order, view }: TrackingPageProps) {
             <Link className={TEXT_LINK_CLASS} href="/account/orders">
               Back to my orders
             </Link>
-            <h1 className="type-h3 text-ink-strong">Track your order</h1>
+            <h1 className="type-h3 text-ink">Track your order</h1>
             <p className="type-body-sm text-ink-muted">
               Order reference: {order.name} · Placed {formatOrderDate(order.processedAt)}
             </p>
           </div>
           <div className="grid gap-4">
-            <h2 className="type-h2 text-ink-strong">{view.statusTitle}</h2>
+            <h2 className="type-h2 text-ink">{view.statusTitle}</h2>
             <p className="type-body-sm text-ink-muted">{view.statusDetail}</p>
           </div>
         </header>
@@ -58,7 +58,7 @@ export function TrackingPage({ email, order, view }: TrackingPageProps) {
 
         {order.shippingAddress && order.shippingAddress.formatted.length > 0 ? (
           <section className="grid gap-3">
-            <h3 className="type-body-sm text-ink-strong">Dispatch Destination</h3>
+            <h3 className="type-body-sm text-ink">Dispatch Destination</h3>
             <address className="type-body-sm not-italic text-ink-muted">
               {order.shippingAddress.firstName || order.shippingAddress.lastName ? (
                 <span className="block">
@@ -95,16 +95,14 @@ function StageBox({ order, view }: { order: CustomerOrder; view: OrderTrackingVi
   if (view.stage === "cancelled") {
     return (
       <section className="grid gap-3 border border-ink-strong p-5">
-        <h3 className="type-h4 text-ink-strong">Cancellation</h3>
+        <h3 className="type-h4 text-ink">Cancellation</h3>
         <p className="type-body-sm text-ink-muted">
           {view.cancellation.status === "resolved" && !order.cancelledAt
             ? "Your cancellation request was approved."
             : "This order was cancelled."}
         </p>
         {Number(order.totalRefunded.amount) > 0 ? (
-          <p className="type-body-sm text-ink-strong">
-            Refunded: {formatPrice(order.totalRefunded)}
-          </p>
+          <p className="type-body-sm text-ink">Refunded: {formatPrice(order.totalRefunded)}</p>
         ) : (
           <p className="type-body-sm text-ink-muted">
             Any refund follows the payment method used at checkout.
@@ -117,7 +115,7 @@ function StageBox({ order, view }: { order: CustomerOrder; view: OrderTrackingVi
   if (view.stage === "processing") {
     return (
       <section className="grid gap-3 border border-ink-strong p-5">
-        <h3 className="type-h4 text-ink-strong">Delivery information</h3>
+        <h3 className="type-h4 text-ink">Delivery information</h3>
         <p className="type-body-sm text-ink-muted">
           Your tracking link will be available once the courier collects your order.
         </p>
@@ -129,7 +127,7 @@ function StageBox({ order, view }: { order: CustomerOrder; view: OrderTrackingVi
   if (view.stage === "packed") {
     return (
       <section className="grid gap-3 border border-ink-strong p-5">
-        <h3 className="type-h4 text-ink-strong">Changes are no longer available</h3>
+        <h3 className="type-h4 text-ink">Changes are no longer available</h3>
         <p className="type-body-sm text-ink-muted">
           This order is locked for dispatch. The shipping address can no longer be modified and the
           order can no longer be cancelled.
@@ -146,7 +144,7 @@ function StageBox({ order, view }: { order: CustomerOrder; view: OrderTrackingVi
 
     return (
       <section className="grid gap-3 border border-ink-strong p-5">
-        <h3 className="type-h4 text-ink-strong">Tracking details</h3>
+        <h3 className="type-h4 text-ink">Tracking details</h3>
         {parcels ? (
           parcels.map((parcel) => (
             <div className="grid gap-1" key={parcel.number ?? parcel.url}>
@@ -207,7 +205,7 @@ function ReturnPanel({
     <section className="grid scroll-mt-24 gap-3 border border-ink-strong p-5" id="return">
       {!hasReturns && !canRequest && windowExpired ? (
         <>
-          <h3 className="type-h4 text-ink-strong">Return window closed</h3>
+          <h3 className="type-h4 text-ink">Return window closed</h3>
           <p className="type-body-sm text-ink-muted">
             The return window for this order has ended. A return can no longer be requested online.
           </p>
@@ -247,7 +245,7 @@ function ReturnPanel({
           ) : null}
           {canRequest ? (
             <>
-              <h4 className="type-h4 text-ink-strong">
+              <h4 className="type-h4 text-ink">
                 {hasReturns ? "Return another item" : "Return window open"}
               </h4>
               <p className="type-body-sm text-ink-muted">
@@ -266,7 +264,7 @@ function ReturnPanel({
           ) : null}
           {!hasReturns && !canRequest && order.nonReturnableSummary ? (
             <>
-              <h4 className="type-h4 text-ink-strong">Returns are not available for this order</h4>
+              <h4 className="type-h4 text-ink">Returns are not available for this order</h4>
               <p className="type-body-sm text-ink-muted">
                 {nonReturnableMessage ??
                   "This order is not eligible for return under the current policy."}
@@ -317,7 +315,7 @@ function TrackingActions({
 
       {isPending ? (
         <div className="grid gap-2 border border-ink-strong p-4" role="status">
-          <h3 className="type-h4 text-ink-strong">Cancellation requested</h3>
+          <h3 className="type-h4 text-ink">Cancellation requested</h3>
           <p className="type-body-sm text-ink-muted">
             We’ve sent your request. Our team will email you the outcome. The order is not cancelled
             until it is approved.
@@ -327,7 +325,7 @@ function TrackingActions({
 
       {isDeclined ? (
         <div className="grid gap-2 border border-ink-strong p-4" role="status">
-          <h3 className="type-h4 text-ink-strong">Cancellation request declined</h3>
+          <h3 className="type-h4 text-ink">Cancellation request declined</h3>
           <p className="type-body-sm text-ink-muted">
             Our team reviewed your request and could not cancel this order. Contact support if you
             need help with it.
@@ -337,7 +335,7 @@ function TrackingActions({
 
       {isResolved && view.stage !== "cancelled" ? (
         <div className="grid gap-2 border border-ink-strong p-4" role="status">
-          <h3 className="type-h4 text-ink-strong">Cancellation request resolved</h3>
+          <h3 className="type-h4 text-ink">Cancellation request resolved</h3>
           <p className="type-body-sm text-ink-muted">
             Our team has marked your cancellation request resolved. The order is still active;
             contact support if you need help with it.
@@ -347,7 +345,7 @@ function TrackingActions({
 
       {view.stage === "processing" ? (
         <div className="grid gap-3">
-          <h3 className="type-body-sm text-ink-strong">Cancellation & address correction</h3>
+          <h3 className="type-body-sm text-ink">Cancellation & address correction</h3>
           <p className="type-body-sm text-ink-muted">
             Card refunds return to the original card within 24 hours and to your Account Balance
             wallet after 24 hours. Gift card payments return to the gift card; manual payments are
@@ -398,7 +396,7 @@ function OrderItems({ items }: { items: OrderLineItem[] }) {
             <div className="flex items-start justify-between gap-4">
               <p className="type-meta-semibold text-ink">{item.title}</p>
               {item.totalPrice ? (
-                <span className="type-body-sm hidden shrink-0 text-ink-strong desktop:block">
+                <span className="type-body-sm hidden shrink-0 text-ink desktop:block">
                   {formatPrice(item.totalPrice)}
                 </span>
               ) : null}
@@ -475,8 +473,8 @@ function OrderTotals({ order, resolved }: { order: CustomerOrder; resolved: bool
       </div>
       {totalRefunded > 0 ? <TotalRow label="Refunded" money={order.totalRefunded} /> : null}
       <div className="flex items-baseline justify-between gap-4">
-        <dt className="type-nav text-ink-strong">TOTAL</dt>
-        <dd className="type-nav tabular-nums text-ink-strong">{formatPrice(order.totalPrice)}</dd>
+        <dt className="type-nav text-ink">TOTAL</dt>
+        <dd className="type-nav tabular-nums text-ink">{formatPrice(order.totalPrice)}</dd>
       </div>
     </dl>
   );
@@ -498,7 +496,7 @@ function PaymentTrail({ order }: { order: CustomerOrder }) {
 
   return (
     <section className="grid gap-3">
-      <h2 className="type-body-sm text-ink-strong">Payment</h2>
+      <h2 className="type-body-sm text-ink">Payment</h2>
       {hasTrail ? (
         <dl className="grid gap-3">
           {order.discounts.map((discount, index) => (

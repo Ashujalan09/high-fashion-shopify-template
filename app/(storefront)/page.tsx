@@ -46,7 +46,7 @@ export default function HomePage() {
   return (
     <Page className="-mt-(--header-total-h) pt-0">
       <section aria-label="Campaign" className="relative">
-        <div className="relative aspect-[4/5] overflow-hidden bg-neutral-200 desktop:aspect-[1440/812]">
+        <div className="relative aspect-[4/5] overflow-hidden bg-surface-strong desktop:aspect-[1440/812]">
           <Image
             alt=""
             className="object-cover object-[60%_50%] mix-blend-color-burn desktop:object-center"

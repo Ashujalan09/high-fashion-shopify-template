@@ -154,8 +154,8 @@ function ProductCardSkeleton({ className }: { className?: string }) {
     >
       <ImagePlaceholder className="aspect-square animate-pulse" />
       <div className="py-2.5 h-12 box-content grid gap-2">
-        <div className="h-4 w-full bg-accent animate-pulse" />
-        <div className="h-4 w-12 bg-accent animate-pulse" />
+        <div className="h-4 w-full bg-surface animate-pulse" />
+        <div className="h-4 w-12 bg-surface animate-pulse" />
       </div>
     </div>
   );

@@ -29,14 +29,14 @@ export function Lightbox({ label, children }: { label: string; children: ReactNo
           >
             <DialogPrimitive.Title className="sr-only">{`${label} enlarged`}</DialogPrimitive.Title>
 
-            <DialogPrimitive.Close className="focus-ring pointer-events-auto absolute top-4 right-4 z-10 flex size-9 items-center justify-center border border-rule bg-paper text-ink transition-opacity hover:opacity-60">
+            <DialogPrimitive.Close className="focus-ring pointer-events-auto absolute top-4 right-4 z-10 flex size-9 items-center justify-center border border-rule bg-paper text-ink transition-opacity hover:opacity-80">
               <XIcon className="size-5" />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>
 
             {activeImage && (
               <div
-                className="pointer-events-none relative h-full max-w-full bg-background"
+                className="pointer-events-none relative h-full max-w-full bg-paper"
                 style={{ aspectRatio: `${activeImage.width} / ${activeImage.height}` }}
               >
                 <Image

@@ -97,7 +97,7 @@ export function ProfileForm({ profile }: { profile: CustomerProfile }) {
             <Input autoComplete="email" disabled id="email" type="email" value={profile.email} />
             <p className="type-body-sm text-ink-muted">
               <Link
-                className="underline underline-offset-4 hover:opacity-60"
+                className="underline underline-offset-4 hover:opacity-80"
                 href="/pages/contact-us"
               >
                 Contact us
@@ -117,7 +117,7 @@ export function ProfileForm({ profile }: { profile: CustomerProfile }) {
             />
             <p className="type-body-sm text-ink-muted">
               <Link
-                className="underline underline-offset-4 hover:opacity-60"
+                className="underline underline-offset-4 hover:opacity-80"
                 href="/pages/contact-us"
               >
                 Contact us
@@ -190,7 +190,7 @@ export function ProfileForm({ profile }: { profile: CustomerProfile }) {
         <h2 className="type-h4 text-ink">Privacy &amp; account requests</h2>
         <p className="type-body-sm text-ink-muted">Contact us for privacy or account requests.</p>
         <Link
-          className="type-body-sm focus-ring inline-flex min-h-9 w-fit items-center text-ink underline underline-offset-4 hover:opacity-60"
+          className="type-body-sm focus-ring inline-flex min-h-9 w-fit items-center text-ink underline underline-offset-4 hover:opacity-80"
           href="/pages/contact-us"
         >
           Contact us

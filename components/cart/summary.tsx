@@ -133,7 +133,7 @@ export function CartCheckout({ label = "Checkout" }: CartCheckoutProps) {
         {label}
       </Button>
       {checkoutError ? (
-        <p className="type-body-sm text-error" id={checkoutErrorId} role="alert">
+        <p className="type-body-sm text-error-rule" id={checkoutErrorId} role="alert">
           {checkoutError}
         </p>
       ) : null}

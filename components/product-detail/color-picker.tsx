@@ -53,7 +53,7 @@ export function ColorPicker({
 }: ColorPickerProps) {
   return (
     <div className={cn("grid gap-3", className)} {...props}>
-      <span className="type-control text-ink-strong">{option.name}</span>
+      <span className="type-control text-ink">{option.name}</span>
       <div className="flex flex-wrap gap-2">
         {option.values.map((value) => {
           const color = value.swatch?.color ?? getColorSwatch(value.name);

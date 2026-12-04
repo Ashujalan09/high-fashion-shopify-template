@@ -73,7 +73,7 @@ export default function ContactPage() {
           const Icon = channel.icon;
           return (
             <a
-              className="grid content-start gap-3 border-t border-rule pt-4 transition-opacity hover:opacity-60"
+              className="grid content-start gap-3 border-t border-rule pt-4 transition-opacity hover:opacity-80"
               href={channel.href}
               key={channel.label}
               rel={channel.href.startsWith("http") ? "noreferrer" : undefined}

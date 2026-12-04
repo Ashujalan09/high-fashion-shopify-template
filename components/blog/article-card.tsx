@@ -26,7 +26,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
             src={article.image.url}
           />
         ) : (
-          <ImagePlaceholder className="size-full bg-muted" />
+          <ImagePlaceholder className="size-full bg-surface" />
         )}
       </Link>
       <div className="grid gap-2.5">

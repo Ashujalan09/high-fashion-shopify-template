@@ -64,7 +64,7 @@ export function ContactDrawer() {
             return (
               <li key={row.label}>
                 <a
-                  className="type-label focus-ring flex min-h-9 items-center gap-3 border-b border-rule py-4 transition-opacity hover:opacity-60"
+                  className="type-label focus-ring flex min-h-9 items-center gap-3 border-b border-rule py-4 transition-opacity hover:opacity-80"
                   href={row.href}
                   rel="noreferrer"
                   target={row.href.startsWith("http") ? "_blank" : undefined}

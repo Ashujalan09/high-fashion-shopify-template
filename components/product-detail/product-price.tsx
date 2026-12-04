@@ -31,7 +31,7 @@ export function ProductPrice({
         <Price
           amount={compareAtAmount}
           currencyCode={currencyCode}
-          className="type-price-sm text-ink/35 line-through desktop:type-price"
+          className="type-price-sm text-ink-muted line-through desktop:type-price"
         />
       )}
       {discountPercent !== null ? <DiscountBadge percent={discountPercent} /> : null}

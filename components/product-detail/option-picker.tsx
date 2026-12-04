@@ -27,7 +27,7 @@ export function OptionPicker({
   return (
     <div className={cn("grid gap-3", className)} {...props}>
       <div className="flex items-center justify-between gap-3">
-        <span className="type-control text-ink-strong">{option.name}</span>
+        <span className="type-control text-ink">{option.name}</span>
         {isSize ? <SizeGuide category={sizeGuideCategory} /> : null}
       </div>
       <div className={cn("flex flex-wrap gap-3", compact && "gap-x-1 gap-y-1")}>

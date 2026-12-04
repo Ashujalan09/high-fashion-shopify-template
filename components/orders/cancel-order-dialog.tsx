@@ -25,7 +25,7 @@ interface CancelOrderDialogProps {
 }
 
 const TEXT_LINK_CLASS =
-  "type-body-sm focus-ring inline-flex min-h-9 items-center justify-center text-ink-strong hover:underline";
+  "type-body-sm focus-ring inline-flex min-h-9 items-center justify-center text-ink hover:underline";
 
 export function CancelOrderDialog({
   amount,
@@ -77,20 +77,20 @@ export function CancelOrderDialog({
         showCloseButton={false}
       >
         <div className="flex justify-end">
-          <DialogClose className="type-body-sm focus-ring flex min-h-9 items-center text-ink-strong hover:underline">
+          <DialogClose className="type-body-sm focus-ring flex min-h-9 items-center text-ink hover:underline">
             Close
           </DialogClose>
         </div>
 
         {isRequested ? (
           <>
-            <DialogTitle autoFocus className="type-h2 text-ink-strong" tabIndex={-1}>
+            <DialogTitle autoFocus className="type-h2 text-ink" tabIndex={-1}>
               Cancellation requested
             </DialogTitle>
             <DialogDescription className="type-body-sm text-ink-muted">
               Order reference: {orderName}
             </DialogDescription>
-            <p className="type-body-sm text-ink-strong" role="status">
+            <p className="type-body-sm text-ink" role="status">
               We’ve sent your request to cancel the eligible items on this order. Our team will
               review it and email you the outcome.{" "}
               {refund.kind === "none"
@@ -114,16 +114,16 @@ export function CancelOrderDialog({
           </>
         ) : (
           <>
-            <DialogTitle className="type-h2 text-ink-strong">Cancel this order?</DialogTitle>
+            <DialogTitle className="type-h2 text-ink">Cancel this order?</DialogTitle>
             <DialogDescription className="type-body-sm text-ink-muted">
               Order reference: {orderName}
             </DialogDescription>
-            {refund.timing ? <p className="type-body-sm text-ink-strong">{refund.timing}</p> : null}
+            {refund.timing ? <p className="type-body-sm text-ink">{refund.timing}</p> : null}
             <div className="grid gap-2 border border-ink-strong p-4">
-              <p className="type-h4 text-ink-strong">
+              <p className="type-h4 text-ink">
                 {isNoRefund ? "Amount affected" : "Refund amount"}: {amount}
               </p>
-              <p className="type-body-sm text-ink-strong">
+              <p className="type-body-sm text-ink">
                 {isNoRefund ? refund.destination : `Refund destination: ${refund.destination}`}
               </p>
             </div>
@@ -132,10 +132,8 @@ export function CancelOrderDialog({
               We’ll request cancellation for every item that is still eligible. Our team reviews the
               request before the order is cancelled, and we’ll email you the outcome.
             </p>
-            {isWallet && email ? (
-              <p className="type-body-sm text-ink-strong">Signed in: {email}</p>
-            ) : null}
-            <p className="type-body-sm text-ink-strong">
+            {isWallet && email ? <p className="type-body-sm text-ink">Signed in: {email}</p> : null}
+            <p className="type-body-sm text-ink">
               A cancellation request cannot be withdrawn once it is approved.
             </p>
             {errorMessage ? (

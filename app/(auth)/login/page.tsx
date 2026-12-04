@@ -27,7 +27,7 @@ export default function LoginPage() {
       <div className="flex flex-1 flex-col desktop:min-h-[674px] desktop:flex-row">
         <section className="flex flex-col px-6 pt-14 pb-10 desktop:w-[592px] desktop:shrink-0 desktop:px-20 desktop:pt-[129px]">
           <div className="mx-auto grid w-full max-w-[431px] gap-10 desktop:mx-0">
-            <h1 className="type-h4 text-ink-strong">LOG IN OR REGISTER</h1>
+            <h1 className="type-h4 text-ink">LOG IN OR REGISTER</h1>
             <LoginGate />
             <p className="type-control text-right text-ink-muted">
               trouble with login?{" "}
