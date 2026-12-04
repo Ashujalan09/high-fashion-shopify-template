@@ -195,7 +195,7 @@ function SearchExplorerContent({
         onSubmit={handleSubmit}
         role="search"
       >
-        <div className="flex h-[57px] items-center gap-2 border-b border-ink pr-4 focus-within:border-b-2">
+        <div className="flex h-[57px] items-center gap-2 border-b border-rule pr-4 focus-within:border-b-2 focus-within:border-ink">
           <SearchIcon
             aria-hidden="true"
             className="size-6 shrink-0 text-ink-muted"
