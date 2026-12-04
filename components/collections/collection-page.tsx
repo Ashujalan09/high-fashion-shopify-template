@@ -17,7 +17,7 @@ import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { Collection, SortValue } from "@/lib/collections/types";
-import { COLLECTION_TABS } from "@/lib/nav";
+import { getCollectionTabs } from "@/lib/nav";
 
 interface CollectionLayoutProps {
   children: ReactNode;
@@ -104,9 +104,10 @@ export function CollectionDetailSkeleton() {
 }
 
 function CollectionTabs({ activeHandle }: { activeHandle: string }) {
+  const tabs = getCollectionTabs(activeHandle);
   return (
     <nav aria-label="Collections" className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      {COLLECTION_TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = tab.href === `/collections/${activeHandle}`;
         return (
           <Link

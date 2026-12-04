@@ -105,20 +105,19 @@ export const SECONDARY_NAV: NavItem[] = [
   { href: "/pages/about-us", label: "Our World" },
 ];
 
-// The PLP category row in PLP - 4 Column, Model (2044:1155).
-export const COLLECTION_TABS: NavLink[] = [
-  { href: "/collections/womenswear", label: "All" },
-  { href: "/collections/bottoms", label: "Pants" },
-  { href: "/collections/skirts", label: "Skirt" },
-  { href: "/collections/shorts", label: "Shorts" },
-  { href: "/collections/dresses", label: "Dress" },
-  { href: "/collections/bralettes", label: "Bralette" },
-  { href: "/collections/bodysuits", label: "Bodysuit" },
-  { href: "/collections/tshirts", label: "T-shirt" },
-  { href: "/collections/racer-backs", label: "Racer Back" },
-  { href: "/collections/tops", label: "Top" },
-  { href: "/collections/shirts", label: "Shirt" },
-];
+// The PLP category row reads the same order as the matching global-menu column.
+const DEFAULT_COLLECTION_TABS: NavLink[] = MAIN_NAV[0]?.columns?.[0]?.links ?? [];
+
+export const COLLECTION_TABS = DEFAULT_COLLECTION_TABS;
+
+export function getCollectionTabs(handle: string): NavLink[] {
+  const href = `/collections/${handle}`;
+  for (const item of MAIN_NAV) {
+    const links = item.columns?.[0]?.links ?? [];
+    if (links.some((link) => link.href === href)) return links;
+  }
+  return DEFAULT_COLLECTION_TABS;
+}
 
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
