@@ -15,7 +15,7 @@ export function BrowseEmpty({ browseAllHref, query }: BrowseEmptyProps) {
   const actions = useCollectionActions();
 
   return (
-    <div className="grid justify-items-center gap-5 px-(--gutter) py-20 text-center">
+    <div className="flex min-h-[calc(100svh-var(--header-total-h))] flex-1 flex-col items-center justify-center gap-5 px-(--gutter) py-20 text-center desktop:min-h-0">
       <p className="type-body">
         {hasFilters
           ? "No clothing matching your filters"
