@@ -45,7 +45,10 @@ export function CollectionLayout({
           <Container>
             <CollectionTabs activeHandle={handle} />
           </Container>
-          <div className="sticky top-(--header-bar-h) z-(--z-mega) mt-6 border-b border-rule bg-paper pb-2">
+          <div
+            className="sticky top-(--header-bar-h) z-(--z-mega) mt-6 border-b border-rule bg-paper pb-2"
+            data-slot="browse-controls"
+          >
             <Container>
               <div className="grid gap-2">
                 <BrowseToolbar
