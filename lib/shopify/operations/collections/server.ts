@@ -37,6 +37,67 @@ const GET_COLLECTIONS_QUERY = gql(
   [COLLECTION_FIELDS_FRAGMENT],
 );
 
+const COLLECTION_PRODUCT_COUNT_QUERY = gql(
+  `#graphql
+  query collectionProductCount($handle: String!, $first: Int!, $after: String, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
+    collection(handle: $handle) {
+      products(first: $first, after: $after) {
+        nodes {
+          id
+        }
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+      }
+    }
+  }
+`,
+);
+
+const COUNT_PAGE_SIZE = 250;
+const COUNT_PAGE_LIMIT = 4;
+
+async function fetchCollectionProductCountPage({
+  after,
+  handle,
+  locale,
+}: {
+  after: string | null;
+  handle: string;
+  locale: CommerceLocale;
+}) {
+  const response = await storefront.request(COLLECTION_PRODUCT_COUNT_QUERY, {
+    locale,
+    variables: { after, first: COUNT_PAGE_SIZE, handle },
+  });
+  assertStorefrontOk(response, "collectionProductCount");
+  return response.data.collection?.products;
+}
+
+// The Storefront collection connection has no total; four pages cover a catalog without an unbounded walk.
+export async function fetchCollectionProductCount({
+  handle,
+  locale = shopConfig.localization,
+}: {
+  handle: string;
+  locale?: CommerceLocale;
+}): Promise<number> {
+  let count = 0;
+  let after: string | null = null;
+
+  for (let page = 0; page < COUNT_PAGE_LIMIT; page += 1) {
+    const products = await fetchCollectionProductCountPage({ after, handle, locale });
+    if (!products) return count;
+
+    count += products.nodes.length;
+    if (!products.pageInfo.hasNextPage || !products.pageInfo.endCursor) return count;
+    after = products.pageInfo.endCursor;
+  }
+
+  return count;
+}
+
 const GET_COLLECTIONS_WITH_FEATURED_IMAGE_QUERY = gql(
   `#graphql
   query getCollectionsWithFeaturedImage($first: Int!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {

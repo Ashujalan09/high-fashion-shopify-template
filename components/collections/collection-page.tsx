@@ -16,6 +16,7 @@ import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
+import { getCollectionProductCounts } from "@/lib/collections/server";
 import type { Collection, SortValue } from "@/lib/collections/types";
 import { getCollectionTabs } from "@/lib/nav";
 
@@ -103,20 +104,28 @@ export function CollectionDetailSkeleton() {
   );
 }
 
-function CollectionTabs({ activeHandle }: { activeHandle: string }) {
+async function CollectionTabs({ activeHandle }: { activeHandle: string }) {
   const tabs = getCollectionTabs(activeHandle);
+  const counts = await getCollectionProductCounts(
+    tabs.map((tab) => tab.href.slice("/collections/".length)),
+  );
+  const activeHref = `/collections/${activeHandle}`;
+
   return (
     <nav
       aria-label="Collections"
       className="flex flex-nowrap items-center gap-x-6 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {tabs.map((tab) => {
-        const active = tab.href === `/collections/${activeHandle}`;
+        const handle = tab.href.slice("/collections/".length);
+        const count = counts[handle];
+        const active = tab.href === activeHref;
+        if (count === 0 && !active) return null;
         return (
           <Link
             aria-current={active ? "page" : undefined}
             className={cn(
-              "type-caption focus-ring flex min-h-9 min-w-9 shrink-0 items-center justify-center transition-colors",
+              "type-caption focus-ring flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 transition-colors",
               active
                 ? "text-ink-strong underline decoration-1 underline-offset-4"
                 : "text-ink-muted hover:text-ink",
@@ -124,7 +133,13 @@ function CollectionTabs({ activeHandle }: { activeHandle: string }) {
             href={tab.href}
             key={tab.href}
           >
-            {tab.label}
+            <span>{tab.label}</span>
+            {count !== null && count !== undefined ? (
+              <span className="type-label tabular-nums text-ink-muted">
+                {count}
+                <span className="sr-only"> products</span>
+              </span>
+            ) : null}
           </Link>
         );
       })}

@@ -15,6 +15,7 @@ import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import { getNumericShopifyId } from "@/lib/shopify/id/server";
 import {
   fetchCollection,
+  fetchCollectionProductCount,
   fetchCollections,
   fetchCollectionsListing,
 } from "@/lib/shopify/operations/collections/server";
@@ -77,6 +78,25 @@ export async function getCollectionsListing(
     ),
   );
   return collections;
+}
+
+export async function getCollectionProductCounts(
+  handles: string[],
+): Promise<Record<string, number | null>> {
+  "use cache: remote";
+  cacheLife("max");
+  cacheTag("collections", "products-index", ...handles.map((handle) => `collection-${handle}`));
+
+  const entries = await Promise.all(
+    handles.map(async (handle) => {
+      try {
+        return [handle, await fetchCollectionProductCount({ handle })] as const;
+      } catch {
+        return [handle, null] as const;
+      }
+    }),
+  );
+  return Object.fromEntries(entries);
 }
 
 export async function readBrowseState(
