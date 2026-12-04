@@ -4,6 +4,8 @@ Branch: `fix/global-navigation-design-system`, based on `origin/main` at
 `6774a96`. The upstream search-trigger refactor was already present, so this branch builds on it
 instead of replacing it.
 
+PR: [#23](https://github.com/NachiketKandari/high-fashion-shopify-template/pull/23).
+
 Side-by-side view: [`docs/bugfix-screenshots/global-navigation/compare.html`](./bugfix-screenshots/global-navigation/compare.html)
 
 ## Decision log
