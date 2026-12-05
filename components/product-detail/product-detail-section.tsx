@@ -118,7 +118,7 @@ function ProductInfoArea({
   const hasOptions = options.some((option) => option.values.length > 1);
   return (
     <div className="px-(--gutter) pt-(--gutter) pb-10 desktop:sticky desktop:top-(--header-bar-h) desktop:max-h-[calc(100svh-var(--header-bar-h))] desktop:self-start desktop:overflow-y-auto desktop:px-20 desktop:pt-[calc(140px-var(--header-bar-h))] desktop:pb-[140px]">
-      <div className="mx-auto grid w-full max-w-[432px] gap-10">
+      <div className="mx-auto grid w-full max-w-[432px] gap-6 desktop:gap-8">
         <div className="grid gap-3" data-slot="product-info-header">
           <div className="flex items-start justify-between gap-4">
             <h1 className="type-h2 min-w-0 text-ink desktop:type-display">{product.title}</h1>
@@ -226,7 +226,7 @@ function ProductInfoContent({
 
   return (
     <ProductForm product={formProduct}>
-      <div className="grid gap-10">
+      <div className="grid gap-6 desktop:gap-8">
         {!product.hasUniformPricing ? (
           <div className="grid gap-1" data-slot="product-info-price">
             {priceSlot ?? <ProductFormPrice fallbackVariant={fallbackVariant} />}
@@ -278,7 +278,7 @@ function ProductInfoFallback({
   showLabel: boolean;
 }) {
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-6 desktop:gap-8">
       {!product.hasUniformPricing ? <div className="h-7" aria-hidden /> : null}
       {hasOptions ? (
         <ProductInfoOptions
@@ -397,7 +397,7 @@ export function ProductDetailSkeleton() {
         </div>
       </div>
       <div className="px-(--gutter) pt-(--gutter) pb-10 desktop:sticky desktop:top-(--header-bar-h) desktop:px-20 desktop:pb-[140px] desktop:pt-[calc(140px-var(--header-bar-h))]">
-        <div className="mx-auto grid w-full max-w-[432px] gap-10">
+        <div className="mx-auto grid w-full max-w-[432px] gap-6 desktop:gap-8">
           <div className="grid gap-3">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-24" />

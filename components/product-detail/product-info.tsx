@@ -41,7 +41,7 @@ function ProductInfoOptions({
   const otherOptions = renderable.filter((opt) => !isColorOption(opt) && !isSingleValueOption(opt));
   return (
     <div data-slot="product-info-options" className={className} {...props}>
-      <div className={cn("grid", compact ? "gap-2.5" : "gap-10")}>
+      <div className={cn("grid", compact ? "gap-2.5" : "gap-6 desktop:gap-8")}>
         {singleValueOptions.map((option) => (
           <p key={option.name} className="type-h4 text-ink-muted">
             {option.name}: <span className="text-ink">{option.values[0]?.name}</span>
