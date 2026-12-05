@@ -12,10 +12,10 @@ import { summarizeText } from "@/lib/content";
 
 export const PRODUCTS_PER_PAGE = 40;
 
-// The gender hubs use the navigation's singular labels instead of the merchandising titles.
+// The gender hubs use the standard Women/Men labels instead of the merchandising titles.
 const COLLECTION_TITLE_OVERRIDES: Record<string, string> = {
-  menswear: "Man",
-  womenswear: "Woman",
+  menswear: "Men",
+  womenswear: "Women",
 };
 
 export function collectionDisplayTitle(handle: string, title: string): string {

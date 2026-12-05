@@ -30,10 +30,10 @@ export interface FooterColumn {
 export const MAIN_NAV: NavItem[] = [
   {
     href: "/collections/womenswear",
-    label: "Woman",
+    label: "Women",
     columns: [
       {
-        title: "Shop Woman",
+        title: "Shop Women",
         links: [
           { href: "/collections/womenswear", label: "All" },
           { href: "/collections/bralettes", label: "Bralette" },
@@ -69,10 +69,10 @@ export const MAIN_NAV: NavItem[] = [
   },
   {
     href: "/collections/menswear",
-    label: "Man",
+    label: "Men",
     columns: [
       {
-        title: "Shop Man",
+        title: "Shop Men",
         links: [
           { href: "/collections/menswear", label: "All" },
           { href: "/collections/jackets", label: "Jacket" },
