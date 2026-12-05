@@ -254,6 +254,7 @@ function ProductInfoContent({
               price: selectedVariant?.price ?? product.priceRange.minVariantPrice,
               title: product.title,
             }}
+            quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
             sizeOption={
               sizeOption
                 ? {

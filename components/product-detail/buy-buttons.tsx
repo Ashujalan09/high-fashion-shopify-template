@@ -51,6 +51,8 @@ export function BuyButtons({
   const formId = useId();
   const { plans, selectedPlan } = getProductPurchaseOptions(selectedVariant, purchaseOption);
   const missingRequiredPlan = Boolean(selectedVariant?.requiresSellingPlan && !selectedPlan);
+  const maxQuantity = Math.max(1, Math.min(99, selectedVariant?.quantityAvailable ?? 99));
+  const currentQuantity = Math.min(quantity, maxQuantity);
   const { openOverlay } = useCartDrawer();
 
   useEffect(() => {
@@ -111,7 +113,7 @@ export function BuyButtons({
   // Keep href while buying: removing it during the click cancels the anchor's navigation.
   const buyNowUrl = getShopPayButtonUrl({
     disabled: isSelectionUnresolved || isOutOfStock || requiresBundleConfiguration || pending,
-    variants: [{ id: selectedVariant.id, quantity }],
+    variants: [{ id: selectedVariant.id, quantity: currentQuantity }],
   });
   const getButtonText = () => {
     if (pending) return "Adding to cart…";
@@ -167,10 +169,10 @@ export function BuyButtons({
         />
         <input type="hidden" name="sellingPlanId" value={selectedPlan?.sellingPlan.id ?? ""} />
         <input type="hidden" {...register("merchandiseId", {})} />
-        <input type="hidden" {...register("quantity", { value: quantity })} />
+        <input type="hidden" {...register("quantity", { value: currentQuantity })} />
         {quantityPicker ? (
           <div className="flex items-center justify-between gap-4">
-            <span className="type-control text-ink">quantity</span>
+            <span className="type-control text-ink">Quantity</span>
             <div
               aria-label="Item quantity"
               className="grid h-10 w-30 shrink-0 grid-cols-[2.5rem_2rem_2.5rem] border border-rule"
@@ -180,8 +182,8 @@ export function BuyButtons({
                 type="button"
                 aria-label="Decrease quantity"
                 className="focus-ring flex h-10 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={quantity === 1}
-                onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
+                disabled={currentQuantity === 1}
+                onClick={() => setQuantity(Math.max(1, currentQuantity - 1))}
               >
                 <MinusIcon className="size-3 shrink-0" />
               </button>
@@ -190,14 +192,18 @@ export function BuyButtons({
                 className="type-control flex h-10 items-center justify-center tabular-nums"
                 role="status"
               >
-                {quantity}
+                {currentQuantity}
               </span>
               <button
                 type="button"
-                aria-label="Increase quantity"
+                aria-label={
+                  currentQuantity >= maxQuantity
+                    ? `Only ${maxQuantity} available`
+                    : "Increase quantity"
+                }
                 className="focus-ring flex h-10 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={quantity === 99}
-                onClick={() => setQuantity((currentQuantity) => Math.min(99, currentQuantity + 1))}
+                disabled={currentQuantity >= maxQuantity}
+                onClick={() => setQuantity(Math.min(maxQuantity, currentQuantity + 1))}
               >
                 <PlusIcon className="size-3 shrink-0" />
               </button>
