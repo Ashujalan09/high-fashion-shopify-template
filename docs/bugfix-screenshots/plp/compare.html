@@ -1,401 +1,699 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PLP audit — deployed vs branch</title>
-<style>
-  :root { color: #353535; background: #fff; font-family: ui-sans-serif, system-ui, sans-serif; }
-  body { margin: 0 auto; max-width: 1500px; padding: 32px 24px 80px; }
-  h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px; }
-  h2 { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
-  p { max-width: 900px; line-height: 1.5; }
-  a { color: #353535; }
-  nav { border-top: 1px solid #dcdcdc; border-bottom: 1px solid #dcdcdc; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 24px 0 32px; padding: 12px 0; }
-  nav a { font-size: 13px; text-decoration: none; }
-  section { border-top: 1px solid #dcdcdc; padding: 28px 0; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
-  figure { margin: 0; }
-  img { border: 1px solid #dcdcdc; display: block; max-height: 720px; max-width: 100%; object-fit: contain; width: 100%; }
-  figcaption { font-size: 12px; letter-spacing: 0.04em; margin-top: 6px; text-transform: uppercase; }
-  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
-</style>
-</head>
-<body>
-<h1>PLP audit — deployed vs branch</h1>
-<p>Left: production <code>high-fashion-shopify-template.vercel.app</code>. Right: branch <code>fix/plp-audit-findings</code> served from the local/ngrok build. Consent chrome was removed for clarity.</p>
-<nav><a href="#ux006">UX006</a> <a href="#ux008">UX008</a> <a href="#ux009">UX009</a> <a href="#ux010">UX010</a> <a href="#ux011">UX011</a> <a href="#ux012">UX012</a> <a href="#ux013">UX013</a> <a href="#ux019">UX019</a> <a href="#ux020">UX020</a> <a href="#ux021">UX021</a> <a href="#ux022">UX022</a> <a href="#ux023">UX023</a> <a href="#ux024">UX024</a> <a href="#ux030">UX030</a> <a href="#ux036">UX036</a> <a href="#ux037">UX037</a> <a href="#ux039">UX039</a> <a href="#ux040">UX040</a> <a href="#ux041">UX041</a> <a href="#ux042">UX042</a> <a href="#ux043">UX043</a> <a href="#ux064">UX064</a></nav>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PLP audit — deployed vs branch</title>
+    <style>
+      :root {
+        color: #353535;
+        background: #fff;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1500px;
+        padding: 32px 24px 80px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 6px;
+      }
+      p {
+        max-width: 900px;
+        line-height: 1.5;
+      }
+      a {
+        color: #353535;
+      }
+      nav {
+        border-top: 1px solid #dcdcdc;
+        border-bottom: 1px solid #dcdcdc;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: 24px 0 32px;
+        padding: 12px 0;
+      }
+      nav a {
+        font-size: 13px;
+        text-decoration: none;
+      }
+      section {
+        border-top: 1px solid #dcdcdc;
+        padding: 28px 0;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin: 18px 0;
+      }
+      figure {
+        margin: 0;
+      }
+      img {
+        border: 1px solid #dcdcdc;
+        display: block;
+        max-height: 720px;
+        max-width: 100%;
+        object-fit: contain;
+        width: 100%;
+      }
+      figcaption {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        margin-top: 6px;
+        text-transform: uppercase;
+      }
+      @media (max-width: 760px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>PLP audit — deployed vs branch</h1>
+    <p>
+      Left: production <code>high-fashion-shopify-template.vercel.app</code>. Right: branch
+      <code>fix/plp-audit-findings</code> served from the local/ngrok build. Consent chrome was
+      removed for clarity.
+    </p>
+    <nav>
+      <a href="#ux006">UX006</a> <a href="#ux008">UX008</a> <a href="#ux009">UX009</a>
+      <a href="#ux010">UX010</a> <a href="#ux011">UX011</a> <a href="#ux012">UX012</a>
+      <a href="#ux013">UX013</a> <a href="#ux019">UX019</a> <a href="#ux020">UX020</a>
+      <a href="#ux021">UX021</a> <a href="#ux022">UX022</a> <a href="#ux023">UX023</a>
+      <a href="#ux024">UX024</a> <a href="#ux030">UX030</a> <a href="#ux036">UX036</a>
+      <a href="#ux037">UX037</a> <a href="#ux039">UX039</a> <a href="#ux040">UX040</a>
+      <a href="#ux041">UX041</a> <a href="#ux042">UX042</a> <a href="#ux043">UX043</a>
+      <a href="#ux064">UX064</a>
+    </nav>
 
-  <section id="ux006">
-    <h2>UX006 — Grid view toggle spacing and active contrast</h2>
-    <p>The pair reads 8px apart, and the selected density now has a filled, ringed 36px control.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Grid view toggle spacing and active contrast — toolbar" loading="lazy" src="deployed/ux006-toolbar-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Grid view toggle spacing and active contrast — toolbar" loading="lazy" src="ux006-toolbar-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux006">
+      <h2>UX006 — Grid view toggle spacing and active contrast</h2>
+      <p>
+        The pair reads 8px apart, and the selected density now has a filled, ringed 36px control.
+      </p>
 
-  <section id="ux008">
-    <h2>UX008 — Category tab layout shift</h2>
-    <p>Measured: deployed Bralettes grows 4.9px when active and shifts Shirts 4.9px; branch delta is 0px.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Category tab layout shift — All active" loading="lazy" src="deployed/ux008-036-tabs-all-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Category tab layout shift — All active" loading="lazy" src="ux008-036-tabs-all-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Category tab layout shift — Bralettes active" loading="lazy" src="deployed/ux008-tabs-bralettes-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Category tab layout shift — Bralettes active" loading="lazy" src="ux008-tabs-bralettes-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Grid view toggle spacing and active contrast — toolbar"
+            loading="lazy"
+            src="deployed/ux006-toolbar-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Grid view toggle spacing and active contrast — toolbar"
+            loading="lazy"
+            src="ux006-toolbar-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux009">
-    <h2>UX009 — Empty categories visible</h2>
-    <p>Tabs with no published products are removed; the current tab stays even when empty.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Empty categories visible — tab row" loading="lazy" src="deployed/ux008-036-tabs-all-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Empty categories visible — tab row" loading="lazy" src="ux008-036-tabs-all-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux008">
+      <h2>UX008 — Category tab layout shift</h2>
+      <p>
+        Measured: deployed Bralettes grows 4.9px when active and shifts Shirts 4.9px; branch delta
+        is 0px.
+      </p>
 
-  <section id="ux010">
-    <h2>UX010 — Weak filter active affordance</h2>
-    <p>The Filter CTA is filled and carries its count when filters are active.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Weak filter active affordance — active filter" loading="lazy" src="deployed/ux010-filter-active-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Weak filter active affordance — active filter" loading="lazy" src="ux010-filter-active-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Category tab layout shift — All active"
+            loading="lazy"
+            src="deployed/ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Category tab layout shift — All active"
+            loading="lazy"
+            src="ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Category tab layout shift — Bralettes active"
+            loading="lazy"
+            src="deployed/ux008-tabs-bralettes-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Category tab layout shift — Bralettes active"
+            loading="lazy"
+            src="ux008-tabs-bralettes-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux011">
-    <h2>UX011 — Low-visibility save icon</h2>
-    <p>The save control now has a paper plate and rule, so it reads on white photography.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Low-visibility save icon — card" loading="lazy" src="deployed/ux011-021-041-card-save-colour-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Low-visibility save icon — card" loading="lazy" src="ux011-021-041-card-save-colour-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux009">
+      <h2>UX009 — Empty categories visible</h2>
+      <p>Tabs with no published products are removed; the current tab stays even when empty.</p>
 
-  <section id="ux012">
-    <h2>UX012 — Mobile category tab wrapping</h2>
-    <p>Measured: deployed tabs are 124px tall across three rows; branch is one 36px row with 745px of scroll inside a 358px box.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Mobile category tab wrapping — mobile tabs" loading="lazy" src="deployed/ux012-tabs-mobile-390.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Mobile category tab wrapping — mobile tabs" loading="lazy" src="ux012-tabs-mobile-390.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Empty categories visible — tab row"
+            loading="lazy"
+            src="deployed/ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Empty categories visible — tab row"
+            loading="lazy"
+            src="ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux013">
-    <h2>UX013 — Mobile empty state footer displacement</h2>
-    <p>The empty state fills the mobile viewport and keeps the footer below the fold.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Mobile empty state footer displacement — empty listing" loading="lazy" src="deployed/ux013-empty-390.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Mobile empty state footer displacement — empty listing" loading="lazy" src="ux013-empty-390.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux010">
+      <h2>UX010 — Weak filter active affordance</h2>
+      <p>The Filter CTA is filled and carries its count when filters are active.</p>
 
-  <section id="ux019">
-    <h2>UX019 — Missing hover on layout controls</h2>
-    <p>Density and view controls now show a surface hover; the selected density keeps its fill.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Missing hover on layout controls — toolbar hover" loading="lazy" src="deployed/ux019-toolbar-hover-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Missing hover on layout controls — toolbar hover" loading="lazy" src="ux019-toolbar-hover-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Weak filter active affordance — active filter"
+            loading="lazy"
+            src="deployed/ux010-filter-active-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Weak filter active affordance — active filter"
+            loading="lazy"
+            src="ux010-filter-active-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux020">
-    <h2>UX020 — Missing hover on filter options</h2>
-    <p>Filter rows use a surface hover and a visible focus ring instead of a faint opacity change.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Missing hover on filter options — filter option hover" loading="lazy" src="deployed/ux020-filter-option-hover-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Missing hover on filter options — filter option hover" loading="lazy" src="ux020-filter-option-hover-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux011">
+      <h2>UX011 — Low-visibility save icon</h2>
+      <p>The save control now has a paper plate and rule, so it reads on white photography.</p>
 
-  <section id="ux021">
-    <h2>UX021 — Missing colour options on cards</h2>
-    <p>Colour dots come from Shopify option values and their swatches; up to four are shown with a +N remainder.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Missing colour options on cards — card" loading="lazy" src="deployed/ux011-021-041-card-save-colour-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Missing colour options on cards — card" loading="lazy" src="ux011-021-041-card-save-colour-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Low-visibility save icon — card"
+            loading="lazy"
+            src="deployed/ux011-021-041-card-save-colour-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Low-visibility save icon — card"
+            loading="lazy"
+            src="ux011-021-041-card-save-colour-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux022">
-    <h2>UX022 — Missing colour filter</h2>
-    <p>The sheet still shows only Availability and Price on this store. Colour must be enabled in Shopify Search & Discovery; the branch is ready to render it with labels and counts.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Missing colour filter — filter sheet" loading="lazy" src="deployed/ux022-filter-sheet-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Missing colour filter — filter sheet" loading="lazy" src="ux022-filter-sheet-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux012">
+      <h2>UX012 — Mobile category tab wrapping</h2>
+      <p>
+        Measured: deployed tabs are 124px tall across three rows; branch is one 36px row with 745px
+        of scroll inside a 358px box.
+      </p>
 
-  <section id="ux023">
-    <h2>UX023 — Incomplete size visibility</h2>
-    <p>Every size renders in the hover strip; the strip scrolls horizontally if a product has more than fits.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Incomplete size visibility — card hover" loading="lazy" src="deployed/ux023-043-card-sizes-hover-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Incomplete size visibility — card hover" loading="lazy" src="ux023-043-card-sizes-hover-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Mobile category tab wrapping — mobile tabs"
+            loading="lazy"
+            src="deployed/ux012-tabs-mobile-390.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Mobile category tab wrapping — mobile tabs"
+            loading="lazy"
+            src="ux012-tabs-mobile-390.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux024">
-    <h2>UX024 — Category order differs from the menu</h2>
-    <p>The PLP reads the matching global-menu column. The men's listing now shows men's categories, not the women's row.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Category order differs from the menu — tab row" loading="lazy" src="deployed/ux024-tabs-order-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Category order differs from the menu — tab row" loading="lazy" src="ux024-tabs-order-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux013">
+      <h2>UX013 — Mobile empty state footer displacement</h2>
+      <p>The empty state fills the mobile viewport and keeps the footer below the fold.</p>
 
-  <section id="ux030">
-    <h2>UX030 — Missing product count on tabs</h2>
-    <p>Every tab carries its published product count.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Missing product count on tabs — tab row" loading="lazy" src="deployed/ux008-036-tabs-all-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Missing product count on tabs — tab row" loading="lazy" src="ux008-036-tabs-all-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Mobile empty state footer displacement — empty listing"
+            loading="lazy"
+            src="deployed/ux013-empty-390.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Mobile empty state footer displacement — empty listing"
+            loading="lazy"
+            src="ux013-empty-390.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux036">
-    <h2>UX036 — Weak active tab signal</h2>
-    <p>The active tab is ink-strong and underlined; inactive tabs are muted.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Weak active tab signal — tab row" loading="lazy" src="deployed/ux008-036-tabs-all-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Weak active tab signal — tab row" loading="lazy" src="ux008-036-tabs-all-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux019">
+      <h2>UX019 — Missing hover on layout controls</h2>
+      <p>
+        Density and view controls now show a surface hover; the selected density keeps its fill.
+      </p>
 
-  <section id="ux037">
-    <h2>UX037 — Excess vertical gap above the grid</h2>
-    <p>Measured: toolbar bottom to first card top is 64px on production and 25px on the branch.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Excess vertical gap above the grid — controls and first row" loading="lazy" src="deployed/ux037-controls-grid-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Excess vertical gap above the grid — controls and first row" loading="lazy" src="ux037-controls-grid-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Missing hover on layout controls — toolbar hover"
+            loading="lazy"
+            src="deployed/ux019-toolbar-hover-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Missing hover on layout controls — toolbar hover"
+            loading="lazy"
+            src="ux019-toolbar-hover-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux039">
-    <h2>UX039 — Missing status badges</h2>
-    <p>One badge per card, priority Sold out > Sale > Low stock > New. The current catalogue has no product-level sold-out or marked-down product.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Missing status badges — Low stock" loading="lazy" src="deployed/ux039-badge-low-stock-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Missing status badges — Low stock" loading="lazy" src="ux039-badge-low-stock-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Missing status badges — New" loading="lazy" src="deployed/ux039-badge-new-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Missing status badges — New" loading="lazy" src="ux039-badge-new-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux020">
+      <h2>UX020 — Missing hover on filter options</h2>
+      <p>
+        Filter rows use a surface hover and a visible focus ring instead of a faint opacity change.
+      </p>
 
-  <section id="ux040">
-    <h2>UX040 — Truncated mobile product names</h2>
-    <p>Mobile names wrap to two lines; tablet and desktop stay on one line.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Truncated mobile product names — mobile card" loading="lazy" src="deployed/ux040-name-wrap-390.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Truncated mobile product names — mobile card" loading="lazy" src="ux040-name-wrap-390.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Missing hover on filter options — filter option hover"
+            loading="lazy"
+            src="deployed/ux020-filter-option-hover-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Missing hover on filter options — filter option hover"
+            loading="lazy"
+            src="ux020-filter-option-hover-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux041">
-    <h2>UX041 — Save icon outside the photo</h2>
-    <p>The save plate sits at the bottom-left of the photo and rises above the size strip.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Save icon outside the photo — card" loading="lazy" src="deployed/ux011-021-041-card-save-colour-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Save icon outside the photo — card" loading="lazy" src="ux011-021-041-card-save-colour-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux021">
+      <h2>UX021 — Missing colour options on cards</h2>
+      <p>
+        Colour dots come from Shopify option values and their swatches; up to four are shown with a
+        +N remainder.
+      </p>
 
-  <section id="ux042">
-    <h2>UX042 — Non-sticky filter and sort bar</h2>
-    <p>Measured: after scrolling 700px, the toolbar top is 74px (below the header) on the branch and the toolbar has scrolled away on production.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Non-sticky filter and sort bar — after scroll" loading="lazy" src="deployed/ux042-sticky-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Non-sticky filter and sort bar — after scroll" loading="lazy" src="ux042-sticky-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Missing colour options on cards — card"
+            loading="lazy"
+            src="deployed/ux011-021-041-card-save-colour-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Missing colour options on cards — card"
+            loading="lazy"
+            src="ux011-021-041-card-save-colour-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section id="ux043">
-    <h2>UX043 — Unavailable sizes not struck through</h2>
-    <p>Unavailable sizes are muted, disabled and struck through.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Unavailable sizes not struck through — card hover" loading="lazy" src="deployed/ux023-043-card-sizes-hover-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Unavailable sizes not struck through — card hover" loading="lazy" src="ux023-043-card-sizes-hover-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section id="ux022">
+      <h2>UX022 — Missing colour filter</h2>
+      <p>
+        The sheet still shows only Availability and Price on this store. Colour must be enabled in
+        Shopify Search & Discovery; the branch is ready to render it with labels and counts.
+      </p>
 
-  <section id="ux064">
-    <h2>UX064 — Men's catalogue showing women's photos</h2>
-    <p>The images are Shopify product media, not a repo mapping. See PLP-DECISIONS.md for the exact products and collections that need Admin correction.</p>
-    
-    <div class="pair">
-      <figure>
-        <img alt="Deployed: Men's catalogue showing women's photos — men's listing" loading="lazy" src="deployed/ux064-men-1440.png" />
-        <figcaption>Deployed</figcaption>
-      </figure>
-      <figure>
-        <img alt="Branch: Men's catalogue showing women's photos — men's listing" loading="lazy" src="ux064-men-1440.png" />
-        <figcaption>Branch</figcaption>
-      </figure>
-    </div>
-  </section>
-</body>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Missing colour filter — filter sheet"
+            loading="lazy"
+            src="deployed/ux022-filter-sheet-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Missing colour filter — filter sheet"
+            loading="lazy"
+            src="ux022-filter-sheet-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux023">
+      <h2>UX023 — Incomplete size visibility</h2>
+      <p>
+        Every size renders in the hover strip; the strip scrolls horizontally if a product has more
+        than fits.
+      </p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Incomplete size visibility — card hover"
+            loading="lazy"
+            src="deployed/ux023-043-card-sizes-hover-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Incomplete size visibility — card hover"
+            loading="lazy"
+            src="ux023-043-card-sizes-hover-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux024">
+      <h2>UX024 — Category order differs from the menu</h2>
+      <p>
+        The PLP reads the matching global-menu column. The men's listing now shows men's categories,
+        not the women's row.
+      </p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Category order differs from the menu — tab row"
+            loading="lazy"
+            src="deployed/ux024-tabs-order-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Category order differs from the menu — tab row"
+            loading="lazy"
+            src="ux024-tabs-order-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux030">
+      <h2>UX030 — Missing product count on tabs</h2>
+      <p>Every tab carries its published product count.</p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Missing product count on tabs — tab row"
+            loading="lazy"
+            src="deployed/ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Missing product count on tabs — tab row"
+            loading="lazy"
+            src="ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux036">
+      <h2>UX036 — Weak active tab signal</h2>
+      <p>The active tab is ink-strong and underlined; inactive tabs are muted.</p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Weak active tab signal — tab row"
+            loading="lazy"
+            src="deployed/ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Weak active tab signal — tab row"
+            loading="lazy"
+            src="ux008-036-tabs-all-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux037">
+      <h2>UX037 — Excess vertical gap above the grid</h2>
+      <p>
+        Measured: toolbar bottom to first card top is 64px on production and 25px on the branch.
+      </p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Excess vertical gap above the grid — controls and first row"
+            loading="lazy"
+            src="deployed/ux037-controls-grid-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Excess vertical gap above the grid — controls and first row"
+            loading="lazy"
+            src="ux037-controls-grid-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux039">
+      <h2>UX039 — Missing status badges</h2>
+      <p>
+        One badge per card, priority Sold out > Sale > Low stock > New. The current catalogue has no
+        product-level sold-out or marked-down product.
+      </p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Missing status badges — Low stock"
+            loading="lazy"
+            src="deployed/ux039-badge-low-stock-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Missing status badges — Low stock"
+            loading="lazy"
+            src="ux039-badge-low-stock-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Missing status badges — New"
+            loading="lazy"
+            src="deployed/ux039-badge-new-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Missing status badges — New"
+            loading="lazy"
+            src="ux039-badge-new-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux040">
+      <h2>UX040 — Truncated mobile product names</h2>
+      <p>Mobile names wrap to two lines; tablet and desktop stay on one line.</p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Truncated mobile product names — mobile card"
+            loading="lazy"
+            src="deployed/ux040-name-wrap-390.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Truncated mobile product names — mobile card"
+            loading="lazy"
+            src="ux040-name-wrap-390.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux041">
+      <h2>UX041 — Save icon outside the photo</h2>
+      <p>The save plate sits at the bottom-left of the photo and rises above the size strip.</p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Save icon outside the photo — card"
+            loading="lazy"
+            src="deployed/ux011-021-041-card-save-colour-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Save icon outside the photo — card"
+            loading="lazy"
+            src="ux011-021-041-card-save-colour-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux042">
+      <h2>UX042 — Non-sticky filter and sort bar</h2>
+      <p>
+        Measured: after scrolling 700px, the toolbar top is 74px (below the header) on the branch
+        and the toolbar has scrolled away on production.
+      </p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Non-sticky filter and sort bar — after scroll"
+            loading="lazy"
+            src="deployed/ux042-sticky-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Non-sticky filter and sort bar — after scroll"
+            loading="lazy"
+            src="ux042-sticky-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux043">
+      <h2>UX043 — Unavailable sizes not struck through</h2>
+      <p>Unavailable sizes are muted, disabled and struck through.</p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Unavailable sizes not struck through — card hover"
+            loading="lazy"
+            src="deployed/ux023-043-card-sizes-hover-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Unavailable sizes not struck through — card hover"
+            loading="lazy"
+            src="ux023-043-card-sizes-hover-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ux064">
+      <h2>UX064 — Men's catalogue showing women's photos</h2>
+      <p>
+        The images are Shopify product media, not a repo mapping. See PLP-DECISIONS.md for the exact
+        products and collections that need Admin correction.
+      </p>
+
+      <div class="pair">
+        <figure>
+          <img
+            alt="Deployed: Men's catalogue showing women's photos — men's listing"
+            loading="lazy"
+            src="deployed/ux064-men-1440.png"
+          />
+          <figcaption>Deployed</figcaption>
+        </figure>
+        <figure>
+          <img
+            alt="Branch: Men's catalogue showing women's photos — men's listing"
+            loading="lazy"
+            src="ux064-men-1440.png"
+          />
+          <figcaption>Branch</figcaption>
+        </figure>
+      </div>
+    </section>
+  </body>
 </html>
