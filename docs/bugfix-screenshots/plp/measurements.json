@@ -1,0 +1,123 @@
+{
+  "deployed": {
+    "activeTabWidths": {
+      "all": {
+        "left": 24,
+        "width": 36
+      },
+      "bralettes": {
+        "left": 330.734375,
+        "width": 62.75
+      },
+      "shirts": {
+        "left": 735.515625,
+        "width": 37.234375
+      }
+    },
+    "desktop": {
+      "activeTab": "All",
+      "activeTabBackground": "rgba(0, 0, 0, 0)",
+      "activeTabDecoration": "none",
+      "activeTabWeight": "700",
+      "densityActiveBackground": "rgba(0, 0, 0, 0)",
+      "gridTop": 218,
+      "tabCount": 11,
+      "tabsText": [
+        "All",
+        "Pants",
+        "Skirt",
+        "Shorts",
+        "Dress",
+        "Bralettes",
+        "Bodysuits",
+        "T-shirt",
+        "Racer Backs",
+        "Tops",
+        "Shirts"
+      ],
+      "toolbarBottom": 194,
+      "toolbarGap": 24
+    },
+    "mobileTabs": {
+      "clientWidth": 358,
+      "height": 124,
+      "scrollWidth": 358
+    },
+    "sticky": {
+      "afterScrollToolbarTop": null,
+      "scrollY": 700
+    },
+    "tabJitter": {
+      "activeBralettesWidth": 62.75,
+      "inactiveBralettesWidth": 57.84375,
+      "shirtsLeftActive": 735.515625,
+      "shirtsLeftInactive": 730.609375,
+      "widthDelta": 4.90625
+    },
+    "gapToCard": {
+      "firstCardTop": 258,
+      "toolbarBottom": 194,
+      "gap": 64
+    }
+  },
+  "branch": {
+    "activeTabWidths": {
+      "all": {
+        "left": 24,
+        "width": 36.859375
+      },
+      "bralettes": {
+        "left": 84.859375,
+        "width": 71.140625
+      },
+      "shirts": {
+        "left": 424.359375,
+        "width": 50.5625
+      }
+    },
+    "desktop": {
+      "activeTab": "All30 products",
+      "activeTabBackground": "rgba(0, 0, 0, 0)",
+      "activeTabDecoration": "underline",
+      "activeTabWeight": "400",
+      "densityActiveBackground": "rgb(229, 229, 229)",
+      "gridTop": 219,
+      "tabCount": 10,
+      "tabsText": [
+        "All30 products",
+        "Bralettes4 products",
+        "Bodysuits1 products",
+        "Dress2 products",
+        "Pants5 products",
+        "Shirts5 products",
+        "Skirt3 products",
+        "Shorts2 products",
+        "T-shirt3 products",
+        "Tops3 products"
+      ],
+      "toolbarBottom": 194,
+      "toolbarGap": 25
+    },
+    "mobileTabs": {
+      "clientWidth": 358,
+      "height": 36,
+      "scrollWidth": 745
+    },
+    "sticky": {
+      "afterScrollToolbarTop": 74,
+      "scrollY": 700
+    },
+    "tabJitter": {
+      "activeBralettesWidth": 71.140625,
+      "inactiveBralettesWidth": 71.140625,
+      "shirtsLeftActive": 424.359375,
+      "shirtsLeftInactive": 424.359375,
+      "widthDelta": 0
+    },
+    "gapToCard": {
+      "firstCardTop": 219,
+      "toolbarBottom": 194,
+      "gap": 25
+    }
+  }
+}
