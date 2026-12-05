@@ -2,8 +2,8 @@
 
 Branch: `fix/global-navigation-design-system`, based on `origin/main` `6774a96`.
 
-- **Branch runtime:** local `pnpm dev --port 3111` through
-  `https://pointing-backtrack-maturing.ngrok-free.dev`
+- **Branch runtime:** local `pnpm dev` server; the account/session proof was captured through the
+  whitelisted ngrok tunnel `https://pointing-backtrack-maturing.ngrok-free.dev`
 - **Deployed baseline:** `https://high-fashion-shopify-template.vercel.app`
 - **Side-by-side page:** [`compare.html`](./compare.html)
 - **Decision log:** [`../../GLOBAL-NAV-DECISIONS.md`](../../GLOBAL-NAV-DECISIONS.md)

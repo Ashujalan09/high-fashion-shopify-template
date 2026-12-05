@@ -42,8 +42,8 @@ Side-by-side view: [`docs/bugfix-screenshots/global-navigation/compare.html`](./
   `/collections/all` at 18px; the deployed baseline measures the same 18px link, so it is
   pre-existing PLP scope, not introduced by this branch.
 - Deployed baseline screenshots are from `https://high-fashion-shopify-template.vercel.app`.
-- Branch screenshots are from the local server through the whitelisted ngrok tunnel
-  `https://pointing-backtrack-maturing.ngrok-free.dev`.
+- Branch screenshots are from the local `pnpm dev` server; the account/session proof uses the
+  whitelisted ngrok tunnel `https://pointing-backtrack-maturing.ngrok-free.dev`.
 - The account screenshot uses the real UniPlus session; the logged-out screenshot uses a fresh browser context.
 
 ## Commits
