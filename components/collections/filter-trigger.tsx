@@ -14,7 +14,7 @@ export function FilterTrigger({ className, ...props }: ComponentProps<"button">)
       aria-label={active ? `Filter, ${activeCount} active` : "Filter"}
       className={cn(
         "type-caption focus-ring flex h-9 min-w-9 cursor-pointer items-center justify-center gap-2 px-2 transition-colors",
-        active ? "bg-ink text-inverse" : "bg-transparent text-ink hover:bg-surface",
+        active ? "bg-ink text-inverse" : "bg-transparent text-ink hover:text-ink-strong",
         className,
       )}
       data-active={active}
