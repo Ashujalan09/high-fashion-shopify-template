@@ -8,7 +8,7 @@ const ROW_CLASS =
 
 function RelatedProductsSectionSkeleton({ limit }: { limit: number }) {
   return (
-    <div className="grid gap-2.5 py-10 desktop:gap-5 desktop:py-20">
+    <div className="grid gap-2.5 py-10 desktop:gap-5 desktop:py-20" data-slot="related-products">
       <h2 className="type-meta-semibold px-(--gutter) text-ink">you may also like</h2>
       <div className={ROW_CLASS}>
         {Array.from({ length: limit }, (_, index) => (
@@ -32,13 +32,12 @@ async function Render({
   const related = await productsPromise;
   if (related.length === 0) return null;
   return (
-    <div className="grid gap-2.5 py-10 desktop:gap-5 desktop:py-20">
+    <div className="grid gap-2.5 py-10 desktop:gap-5 desktop:py-20" data-slot="related-products">
       <h2 className="type-meta-semibold px-(--gutter) text-ink">you may also like</h2>
       <div className={ROW_CLASS}>
         {related.slice(0, limit).map((product) => (
           <ProductCard
-            captionLayout="row"
-            className="w-[180.75px] shrink-0 snap-start desktop:w-auto desktop:[&>div:first-child]:mx-auto desktop:[&>div:first-child]:h-[447px] desktop:[&>div:first-child]:w-[250px] desktop:[&>div:last-child]:mt-6 desktop:[&>div:last-child]:flex-col desktop:[&>div:last-child]:items-start desktop:[&>div:last-child]:gap-2 desktop:[&>div:last-child]:py-0 desktop:[&>div:last-child_h3_a]:-my-[9px] [&>div:first-child]:aspect-[2/3]"
+            className="w-[180.75px] shrink-0 snap-start desktop:w-auto desktop:[&>div:first-child]:mx-auto desktop:[&>div:first-child]:h-[447px] desktop:[&>div:first-child]:w-[250px] [&>div:first-child]:aspect-[2/3] [&_h3]:whitespace-normal [&_h3_span]:overflow-visible [&_h3_span]:whitespace-normal"
             imageSizes="(min-width: 1100px) 250px, 181px"
             key={product.id}
             outOfStockText="Out of stock"

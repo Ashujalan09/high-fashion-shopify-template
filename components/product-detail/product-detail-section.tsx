@@ -71,7 +71,10 @@ export function ProductDetailSection({
           { name: product.title, path: `/products/${product.handle}` },
         ]}
       />
-      <div className="grid grid-cols-1 items-start desktop:grid-cols-[minmax(0,800fr)_minmax(0,592fr)] desktop:px-(--gutter)">
+      <div
+        className="grid grid-cols-1 items-start desktop:grid-cols-[minmax(0,800fr)_minmax(0,592fr)] desktop:px-(--gutter)"
+        data-slot="product-detail"
+      >
         <ProductMediaArea product={product} selectedOptions={selectedOptions} />
         <ProductInfoArea product={product} variantPromise={variantPromise} />
       </div>
