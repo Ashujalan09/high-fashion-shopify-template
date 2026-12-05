@@ -2,7 +2,7 @@
 
 Production baseline: `https://high-fashion-shopify-template.vercel.app` on 4 December 2026.
 
-Branch: `fix/plp-audit-findings`, based on `origin/main` at `6774a96`. The branch was served from
+Branch: `fix/plp-audit-findings`, based on `origin/main` at `e5d28de`. The branch was served from
 `http://localhost:3111` and the ngrok host `pointing-backtrack-maturing.ngrok-free.dev`.
 
 Captured at 1440 × 1000 and 390 × 844. The consent banner and the Next.js development indicator were
@@ -44,7 +44,7 @@ Raw values are in [measurements.json](measurements.json).
 - **008:** production's active Bralettes tab is 4.9px wider than inactive and shifts Shirts by 4.9px;
   the branch delta is 0px.
 - **012:** production's mobile tab row is 124px tall across three rows with no scroll; the branch is
-  a 36px row with 745px of content scrolling inside a 358px box.
+  a 36px row with 717px of content scrolling inside a 358px box.
 - **037:** toolbar bottom to first card top is 64px on production and 25px on the branch.
 - **042:** after scrolling 700px, the branch toolbar top is 74px, directly under the 74px header;
   production has no toolbar in the viewport.
