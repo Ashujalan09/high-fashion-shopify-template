@@ -140,7 +140,7 @@ export function ProductCard({
           isCart
             ? "relative mx-auto aspect-[2/3] w-full max-w-[250px] overflow-hidden bg-surface desktop:aspect-[250/447]"
             : isBrowse
-              ? "relative aspect-[3/4] overflow-hidden bg-paper desktop:aspect-[4/5] [[data-card-density=gallery]_&]:aspect-[2/3]"
+              ? "relative aspect-[2/3] overflow-hidden bg-paper"
               : cn(
                   "relative overflow-hidden bg-surface",
                   mediaAspect === "5/9" ? "aspect-[5/9]" : "aspect-[2/3]",

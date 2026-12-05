@@ -273,7 +273,7 @@ function Grid({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string })
   return (
     <Lightbox label={title}>
       <div className="grid grid-cols-2 gap-0">
-        <div className="relative col-span-2 aspect-[800/1432] overflow-hidden">
+        <div className="relative col-span-2 aspect-[2/3] overflow-hidden">
           {hero ? (
             hero.type === "video" ? (
               <MediaVideo item={hero} priority />
@@ -288,7 +288,7 @@ function Grid({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string })
         </div>
         {tiles.map((item, idx) => (
           <GridItem
-            className="aspect-[3/4]"
+            className="aspect-[2/3]"
             item={item}
             title={title}
             idx={idx + 1}

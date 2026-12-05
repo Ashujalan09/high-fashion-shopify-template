@@ -77,7 +77,7 @@ test.describe("storefront contracts", () => {
       size: "12px",
       weight: "400",
     });
-    expect(desktop.mediaRatio).toBeCloseTo(1.25, 2);
+    expect(desktop.mediaRatio).toBeCloseTo(1.5, 2);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/collections/all");

@@ -33,6 +33,8 @@ Screenshots and measurements: [`bugfix-screenshots/plp/`](bugfix-screenshots/plp
 - **One category order.** `COLLECTION_TABS` is now the first `MAIN_NAV` column and `getCollectionTabs`
   picks the column containing the active handle. Global navigation owns the labels in `MAIN_NAV`, so
   the PLP inherits them without a second list.
+- **Media ratio.** PLP cards and the PDP gallery keep the photograph's 2:3 ratio at every breakpoint.
+  The catalogue images are 1600 × 2400, so `object-cover` no longer crops them.
 - **Counts mean published products.** The tab count is what the PLP grid can show, not available
   variants. A collection with only sold-out products stays visible and its cards carry the sold-out
   badge; an empty collection disappears.
