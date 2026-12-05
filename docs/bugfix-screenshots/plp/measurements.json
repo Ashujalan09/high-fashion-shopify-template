@@ -6,12 +6,12 @@
         "width": 36
       },
       "bralettes": {
-        "left": 330.734375,
-        "width": 62.75
+        "left": 330.734,
+        "width": 50.813
       },
       "shirts": {
-        "left": 735.515625,
-        "width": 37.234375
+        "left": 709.938,
+        "width": 36
       }
     },
     "desktop": {
@@ -20,7 +20,7 @@
       "activeTabDecoration": "none",
       "activeTabWeight": "700",
       "densityActiveBackground": "rgba(0, 0, 0, 0)",
-      "gridTop": 218,
+      "gridTop": 258,
       "tabCount": 11,
       "tabsText": [
         "All",
@@ -28,19 +28,19 @@
         "Skirt",
         "Shorts",
         "Dress",
-        "Bralettes",
-        "Bodysuits",
+        "Bralette",
+        "Bodysuit",
         "T-shirt",
-        "Racer Backs",
-        "Tops",
-        "Shirts"
+        "Racer Back",
+        "Top",
+        "Shirt"
       ],
       "toolbarBottom": 194,
-      "toolbarGap": 24
+      "toolbarGap": 64
     },
     "mobileTabs": {
       "clientWidth": 358,
-      "height": 124,
+      "height": 80,
       "scrollWidth": 358
     },
     "sticky": {
@@ -48,31 +48,31 @@
       "scrollY": 700
     },
     "tabJitter": {
-      "activeBralettesWidth": 62.75,
-      "inactiveBralettesWidth": 57.84375,
-      "shirtsLeftActive": 735.515625,
-      "shirtsLeftInactive": 730.609375,
-      "widthDelta": 4.90625
+      "activeBralettesWidth": 55.313,
+      "inactiveBralettesWidth": 50.813,
+      "shirtsLeftActive": 714.438,
+      "shirtsLeftInactive": 709.938,
+      "widthDelta": 4.5
     },
     "gapToCard": {
       "firstCardTop": 258,
-      "toolbarBottom": 194,
-      "gap": 64
+      "gap": 64,
+      "toolbarBottom": 194
     }
   },
   "branch": {
     "activeTabWidths": {
       "all": {
         "left": 24,
-        "width": 36.859375
+        "width": 36.859
       },
       "bralettes": {
-        "left": 84.859375,
-        "width": 64.109375
+        "left": 84.859,
+        "width": 64.109
       },
       "shirts": {
-        "left": 410.3125,
-        "width": 43.53125
+        "left": 410.313,
+        "width": 43.531
       }
     },
     "desktop": {
@@ -108,16 +108,16 @@
       "scrollY": 700
     },
     "tabJitter": {
-      "activeBralettesWidth": 64.109375,
-      "inactiveBralettesWidth": 64.109375,
-      "shirtsLeftActive": 410.3125,
-      "shirtsLeftInactive": 410.3125,
+      "activeBralettesWidth": 64.109,
+      "inactiveBralettesWidth": 64.109,
+      "shirtsLeftActive": 410.313,
+      "shirtsLeftInactive": 410.313,
       "widthDelta": 0
     },
     "gapToCard": {
       "firstCardTop": 219,
-      "toolbarBottom": 194,
-      "gap": 25
+      "gap": 25,
+      "toolbarBottom": 194
     }
   }
 }

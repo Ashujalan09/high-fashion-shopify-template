@@ -1,6 +1,6 @@
 # PLP audit screenshots
 
-Production baseline: `https://high-fashion-shopify-template.vercel.app` on 4 December 2026.
+Production baseline: `https://high-fashion-shopify-template.vercel.app` on 5 December 2026.
 
 Branch: `fix/plp-audit-findings`, based on `origin/main` at `e5d28de`. The branch was served from
 `http://localhost:3111` and the ngrok host `pointing-backtrack-maturing.ngrok-free.dev`.
@@ -18,7 +18,7 @@ Open [compare.html](compare.html) for the full deployed-left / branch-right set.
 | 008   | Active tab keeps 14/18/400, so labels no longer change width.                | [deployed All](deployed/ux008-036-tabs-all-1440.png) · [branch All](ux008-036-tabs-all-1440.png) · [deployed Bralettes](deployed/ux008-tabs-bralettes-1440.png) · [branch Bralettes](ux008-tabs-bralettes-1440.png) |
 | 009   | Zero-product tabs are removed; the current tab is kept.                      | [deployed](deployed/ux008-036-tabs-all-1440.png) · [branch](ux008-036-tabs-all-1440.png)                                                                                                                            |
 | 010   | Filter CTA fills with ink and shows its count when filters are active.       | [deployed](deployed/ux010-filter-active-1440.png) · [branch](ux010-filter-active-1440.png)                                                                                                                          |
-| 011   | Save control has a paper plate and rule against white photography.           | [deployed](deployed/ux011-021-041-card-save-colour-1440.png) · [branch](ux011-021-041-card-save-colour-1440.png)                                                                                                    |
+| 011   | Save control stays in the caption as the deployed inline bookmark.           | [deployed](deployed/ux011-021-041-card-save-colour-1440.png) · [branch](ux011-021-041-card-save-colour-1440.png)                                                                                                    |
 | 012   | Mobile tabs are one left-aligned scroll row instead of three wrapped rows.   | [deployed](deployed/ux012-tabs-mobile-390.png) · [branch](ux012-tabs-mobile-390.png)                                                                                                                                |
 | 013   | Empty mobile listing fills the viewport and keeps the footer below the fold. | [deployed](deployed/ux013-empty-390.png) · [branch](ux013-empty-390.png)                                                                                                                                            |
 | 019   | Density and view controls show a surface hover; the selected density stays.  | [deployed](deployed/ux019-toolbar-hover-1440.png) · [branch](ux019-toolbar-hover-1440.png)                                                                                                                          |
@@ -32,7 +32,7 @@ Open [compare.html](compare.html) for the full deployed-left / branch-right set.
 | 037   | Toolbar-to-card gap is 25px instead of 64px.                                 | [deployed](deployed/ux037-controls-grid-1440.png) · [branch](ux037-controls-grid-1440.png)                                                                                                                          |
 | 039   | Status badge area with Sold out, Sale, Low stock and New rules.              | [deployed low stock](deployed/ux039-badge-low-stock-1440.png) · [branch low stock](ux039-badge-low-stock-1440.png) · [deployed new](deployed/ux039-badge-new-1440.png) · [branch new](ux039-badge-new-1440.png)     |
 | 040   | Mobile product names wrap to two lines.                                      | [deployed](deployed/ux040-name-wrap-390.png) · [branch](ux040-name-wrap-390.png)                                                                                                                                    |
-| 041   | Save plate sits at the bottom-left inside the photo, above the size strip.   | [deployed](deployed/ux011-021-041-card-save-colour-1440.png) · [branch](ux011-021-041-card-save-colour-1440.png)                                                                                                    |
+| 041   | Save bookmark stays in the caption beside the title.                         | [deployed](deployed/ux011-021-041-card-save-colour-1440.png) · [branch](ux011-021-041-card-save-colour-1440.png)                                                                                                    |
 | 042   | Browse controls stay under the header while the grid scrolls.                | [deployed](deployed/ux042-sticky-1440.png) · [branch](ux042-sticky-1440.png)                                                                                                                                        |
 | 043   | Unavailable sizes are muted, disabled and struck through.                    | [deployed](deployed/ux023-043-card-sizes-hover-1440.png) · [branch](ux023-043-card-sizes-hover-1440.png)                                                                                                            |
 | 064   | Men's listing media and collection membership are Shopify data.              | [deployed](deployed/ux064-men-1440.png) · [branch](ux064-men-1440.png)                                                                                                                                              |
@@ -41,9 +41,9 @@ Open [compare.html](compare.html) for the full deployed-left / branch-right set.
 
 Raw values are in [measurements.json](measurements.json).
 
-- **008:** production's active Bralettes tab is 4.9px wider than inactive and shifts Shirts by 4.9px;
+- **008:** production's active Bralette tab is 4.5px wider than inactive and shifts Shirt by 4.5px;
   the branch delta is 0px.
-- **012:** production's mobile tab row is 124px tall across three rows with no scroll; the branch is
+- **012:** production's mobile tab row is 80px tall across two rows with no scroll; the branch is
   a 36px row with 717px of content scrolling inside a 358px box.
 - **037:** toolbar bottom to first card top is 64px on production and 25px on the branch.
 - **042:** after scrolling 700px, the branch toolbar top is 74px, directly under the 74px header;
