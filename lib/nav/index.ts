@@ -72,7 +72,7 @@ export const MAIN_NAV: NavItem[] = [
     label: "Man",
     columns: [
       {
-        title: "Shop Men",
+        title: "Shop Man",
         links: [
           { href: "/collections/menswear", label: "All" },
           { href: "/collections/jackets", label: "Jacket" },

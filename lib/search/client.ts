@@ -8,6 +8,7 @@ import {
 } from "@shopify/hydrogen/react";
 import { useCallback, useState } from "react";
 
+import { collectionDisplayTitle } from "@/lib/collections";
 import type { PredictiveSearchResult } from "@/lib/search/types";
 import { SHOPIFY_ROUTE_TEMPLATES } from "@/lib/shopify/routing";
 
@@ -55,7 +56,7 @@ export function usePredictiveSearch() {
                     width: collection.image.width,
                   }
                 : null,
-            title: collection.title,
+            title: collectionDisplayTitle(collection.handle, collection.title),
           })),
           products: state.result.items.products.map((product) => ({
             featuredImage: product.featuredImage

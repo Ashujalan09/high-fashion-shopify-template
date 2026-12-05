@@ -15,13 +15,13 @@ const CATEGORY_TILES = [
   {
     href: "/collections/womenswear",
     image: "/reference/design-i/home/collection-denim.jpg",
-    label: "Shop for Women",
+    label: "Shop Woman",
     labelClassName: `${CATEGORY_LABEL_CLASS} from-black/45 via-black/15 to-transparent text-inverse`,
   },
   {
     href: "/collections/menswear",
     image: "/reference/design-i/home/collection-tailoring.jpg",
-    label: "Shop for Men",
+    label: "Shop Man",
     labelClassName: `${CATEGORY_LABEL_CLASS} from-paper/85 via-paper/25 to-transparent text-ink`,
   },
 ];
