@@ -79,6 +79,10 @@ export function ProductDetailSection({
   );
 }
 
+function InclusiveOfTaxes() {
+  return <p className="type-meta text-ink-muted">Inclusive of all taxes</p>;
+}
+
 function ProductMediaArea({
   product,
   selectedOptions,
@@ -121,11 +125,14 @@ function ProductInfoArea({
             <WishlistButton product={product} variant="text" />
           </div>
           {product.hasUniformPricing ? (
-            <ProductPrice
-              amount={product.priceRange.minVariantPrice.amount}
-              currencyCode={product.priceRange.minVariantPrice.currencyCode}
-              compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
-            />
+            <div className="grid gap-1">
+              <ProductPrice
+                amount={product.priceRange.minVariantPrice.amount}
+                currencyCode={product.priceRange.minVariantPrice.currencyCode}
+                compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
+              />
+              <InclusiveOfTaxes />
+            </div>
           ) : null}
         </div>
 
@@ -221,8 +228,9 @@ function ProductInfoContent({
     <ProductForm product={formProduct}>
       <div className="grid gap-10">
         {!product.hasUniformPricing ? (
-          <div data-slot="product-info-price">
+          <div className="grid gap-1" data-slot="product-info-price">
             {priceSlot ?? <ProductFormPrice fallbackVariant={fallbackVariant} />}
+            <InclusiveOfTaxes />
           </div>
         ) : null}
         {hasOptions ? (
