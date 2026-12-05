@@ -233,7 +233,7 @@ function BrowseProductMediaGallery({
     >
       <Link
         aria-hidden="true"
-        className="absolute inset-0 block overflow-hidden"
+        className="focus-none absolute inset-0 block overflow-hidden"
         href={href}
         tabIndex={-1}
       >

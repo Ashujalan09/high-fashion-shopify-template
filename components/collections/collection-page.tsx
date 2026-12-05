@@ -133,14 +133,14 @@ async function CollectionTabs({ activeHandle }: { activeHandle: string }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               "type-caption focus-ring flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 transition-colors",
-              active
-                ? "text-ink-strong underline decoration-1 underline-offset-4"
-                : "text-ink-muted hover:text-ink",
+              active ? "text-ink-strong" : "text-ink-muted hover:text-ink",
             )}
             href={tab.href}
             key={tab.href}
           >
-            <span>{tab.label}</span>
+            <span className={active ? "underline decoration-1 underline-offset-4" : undefined}>
+              {tab.label}
+            </span>
             {count !== null && count !== undefined ? (
               <span className="type-label tabular-nums text-ink-muted">
                 {count}

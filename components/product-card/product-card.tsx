@@ -33,7 +33,7 @@ export interface ProductCardProps {
 export const PRODUCT_TITLE_MARK_CLASS =
   "underline decoration-1 decoration-transparent underline-offset-4 transition-colors duration-(--motion-underline) ease-(--ease-standard) group-has-[:focus-visible]/card:decoration-current group-hover/card:decoration-current focus-visible:decoration-current motion-reduce:transition-none";
 
-export const PRODUCT_TITLE_LINK_CLASS = `focus-ring ${PRODUCT_TITLE_MARK_CLASS}`;
+export const PRODUCT_TITLE_LINK_CLASS = `focus-none ${PRODUCT_TITLE_MARK_CLASS}`;
 
 // `truncate` on the heading cannot reach an atomic inline child, so the label carries its own ellipsis.
 function ProductTitleLink({
@@ -160,7 +160,12 @@ export function ProductCard({
             title={product.title}
           />
         ) : (
-          <Link aria-hidden="true" className="absolute inset-0 block" href={href} tabIndex={-1}>
+          <Link
+            aria-hidden="true"
+            className="focus-none absolute inset-0 block"
+            href={href}
+            tabIndex={-1}
+          >
             {product.featuredImage ? (
               <Image
                 alt={product.featuredImage.altText || product.title}
@@ -200,15 +205,7 @@ export function ProductCard({
 
         {showActions ? (
           <>
-            {isBrowse ? (
-              <WishlistButton
-                className={sizeHrefs.length > 0 ? "bottom-2 tablet:bottom-13" : "bottom-2"}
-                product={product}
-                variant="plate"
-              />
-            ) : (
-              <WishlistButton product={product} />
-            )}
+            {!isBrowse ? <WishlistButton product={product} /> : null}
             {!isBrowse ? (
               <QuickShop
                 handle={product.handle}
@@ -241,13 +238,16 @@ export function ProductCard({
         </div>
       ) : isBrowse ? (
         <div className="grid gap-1 px-6 pt-2 desktop:pt-6">
-          <h3 className="type-caption min-w-0 text-ink">
-            <ProductTitleLink
-              href={href}
-              title={product.title}
-              titleClassName="line-clamp-2 tablet:line-clamp-1"
-            />
-          </h3>
+          <div className="flex min-w-0 items-start justify-between gap-2">
+            <h3 className="type-caption min-w-0 flex-1 text-ink">
+              <ProductTitleLink
+                href={href}
+                title={product.title}
+                titleClassName="line-clamp-2 tablet:line-clamp-1"
+              />
+            </h3>
+            {showActions ? <WishlistButton product={product} variant="inline" /> : null}
+          </div>
           {showPrice ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">
               {product.maxPrice.amount !== product.price.amount ? (

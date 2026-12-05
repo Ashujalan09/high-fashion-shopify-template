@@ -9,7 +9,7 @@ import { toggleWishlist, useIsWishlisted } from "@/lib/wishlist/client";
 interface WishlistButtonProps {
   className?: string;
   product: ProductCard;
-  variant?: "card" | "inline" | "plate";
+  variant?: "card" | "inline";
 }
 
 export function WishlistButton({ className, product, variant = "card" }: WishlistButtonProps) {
@@ -24,9 +24,7 @@ export function WishlistButton({ className, product, variant = "card" }: Wishlis
         "focus-ring z-10 flex cursor-pointer items-center justify-center text-ink",
         variant === "card"
           ? "absolute bottom-2 left-2 size-11 bg-paper/90 opacity-0 backdrop-blur-sm transition-opacity duration-(--motion-base) ease-(--ease-standard) group-has-[:focus-visible]/card:opacity-100 group-hover/card:opacity-100 hover:bg-paper focus-visible:opacity-100 pointer-coarse:opacity-100"
-          : variant === "plate"
-            ? "absolute left-2 size-11 border border-rule bg-paper transition-colors hover:bg-surface"
-            : "absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2",
+          : "absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2",
         className,
       )}
       onClick={(event) => {
