@@ -13,7 +13,7 @@ Shopify's hosted surfaces.
 | Home              | `/`                            | Wordmark, any breadcrumb back to the shop                |
 | Collections index | `/collections`                 | Direct, or the collection grid on the home page          |
 | All products      | `/collections/all`             | Direct; empty-cart "Trending Collection"                 |
-| Collection        | `/collections/[handle]`        | Header Woman/Man panels, menu tiles, home category tiles |
+| Collection        | `/collections/[handle]`        | Header Women/Men panels, menu tiles, home category tiles |
 | Product           | `/products/[handle]`           | Any product card                                         |
 | Search            | `/search`                      | Header search, mobile search icon                        |
 | Search results    | `/search?q=[query]`            | Submit the search field                                  |
