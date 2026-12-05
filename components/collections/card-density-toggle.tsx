@@ -40,7 +40,7 @@ export function CardDensityToggle({ className }: { className?: string }) {
         <button
           aria-label={label}
           aria-pressed={density === value}
-          className="focus-ring flex size-9 cursor-pointer items-center justify-center text-ink-muted transition-colors hover:bg-surface hover:text-ink data-[active=true]:bg-surface-strong data-[active=true]:text-ink-strong"
+          className="focus-ring flex size-9 cursor-pointer items-center justify-center text-ink-muted transition-colors hover:text-ink data-[active=true]:text-ink-strong"
           data-active={density === value}
           key={value}
           onClick={() => setCardDensity(value)}

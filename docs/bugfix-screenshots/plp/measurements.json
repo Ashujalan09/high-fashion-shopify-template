@@ -80,7 +80,7 @@
       "activeTabBackground": "rgba(0, 0, 0, 0)",
       "activeTabDecoration": "underline",
       "activeTabWeight": "400",
-      "densityActiveBackground": "rgb(229, 229, 229)",
+      "densityActiveBackground": "rgba(0, 0, 0, 0)",
       "gridTop": 219,
       "tabCount": 10,
       "tabsText": [
