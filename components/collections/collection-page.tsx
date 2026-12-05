@@ -8,6 +8,7 @@ import { BrowseGridSkeleton } from "@/components/collections/browse-grid";
 import { CollectionBrowseFrame } from "@/components/collections/collection-browse-provider";
 import { CollectionFiltersSkeleton } from "@/components/collections/filters";
 import { PublishedCollectionFilters } from "@/components/collections/filters-client";
+import { CollectionScrollMemory } from "@/components/collections/scroll-memory";
 import { BrowseToolbar, BrowseToolbarFallback } from "@/components/collections/toolbar";
 import { BreadcrumbSchema } from "@/components/schema/breadcrumb-schema";
 import { CollectionSchema } from "@/components/schema/collection-schema";
@@ -40,6 +41,7 @@ export function CollectionLayout({
         <CollectionViewedTracker collection={{ handle: collection.handle, id: collection.id }} />
       ) : null}
       <Page className="flex flex-1 flex-col pt-6">
+        <CollectionScrollMemory />
         <CollectionBrowseFrame handle={handle} path={`/collections/${handle}`}>
           <CollectionHeader collection={collection} handle={handle} homeLabel="Home" />
           <Container>
