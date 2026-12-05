@@ -28,8 +28,8 @@ export function Accordion({ className, items }: AccordionProps) {
             <span>{item.label}</span>
             <ChevronDownIcon
               aria-hidden="true"
-              className="size-3 shrink-0 transition-transform duration-(--motion-base) ease-(--ease-standard) group-open:rotate-180 motion-reduce:transform-none"
-              strokeWidth={1.25}
+              className="size-4 shrink-0 text-ink transition-transform duration-(--motion-base) ease-(--ease-standard) group-open:rotate-180 motion-reduce:transform-none"
+              strokeWidth={1.5}
             />
           </summary>
           <div
