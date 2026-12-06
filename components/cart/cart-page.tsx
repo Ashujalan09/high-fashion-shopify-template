@@ -34,7 +34,7 @@ export function CartPageContent({
     <>
       <Page className="pt-0">
         <Container className={CART_WIDTH_CLASS}>
-          <h1 className="sr-only">Cart</h1>
+          <h1 className="sr-only">Bag</h1>
           <MobileCartHeader />
           <div className="empty:hidden pb-6">
             <CartWarnings />
@@ -72,7 +72,7 @@ function CartEmptyState() {
   return (
     <Page className="pt-0">
       <Container className={CART_WIDTH_CLASS}>
-        <h1 className="sr-only">Cart</h1>
+        <h1 className="sr-only">Bag</h1>
         <div className="grid justify-items-center gap-4 pt-16 pb-6 text-center desktop:py-32">
           <div className="grid gap-8">
             <h2 className="type-display">Your bag is empty</h2>
@@ -95,7 +95,7 @@ function CartEmptyState() {
 function MobileCartHeader() {
   return (
     <div className="flex h-18 items-center justify-between desktop:hidden">
-      <p className="type-h3 text-ink">Cart</p>
+      <p className="type-h3 text-ink">Bag</p>
       <Link
         aria-label="Continue shopping"
         className="focus-ring flex size-9 items-center justify-center text-ink"

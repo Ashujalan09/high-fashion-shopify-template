@@ -26,7 +26,7 @@ export function CartNotifications() {
       className="type-body-sm fixed right-5 bottom-36 z-(--z-toast) flex max-w-sm items-center gap-2.5 border border-error-rule bg-error-soft px-4 py-2.5 text-error-rule desktop:bottom-20"
       role="alert"
     >
-      <span>We couldn&apos;t update your cart. Please try again.</span>
+      <span>We couldn&apos;t update your bag. Please try again.</span>
       <button
         aria-label="Dismiss"
         className="focus-ring flex size-9 cursor-pointer items-center justify-center transition-opacity hover:opacity-80"

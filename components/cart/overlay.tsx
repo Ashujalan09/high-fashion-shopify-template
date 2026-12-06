@@ -77,10 +77,10 @@ function OverlayContent() {
       <div className="flex h-full flex-col px-(--gutter)">
         <CartWarnings />
         <div className="flex flex-1 flex-col justify-start gap-4 pt-8">
-          <h3 className="type-h3">Your shopping cart is empty</h3>
+          <h3 className="type-h3">Your bag is empty</h3>
           <p className="type-body-sm max-w-[30ch] text-ink-muted">
             Browse our latest collection or check your saved favorites to add more items to your
-            cart.
+            bag.
           </p>
           <Button
             className="mt-2 w-fit"
@@ -111,7 +111,7 @@ function OverlayContent() {
           href="/cart"
           onClick={() => setOverlayOpen(false)}
         >
-          View shopping cart
+          View bag
         </Link>
       </footer>
     </div>

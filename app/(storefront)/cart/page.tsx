@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/container";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Cart",
+    title: "Bag",
     robots: {
       index: false,
       follow: false,

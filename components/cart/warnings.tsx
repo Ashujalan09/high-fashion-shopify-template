@@ -50,10 +50,10 @@ function CartWarningMessages({ group }: { group: CartErrorGroup }) {
   if (dismissed) return null;
   const messages = [...group.userErrors, ...group.warnings];
   const heading = group.userErrors.length
-    ? "We couldn't update your cart"
+    ? "We couldn't update your bag"
     : group.warnings.some((warning) => UNAVAILABLE_CODES.has(warning.code))
       ? "Some items are unavailable"
-      : "Your cart was updated";
+      : "Your bag was updated";
   return (
     <div
       role={group.userErrors.length ? "alert" : "status"}

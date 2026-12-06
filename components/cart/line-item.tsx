@@ -22,7 +22,7 @@ export function CartLineItems({ lines }: CartLineItemsProps) {
   const visibleLines = lines.filter((line) => line.quantity > 0);
   const keys = getLineRowKeys(visibleLines);
   return (
-    <ul aria-label="Cart items" className="grid gap-8">
+    <ul aria-label="Bag items" className="grid gap-8">
       {visibleLines.map((line, index) => (
         <CartLineItem item={line} key={keys[index]} priority={index === 0} />
       ))}
@@ -71,7 +71,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
   const amount = cost.totalAmount.amount;
   const currencyCode = cost.totalAmount.currencyCode;
   const canShowPrice = Boolean(currencyCode) && amount !== "";
-  const productTitle = merchandise?.product.title || "Cart item";
+  const productTitle = merchandise?.product.title || "Bag item";
   const optionValues = (merchandise?.selectedOptions ?? []).filter(
     (option) => option.value !== "Default Title",
   );

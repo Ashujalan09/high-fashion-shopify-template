@@ -164,7 +164,7 @@ export function CartMobileSummaryBar({ cart }: { cart: CartData }) {
   const currencyCode = cart.cost.totalAmount.currencyCode || cart.cost.subtotalAmount.currencyCode;
   return (
     <aside
-      aria-label="Cart summary"
+      aria-label="Bag summary"
       className="fixed inset-x-0 bottom-0 z-(--z-header) grid gap-6 border-t border-ink bg-paper px-(--gutter) pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] desktop:hidden"
     >
       <div aria-live="polite" className="flex items-center justify-between gap-8">

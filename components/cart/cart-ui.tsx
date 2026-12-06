@@ -8,7 +8,7 @@ export function CartUI() {
   return (
     <>
       <CartNotifications />
-      <CartOverlay description="Review your cart items and proceed to checkout" title="Cart" />
+      <CartOverlay description="Review your bag items and proceed to checkout" title="Bag" />
       <Suspense fallback={null}>
         <CartMobileBarSpacer />
       </Suspense>
