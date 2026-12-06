@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shopping cart — deployed vs branch</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #353535;
+        --muted: #6f6f6f;
+        --rule: #d9d9d9;
+        --paper: #fbfaf7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1600px;
+        padding: 48px 24px 80px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 500;
+      }
+      .lede {
+        margin: 0 0 40px;
+        max-width: 80ch;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      section {
+        margin: 0 0 56px;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .note {
+        margin: 0 0 18px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .pair {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      figure {
+        margin: 0;
+        border: 1px solid var(--rule);
+        background: #fff;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      figcaption {
+        padding: 10px 12px;
+        border-top: 1px solid var(--rule);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+      @media (max-width: 800px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Shopping cart / bag — deployed vs branch</h1>
+    <p class="lede">
+      Deployed baseline captured at 1440 × 900 and 390 × 844 on 2026-12-06 from
+      high-fashion-shopify-template.vercel.app. Branch proof uses the same Shopify store and the
+      same Formal Joggers variant on local port 3113.
+    </p>
+
+    <section>
+      <h2>UX 055 — sold-out line stays recoverable</h2>
+      <p class="note">
+        Shopify reports an unavailable variant as a zero-quantity line. The baseline treats the bag
+        as empty; the branch keeps the lost size, explains it, and offers recovery.
+      </p>
+      <div class="pair">
+        <figure>
+          <img
+            src="deployed/ux-055-057-empty-cart-despite-sold-out-line.png"
+            alt="Deployed bag shows empty even though Shopify holds a sold-out line"
+          />
+          <figcaption>Deployed: bag reports empty with a sold-out line present</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="ux-055-out-of-stock-line-after.png"
+            alt="Branch bag keeps the sold-out line visible with recovery actions"
+          />
+          <figcaption>Branch: sold-out line, recovery actions, disabled checkout</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>UX 057 — recommendations are populated</h2>
+      <p class="note">
+        The baseline leaves an empty “you may also like” container. The branch fills it from Shopify
+        recommendations with an in-stock catalog fallback, and hides the section when nothing is
+        available.
+      </p>
+      <div class="pair">
+        <figure>
+          <img
+            src="deployed/ux-057-058-059-060-062-cart-page-before.png"
+            alt="Deployed bag with an empty recommendation rail"
+          />
+          <figcaption>Deployed: empty rail under “you may also like”</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="ux-057-recommendations-after.png"
+            alt="Branch bag with four recommended products"
+          />
+          <figcaption>Branch: four in-stock recommendations</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>UX 058 — remove offers Undo</h2>
+      <p class="note">
+        The baseline removes immediately. The branch confirms the line is gone and offers a
+        ten-second Undo that re-adds the same merchandise and quantity.
+      </p>
+      <div class="pair">
+        <figure>
+          <img
+            src="deployed/ux-058-removed-without-undo-before.png"
+            alt="Deployed bag after removal with no recovery"
+          />
+          <figcaption>Deployed: removal leaves only the empty bag</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="ux-058-undo-toast-crop-after.png"
+            alt="Branch removal notice with Undo and dismiss"
+          />
+          <figcaption>Branch: “Item removed” with Undo</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>UX 059 — labelled size and colour</h2>
+      <p class="note">
+        The baseline appends colour to the product name and shows a lone size letter. The branch
+        reads “Size: S · Colour: Grey”.
+      </p>
+      <div class="pair">
+        <figure>
+          <img
+            src="deployed/ux-058-059-060-line-item-before.png"
+            alt="Deployed line with inline colour and unlabeled size"
+          />
+          <figcaption>Deployed: “Formal Joggers - Grey” and “S”</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="ux-059-060-line-item-after.png"
+            alt="Branch line with labelled size and colour"
+          />
+          <figcaption>Branch: “Size: S · Colour: Grey”</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>UX 060 — inline variant editing</h2>
+      <p class="note">
+        The baseline has no edit affordance. The branch adds Edit per line and updates the existing
+        line after selecting an available size or colour.
+      </p>
+      <div class="pair">
+        <figure>
+          <img
+            src="deployed/ux-058-059-060-line-item-before.png"
+            alt="Deployed line with no variant edit action"
+          />
+          <figcaption>Deployed: remove only</figcaption>
+        </figure>
+        <div class="stack">
+          <figure>
+            <img
+              src="ux-060-variant-editor-after.png"
+              alt="Branch variant editor showing unavailable XS and available S"
+            />
+            <figcaption>Branch: unavailable combinations are disabled</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="ux-060-variant-editor-selected-after.png"
+              alt="Branch variant editor with S selected"
+            />
+            <figcaption>Branch: S selected and ready to update</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>UX 062 — promo code above checkout</h2>
+      <p class="note">
+        The baseline puts the promotional-code disclosure below Checkout. The branch moves it
+        between the totals and the checkout button.
+      </p>
+      <div class="pair">
+        <figure>
+          <img
+            src="deployed/ux-062-promo-below-checkout-before.png"
+            alt="Deployed summary with promo code below checkout"
+          />
+          <figcaption>Deployed: promo below Checkout</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="ux-062-promo-above-checkout-after.png"
+            alt="Branch summary with promo code above checkout"
+          />
+          <figcaption>Branch: promo above Checkout</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>UX 063 — one term for the bag</h2>
+      <p class="note">
+        The baseline mixes “Cart (1)”, “BAG”, and “View shopping cart”. The branch uses Bag in the
+        drawer header, empty state, warnings, page heading, and CTA.
+      </p>
+      <div class="pair">
+        <figure>
+          <img
+            src="deployed/ux-063-drawer-terms-before.png"
+            alt="Deployed drawer says Cart (1) and View shopping cart"
+          />
+          <figcaption>Deployed: Cart (1) / View shopping cart</figcaption>
+        </figure>
+        <figure>
+          <img src="ux-063-drawer-after.png" alt="Branch drawer says Bag (1) and View bag" />
+          <figcaption>Branch: Bag (1) / View bag</figcaption>
+        </figure>
+      </div>
+    </section>
+  </body>
+</html>
