@@ -190,6 +190,18 @@ export function removeWishlist(id: string) {
   if (remaining.length !== items.length) write(remaining);
 }
 
+export function saveWishlistProduct(product: ProductCard, selectedOptions: SelectedOption[]) {
+  const items = read();
+  write([
+    {
+      product,
+      savedAt: new Date().toISOString(),
+      selectedOptions,
+    },
+    ...items.filter((item) => item.product.id !== product.id),
+  ]);
+}
+
 export function toggleWishlist(product: ProductCard) {
   const items = read();
   const exists = items.some((item) => item.product.id === product.id);

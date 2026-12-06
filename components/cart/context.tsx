@@ -11,6 +11,8 @@ import {
 
 import { CartProvider, useCheckoutReturnReload } from "@/lib/cart/client";
 
+import { CartRemovalProvider } from "./removals";
+
 interface CartDrawerContextValue {
   isOverlayOpen: boolean;
   openOverlay: () => void;
@@ -46,7 +48,9 @@ export function CartProviderWrapper({ cartData, children }: CartProviderWrapperP
 
   return (
     <CartProvider initialData={cartData}>
-      <CartDrawerProvider>{children}</CartDrawerProvider>
+      <CartRemovalProvider>
+        <CartDrawerProvider>{children}</CartDrawerProvider>
+      </CartRemovalProvider>
     </CartProvider>
   );
 }

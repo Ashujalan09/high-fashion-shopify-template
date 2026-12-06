@@ -1,17 +1,19 @@
 "use client";
 
 import type { CartLine as HydrogenCartLine } from "@shopify/hydrogen";
-import { Trash2Icon } from "lucide-react";
+import { HeartIcon, Trash2Icon } from "lucide-react";
 import Image from "next/image";
 
 import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { useCart } from "@/lib/cart/client";
-import { cartLineImageUrl } from "@/lib/cart/index";
+import { cartLineImageUrl, cartLineProductCard } from "@/lib/cart/index";
 import type { CartLine } from "@/lib/cart/types";
+import { saveWishlistProduct, useIsWishlisted } from "@/lib/wishlist/client";
 
 import { CartLineForm } from "./line-form";
+import { useCartRemoval } from "./removals";
 import { CartWarnings } from "./warnings";
 
 interface CartLineItemsProps {
@@ -50,6 +52,7 @@ interface CartLineItemProps {
 
 function CartLineItem({ item, priority }: CartLineItemProps) {
   const isPending = useCart((state) => state.pending.lines.has(item.id));
+  const { announceRemoval } = useCartRemoval();
   const { cost, merchandise, quantity } = item;
   const instructions = "instructions" in item ? item.instructions : undefined;
   const canUpdateQuantity = !(
@@ -74,6 +77,12 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
     quantity > 0 ? cost.totalAmount.currencyCode : cost.amountPerQuantity.currencyCode;
   const canShowPrice = Boolean(currencyCode) && amount !== "";
   const productTitle = merchandise?.product.title || "Bag item";
+  const wishlistProduct = cartLineProductCard(item);
+  const isWishlisted = useIsWishlisted(wishlistProduct?.id ?? "");
+  const saveToWishlist = () => {
+    if (!wishlistProduct) return;
+    saveWishlistProduct(wishlistProduct, merchandise?.selectedOptions ?? []);
+  };
   const optionValues = (merchandise?.selectedOptions ?? []).filter(
     (option) => option.value !== "Default Title",
   );
@@ -207,25 +216,61 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                       >
                         Ask about this item
                       </Link>
+                      {wishlistProduct ? (
+                        isWishlisted ? (
+                          <span className="type-label text-ink-muted">Saved to wishlist</span>
+                        ) : (
+                          <button
+                            className="type-label focus-ring w-fit cursor-pointer underline underline-offset-4"
+                            onClick={saveToWishlist}
+                            type="button"
+                          >
+                            Save to wishlist
+                          </button>
+                        )
+                      ) : null}
                     </div>
                   </div>
                 ) : null}
               </div>
               {canRemove ? (
-                <button
-                  {...register("remove")}
-                  aria-label={`Remove ${lineName}`}
-                  className="focus-ring flex min-h-9 min-w-9 shrink-0 cursor-pointer items-start justify-center px-0 text-ink transition-colors hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
-                  disabled={isOptimistic}
-                  type="submit"
-                >
-                  <span className="type-meta-bold hidden desktop:inline">remove</span>
-                  <Trash2Icon
-                    aria-hidden="true"
-                    className="size-4 desktop:hidden"
-                    strokeWidth={1.25}
-                  />
-                </button>
+                <div className="flex shrink-0 items-start gap-1">
+                  {wishlistProduct && !isOutOfStock ? (
+                    <button
+                      {...register("remove")}
+                      aria-label={`Move ${lineName} to wishlist`}
+                      className="focus-ring flex min-h-9 min-w-9 cursor-pointer items-start justify-center px-0 text-ink transition-colors hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
+                      disabled={isOptimistic}
+                      onClick={() => {
+                        saveToWishlist();
+                        announceRemoval(item, { movedToWishlist: true });
+                      }}
+                      type="submit"
+                    >
+                      <span className="type-meta-bold hidden desktop:inline">wishlist</span>
+                      <HeartIcon
+                        aria-hidden="true"
+                        className="size-4 desktop:hidden"
+                        strokeWidth={1.25}
+                      />
+                    </button>
+                  ) : null}
+                  <button
+                    {...register("remove")}
+                    aria-label={`Remove ${lineName}`}
+                    className="focus-ring flex min-h-9 min-w-9 shrink-0 cursor-pointer items-start justify-center px-0 text-ink transition-colors hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={isOptimistic}
+                    onClick={() => announceRemoval(item)}
+                    type="submit"
+                  >
+                    <span className="type-meta-bold hidden desktop:inline">remove</span>
+                    <Trash2Icon
+                      aria-hidden="true"
+                      className="size-4 desktop:hidden"
+                      strokeWidth={1.25}
+                    />
+                  </button>
+                </div>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
