@@ -47,9 +47,9 @@ export function CartSummary({
       <div className="grid gap-8">
         {accountBalance ? <div className="border-b border-rule pb-6">{accountBalance}</div> : null}
         {isMutating ? <CartTotalsRecalculating /> : <CartTotal cart={cart} />}
+        <PromoDisclosure cart={cart} />
         {showCheckout ? <CartCheckout /> : null}
       </div>
-      <PromoDisclosure cart={cart} />
       <Link
         className="type-control focus-ring hidden w-fit text-ink-muted underline underline-offset-4 desktop:flex"
         href="/pages/contact-us"
