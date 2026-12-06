@@ -48,7 +48,7 @@ export function CartRemovalProvider({ children }: { children: ReactNode }) {
     const settled = [...pending.current.values()].filter(({ line }) => !present.has(line.id));
     if (settled.length === 0) return;
     for (const { line } of settled) pending.current.delete(line.id);
-    setRemoved((current) => [...settled, ...current].slice(0, 3));
+    setRemoved((current) => [...settled, ...current].slice(0, 1));
   }, [lines]);
 
   const dismiss = useCallback((lineId: string) => {
