@@ -76,11 +76,17 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
     (option) => option.value !== "Default Title",
   );
   const colourOption = optionValues.find((option) => /colou?r/i.test(option.name));
-  const secondaryOptions = optionValues.filter((option) => option !== colourOption);
-  const sizeOption = secondaryOptions.find((option) => /size/i.test(option.name));
-  const title = colourOption ? `${productTitle} - ${colourOption.value}` : productTitle;
-  const variantLabel = secondaryOptions.map((option) => option.value).join(" · ");
-  const lineName = variantLabel ? `${title}, ${variantLabel}` : title;
+  const sizeOption = optionValues.find((option) => /size/i.test(option.name));
+  const displayOptions = [
+    ...(sizeOption ? [sizeOption] : []),
+    ...(colourOption ? [colourOption] : []),
+    ...optionValues.filter((option) => option !== sizeOption && option !== colourOption),
+  ].map((option) => ({
+    label: option === colourOption ? "Colour" : option === sizeOption ? "Size" : option.name,
+    value: option.value,
+  }));
+  const variantLabel = optionValues.map((option) => option.value).join(" · ");
+  const lineName = variantLabel ? `${productTitle}, ${variantLabel}` : productTitle;
   const href = merchandise?.product.handle ? `/products/${merchandise.product.handle}` : undefined;
   const image = merchandise?.image;
   const imageContent = image?.url ? (
@@ -100,12 +106,12 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
   return (
     <li
       aria-busy={isPending || undefined}
-      aria-label={title}
+      aria-label={lineName}
       className="flex gap-6 transition-opacity data-[pending=true]:opacity-60"
       data-pending={isPending || undefined}
     >
       {href ? (
-        <Link aria-label={`View ${title}`} className={`${imageClass} focus-ring`} href={href}>
+        <Link aria-label={`View ${productTitle}`} className={`${imageClass} focus-ring`} href={href}>
           {imageContent}
         </Link>
       ) : (
@@ -122,15 +128,21 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
               <div className="grid min-w-0 gap-2">
                 {href ? (
                   <Link className="focus-ring -my-2.5 flex min-h-9 w-fit items-center" href={href}>
-                    <h3 className="type-meta-semibold line-clamp-2">{title}</h3>
+                    <h3 className="type-meta-semibold line-clamp-2">{productTitle}</h3>
                   </Link>
                 ) : (
-                  <h3 className="type-meta-semibold -my-2.5 flex min-h-9 items-center">{title}</h3>
+                  <h3 className="type-meta-semibold -my-2.5 flex min-h-9 items-center">
+                    {productTitle}
+                  </h3>
                 )}
-                {variantLabel ? (
+                {displayOptions.length ? (
                   <p className="type-label text-ink">
-                    {sizeOption ? <span className="desktop:hidden">size </span> : null}
-                    {variantLabel}
+                    {displayOptions.map((option, index) => (
+                      <span key={`${option.label}:${option.value}`}>
+                        {index > 0 ? <span aria-hidden="true"> · </span> : null}
+                        {option.label}: {option.value}
+                      </span>
+                    ))}
                   </p>
                 ) : null}
                 <div className="type-label hidden tabular-nums text-ink desktop:block">
