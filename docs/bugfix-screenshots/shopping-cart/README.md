@@ -1,6 +1,7 @@
 # Shopping Cart / Bag — MVP UX fixes
 
 Branch: `fix/shopping-cart-bag`  
+PR: [#27](https://github.com/NachiketKandari/high-fashion-shopify-template/pull/27)  
 Baseline: `https://high-fashion-shopify-template.vercel.app` (deployed on 2026-12-06)  
 Branch proof: local Next.js on port `3113` against the same Shopify store  
 Comparison product: Formal Joggers, Grey / S (and Grey / XS for the sold-out state)  

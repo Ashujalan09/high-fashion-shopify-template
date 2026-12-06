@@ -1,6 +1,7 @@
 # Shopping cart / bag — decisions
 
 Branch: `fix/shopping-cart-bag`  
+PR: [#27](https://github.com/NachiketKandari/high-fashion-shopify-template/pull/27)  
 Baseline: `https://high-fashion-shopify-template.vercel.app`  
 Side-by-side: [`docs/bugfix-screenshots/shopping-cart/compare.html`](./bugfix-screenshots/shopping-cart/compare.html)
 
