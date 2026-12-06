@@ -24,7 +24,7 @@ interface CartLineItemsProps {
 export function CartLineItems({ lines }: CartLineItemsProps) {
   const keys = getLineRowKeys(lines);
   return (
-    <ul aria-label="Bag items" className="grid gap-8">
+    <ul aria-label="Bag items" className="grid min-w-0 gap-8">
       {lines.map((line, index) => (
         <CartLineItem item={line} key={keys[index]} priority={index === 0 && line.quantity > 0} />
       ))}
@@ -120,7 +120,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
     <li
       aria-busy={isPending || undefined}
       aria-label={lineName}
-      className="flex gap-6 transition-opacity data-[pending=true]:opacity-60"
+      className="flex min-w-0 gap-6 transition-opacity data-[pending=true]:opacity-60"
       data-pending={isPending || undefined}
     >
       {href ? (
@@ -145,7 +145,10 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
             <div className="flex items-start justify-between gap-4">
               <div className="grid min-w-0 gap-2">
                 {href ? (
-                  <Link className="focus-ring -my-2.5 flex min-h-9 w-fit items-center" href={href}>
+                  <Link
+                    className="focus-ring -my-2.5 flex min-h-9 min-w-0 items-center"
+                    href={href}
+                  >
                     <h3 className="type-meta-semibold line-clamp-2">{productTitle}</h3>
                   </Link>
                 ) : (
@@ -156,7 +159,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                 {displayOptions.length ? (
                   <p className="type-label text-ink">
                     {displayOptions.map((option, index) => (
-                      <span key={`${option.label}:${option.value}`}>
+                      <span className="whitespace-nowrap" key={`${option.label}:${option.value}`}>
                         {index > 0 ? <span aria-hidden="true"> · </span> : null}
                         {option.label}: {option.value}
                       </span>
@@ -236,7 +239,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                 ) : null}
               </div>
               {canRemove ? (
-                <div className="flex shrink-0 items-start gap-1">
+                <div className="flex shrink-0 items-start gap-2">
                   {canEditVariant ? <CartLineVariantEditor label={lineName} line={item} /> : null}
                   {wishlistProduct && !isOutOfStock ? (
                     <button
