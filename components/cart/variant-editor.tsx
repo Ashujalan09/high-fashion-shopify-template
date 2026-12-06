@@ -246,21 +246,23 @@ function valueIsAvailable(
   optionName: string,
   valueName: string,
 ): boolean {
-  return variants.some((variant) => {
-    if (!variant.availableForSale) return false;
-    if (
-      !variant.selectedOptions.some(
-        (option) => option.name === optionName && option.value === valueName,
-      )
-    ) {
-      return false;
-    }
-    return variant.selectedOptions.every((option) => {
-      if (option.name === optionName) return option.value === valueName;
+  const matchesOtherSelections = (variant: Variant) =>
+    variant.availableForSale &&
+    variant.selectedOptions.every((option) => {
+      if (option.name === optionName) return true;
       const selectedValue = selected[option.name];
       return !selectedValue || option.value === selectedValue;
     });
-  });
+  const matchesCandidate = (variant: Variant) =>
+    variant.selectedOptions.some(
+      (option) => option.name === optionName && option.value === valueName,
+    );
+
+  // When no available variant matches the other selections, keep every option with any stock reachable so the shopper can change both axes.
+  if (variants.some(matchesOtherSelections)) {
+    return variants.some((variant) => matchesOtherSelections(variant) && matchesCandidate(variant));
+  }
+  return variants.some((variant) => variant.availableForSale && matchesCandidate(variant));
 }
 
 function optionLabel(name: string) {
