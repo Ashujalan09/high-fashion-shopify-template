@@ -14,6 +14,7 @@ import { saveWishlistProduct, useIsWishlisted } from "@/lib/wishlist/client";
 
 import { CartLineForm } from "./line-form";
 import { useCartRemoval } from "./removals";
+import { CartLineVariantEditor } from "./variant-editor";
 import { CartWarnings } from "./warnings";
 
 interface CartLineItemsProps {
@@ -77,6 +78,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
     quantity > 0 ? cost.totalAmount.currencyCode : cost.amountPerQuantity.currencyCode;
   const canShowPrice = Boolean(currencyCode) && amount !== "";
   const productTitle = merchandise?.product.title || "Bag item";
+  const canEditVariant = typeof merchandise?.product.id === "string";
   const wishlistProduct = cartLineProductCard(item);
   const isWishlisted = useIsWishlisted(wishlistProduct?.id ?? "");
   const saveToWishlist = () => {
@@ -235,6 +237,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
               </div>
               {canRemove ? (
                 <div className="flex shrink-0 items-start gap-1">
+                  {canEditVariant ? <CartLineVariantEditor label={lineName} line={item} /> : null}
                   {wishlistProduct && !isOutOfStock ? (
                     <button
                       {...register("remove")}

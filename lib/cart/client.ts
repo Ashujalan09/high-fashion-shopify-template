@@ -129,3 +129,57 @@ export function useCheckout() {
     isCheckoutDisabled,
   };
 }
+
+interface CartLineVariantUpdate {
+  attributes?: Array<{ key: string; value: string }>;
+  lineId: string;
+  merchandiseId: string;
+  quantity: number;
+  sellingPlanId?: string;
+}
+
+// Hydrogen cart forms have no merchandiseId intent; the JSON handler accepts the same line update the form protocol cannot express.
+export async function updateCartLineVariant({
+  attributes,
+  lineId,
+  merchandiseId,
+  quantity,
+  sellingPlanId,
+}: CartLineVariantUpdate): Promise<{ message?: string; ok: boolean }> {
+  try {
+    const response = await fetch("/api/cart", {
+      body: JSON.stringify({
+        lines: [
+          {
+            id: lineId,
+            merchandiseId,
+            quantity,
+            ...(attributes?.length ? { attributes } : {}),
+            ...(sellingPlanId ? { sellingPlanId } : {}),
+          },
+        ],
+      }),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    });
+    const payload = (await response.json().catch(() => null)) as {
+      error?: string;
+      userErrors?: Array<{ message?: string }>;
+      warnings?: Array<{ message?: string }>;
+    } | null;
+
+    if (!response.ok) {
+      return {
+        message: payload?.error ?? "We couldn't update this item. Please try again.",
+        ok: false,
+      };
+    }
+
+    const message = payload?.userErrors?.[0]?.message;
+    if (message) return { message, ok: false };
+
+    return { message: payload?.warnings?.[0]?.message, ok: true };
+  } catch {
+    return { message: "We couldn't update this item. Please try again.", ok: false };
+  }
+}
