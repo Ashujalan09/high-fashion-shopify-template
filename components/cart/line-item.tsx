@@ -19,12 +19,11 @@ interface CartLineItemsProps {
 }
 
 export function CartLineItems({ lines }: CartLineItemsProps) {
-  const visibleLines = lines.filter((line) => line.quantity > 0);
-  const keys = getLineRowKeys(visibleLines);
+  const keys = getLineRowKeys(lines);
   return (
     <ul aria-label="Bag items" className="grid gap-8">
-      {visibleLines.map((line, index) => (
-        <CartLineItem item={line} key={keys[index]} priority={index === 0} />
+      {lines.map((line, index) => (
+        <CartLineItem item={line} key={keys[index]} priority={index === 0 && line.quantity > 0} />
       ))}
     </ul>
   );
@@ -65,11 +64,14 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
     "canRemove" in instructions &&
     instructions.canRemove === false
   );
-  const isOutOfStock = !canUpdateQuantity;
+  const isOutOfStock = quantity <= 0 || !canUpdateQuantity;
+  const maxQuantity = Math.max(1, Math.min(99, merchandise?.quantityAvailable ?? 99));
+  const isAtStockLimit = !isOutOfStock && quantity >= maxQuantity && maxQuantity < 99;
   const components = (item as HydrogenCartLine).lineComponents ?? [];
   const isOptimistic = item.id.startsWith("optimistic:");
-  const amount = cost.totalAmount.amount;
-  const currencyCode = cost.totalAmount.currencyCode;
+  const amount = quantity > 0 ? cost.totalAmount.amount : cost.amountPerQuantity.amount;
+  const currencyCode =
+    quantity > 0 ? cost.totalAmount.currencyCode : cost.amountPerQuantity.currencyCode;
   const canShowPrice = Boolean(currencyCode) && amount !== "";
   const productTitle = merchandise?.product.title || "Bag item";
   const optionValues = (merchandise?.selectedOptions ?? []).filter(
@@ -111,7 +113,11 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
       data-pending={isPending || undefined}
     >
       {href ? (
-        <Link aria-label={`View ${productTitle}`} className={`${imageClass} focus-ring`} href={href}>
+        <Link
+          aria-label={`View ${productTitle}`}
+          className={`${imageClass} focus-ring`}
+          href={href}
+        >
           {imageContent}
         </Link>
       ) : (
@@ -120,7 +126,8 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
       <CartLineForm
         className="flex min-w-0 flex-1 flex-col gap-4 self-start py-6"
         lineId={item.id}
-        minQuantity={canRemove ? 0 : 1}
+        maxQuantity={maxQuantity}
+        minQuantity={1}
       >
         {(register) => (
           <>
@@ -147,7 +154,13 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                 ) : null}
                 <div className="type-label hidden tabular-nums text-ink desktop:block">
                   {canShowPrice ? (
-                    <Price amount={amount} className="type-label" currencyCode={currencyCode} />
+                    <Price
+                      amount={amount}
+                      className={
+                        isOutOfStock ? "type-label text-ink-muted line-through" : "type-label"
+                      }
+                      currencyCode={currencyCode}
+                    />
                   ) : (
                     <span className="text-ink-muted">Updating…</span>
                   )}
@@ -176,14 +189,25 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                   </div>
                 ) : null}
                 {isOutOfStock ? (
-                  <div className="grid gap-1">
+                  <div className="grid gap-2">
                     <p className="type-control text-error-rule">Out of stock</p>
-                    <Link
-                      className="type-label focus-ring w-fit underline underline-offset-4"
-                      href="/pages/contact-us"
-                    >
-                      Contact us to order
-                    </Link>
+                    <p className="type-label text-ink-muted">This size is no longer available.</p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      {href ? (
+                        <Link
+                          className="type-label focus-ring w-fit underline underline-offset-4"
+                          href={href}
+                        >
+                          Choose another size
+                        </Link>
+                      ) : null}
+                      <Link
+                        className="type-label focus-ring w-fit underline underline-offset-4"
+                        href="/pages/contact-us"
+                      >
+                        Ask about this item
+                      </Link>
+                    </div>
                   </div>
                 ) : null}
               </div>
@@ -205,38 +229,53 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
               ) : null}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <div aria-label="Item quantity" className="flex items-center" role="group">
-                <button
-                  {...register("decrease")}
-                  aria-label={`Decrease quantity: ${lineName}`}
-                  className="type-body focus-ring flex size-9 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
-                  disabled={isOptimistic || !canUpdateQuantity || quantity <= 1}
-                  type="submit"
-                >
-                  -
-                </button>
-                <input
-                  key={quantity}
-                  {...register("quantity", { interactive: true, value: quantity })}
-                  aria-label={`Quantity: ${lineName}`}
-                  className="type-body h-9 w-8 bg-transparent text-center tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink disabled:cursor-not-allowed"
-                  disabled={isOptimistic || !canUpdateQuantity}
-                  max={99}
-                  min={canRemove ? 0 : 1}
-                />
-                <button
-                  {...register("increase")}
-                  aria-label={`Increase quantity: ${lineName}`}
-                  className="type-body focus-ring flex size-9 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
-                  disabled={isOptimistic || !canUpdateQuantity || quantity >= 99}
-                  type="submit"
-                >
-                  +
-                </button>
-              </div>
+              {isOutOfStock ? null : (
+                <div className="grid gap-1">
+                  <div aria-label="Item quantity" className="flex items-center" role="group">
+                    <button
+                      {...register("decrease")}
+                      aria-label={`Decrease quantity: ${lineName}`}
+                      className="type-body focus-ring flex size-9 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+                      disabled={isOptimistic || quantity <= 1}
+                      type="submit"
+                    >
+                      -
+                    </button>
+                    <input
+                      key={quantity}
+                      {...register("quantity", { interactive: true, value: quantity })}
+                      aria-label={`Quantity: ${lineName}`}
+                      className="type-body h-9 w-8 bg-transparent text-center tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink disabled:cursor-not-allowed"
+                      disabled={isOptimistic}
+                      max={maxQuantity}
+                      min={1}
+                    />
+                    <button
+                      {...register("increase")}
+                      aria-label={`Increase quantity: ${lineName}`}
+                      className="type-body focus-ring flex size-9 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+                      disabled={isOptimistic || isAtStockLimit}
+                      type="submit"
+                    >
+                      +
+                    </button>
+                  </div>
+                  {isAtStockLimit ? (
+                    <p aria-live="polite" className="type-label text-ink-muted">
+                      Only {maxQuantity} available
+                    </p>
+                  ) : null}
+                </div>
+              )}
               <div className="type-label tabular-nums text-ink desktop:hidden">
                 {canShowPrice ? (
-                  <Price amount={amount} className="type-label" currencyCode={currencyCode} />
+                  <Price
+                    amount={amount}
+                    className={
+                      isOutOfStock ? "type-label text-ink-muted line-through" : "type-label"
+                    }
+                    currencyCode={currencyCode}
+                  />
                 ) : (
                   <span className="text-ink-muted">Updating…</span>
                 )}

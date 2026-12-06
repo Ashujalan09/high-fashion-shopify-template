@@ -26,7 +26,7 @@ export function CartPageContent({
   const cart = useSuspenseCart((state) => state.data);
   const isMutating = useCartMutating();
 
-  if (cart.totalQuantity === 0) {
+  if (cart.lines.nodes.length === 0) {
     return <CartEmptyState />;
   }
 

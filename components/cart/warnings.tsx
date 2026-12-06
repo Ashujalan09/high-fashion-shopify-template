@@ -30,7 +30,7 @@ function LineWarning({ lineId }: { lineId: string }) {
 function CartLevelWarnings() {
   const errors = useCart((state) => state.errors);
   const lines = useCart((state) => state.data.lines.nodes);
-  const visibleLineIds = new Set(lines.filter((line) => line.quantity > 0).map((line) => line.id));
+  const visibleLineIds = new Set(lines.map((line) => line.id));
   const groups = [
     errors.cart,
     ...Array.from(errors.lines.entries())

@@ -66,7 +66,7 @@ export function useCheckout() {
   const checkoutErrorId = useId();
   const attempt = useRef<object | null>(null);
   const latestCartState = useRef(cartState);
-  const isCheckoutDisabled = isUpdatingCart || isCheckingOut || !cart.lines.nodes.length;
+  const isCheckoutDisabled = isUpdatingCart || isCheckingOut || cart.totalQuantity === 0;
 
   useLayoutEffect(() => {
     latestCartState.current = cartState;
