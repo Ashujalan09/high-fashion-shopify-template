@@ -31,4 +31,5 @@ still blocked on a transport decision; see `docs/STUBS.md`.
 - `pnpm format`, `pnpm lint` (including the design gate), `pnpm typecheck` pass.
 - The local branch server could not be started in this sandbox: Turbopack blocks FSEvent and the
   webpack fallback rejects Hydrogen's `https://cdn.shopify.com/storefront/standard-events.js` import.
-  Branch screenshots are pending the Vercel preview.
+  The Vercel preview built successfully, but its URL is protected by Vercel Authentication, so branch
+  screenshots could not be captured here.
