@@ -80,13 +80,10 @@ export interface ShopConfig {
   site: {
     contact: {
       address: string;
-      careersEmail: string;
-      communityEmail: string;
       email: string;
+      hours: string;
       mapUrl: string;
       phone: string;
-      phoneHref: string;
-      whatsappHref: string;
     };
     description: string;
     name: string;

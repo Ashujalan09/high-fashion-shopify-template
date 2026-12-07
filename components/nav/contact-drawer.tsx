@@ -1,38 +1,42 @@
 "use client";
 
-import { ChevronRight, Mail, MapPin, MessageCircle, Phone, X } from "lucide-react";
+import { ChevronRight, Mail, MapPin, MessageCircle, X } from "lucide-react";
 
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { shopConfig } from "@/lib/config";
+import type { SupportWhatsApp } from "@/lib/contact";
 
 import { NAV_CHIP_CLASS } from "./nav-chip";
 
 const { contact } = shopConfig.site;
 
-const ROWS = [
-  {
-    href: contact.whatsappHref,
-    icon: MessageCircle,
-    label: "WhatsApp",
-  },
-  {
-    href: contact.phoneHref,
-    icon: Phone,
-    label: "Call Us",
-  },
-  {
-    href: `mailto:${contact.email}`,
-    icon: Mail,
-    label: "Email Us",
-  },
-  {
-    href: contact.mapUrl,
-    icon: MapPin,
-    label: "Visit Our Flagship Store",
-  },
-];
+interface ContactDrawerProps {
+  whatsapp?: SupportWhatsApp;
+}
 
-export function ContactDrawer() {
+export function ContactDrawer({ whatsapp }: ContactDrawerProps) {
+  const rows = [
+    ...(whatsapp
+      ? [
+          {
+            href: whatsapp.href,
+            icon: MessageCircle,
+            label: "WhatsApp",
+          },
+        ]
+      : []),
+    {
+      href: `mailto:${contact.email}`,
+      icon: Mail,
+      label: "Email Us",
+    },
+    {
+      href: contact.mapUrl,
+      icon: MapPin,
+      label: "Visit Us",
+    },
+  ];
+
   return (
     <Sheet>
       <SheetTrigger
@@ -59,7 +63,7 @@ export function ContactDrawer() {
           </SheetClose>
         </div>
         <ul className="grid px-(--gutter)" role="list">
-          {ROWS.map((row) => {
+          {rows.map((row) => {
             const Icon = row.icon;
             return (
               <li key={row.label}>

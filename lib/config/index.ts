@@ -66,14 +66,12 @@ export const shopConfig = {
   },
   site: {
     contact: {
-      address: "123 Example Street, Mumbai, India",
-      careersEmail: "careers@loremipsum.example",
-      communityEmail: "community@loremipsum.example",
-      email: "hello@loremipsum.example",
-      mapUrl: "https://maps.google.com",
+      address: "Hiranandani Service Road, Sector 7, Kharghar, Panvel, Maharashtra 410210, India",
+      email: "uniplusdev@gmail.com",
+      hours: "Monday – Sunday, 11am – 8pm IST",
+      mapUrl:
+        "https://www.google.com/maps/search/?api=1&query=Hiranandani+Service+Road+Sector+7+Kharghar+Panvel+Maharashtra+410210",
       phone: "+91 90000 00000",
-      phoneHref: "tel:+919000000000",
-      whatsappHref: "https://wa.me/919000000000",
     },
     description: "A high-fashion Shopify storefront template built with Next.js and Eve.",
     name: "Lorem Ipsum",
