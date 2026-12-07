@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ProductViewedTracker } from "@/components/analytics/trackers";
+import { BackToProducts } from "@/components/product-detail/back-to-products";
 import {
   ProductDetailSection,
   ProductDetailSkeleton,
@@ -81,6 +82,7 @@ export async function generateMetadata({
 export default function ProductPage({ params, searchParams }: PageProps<"/products/[handle]">) {
   return (
     <Page className="pt-0">
+      <BackToProducts />
       <Suspense fallback={<ProductDetailSkeleton />}>
         <ProductPageContent params={params} searchParams={searchParams} />
       </Suspense>

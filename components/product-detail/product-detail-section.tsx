@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { type ReactNode, Suspense } from "react";
 
+import { WishlistButton } from "@/components/product-card/wishlist-button";
 import { BundleComponents, BundleParents } from "@/components/product-detail/bundle-components";
 import { BuyButtons, PurchaseOptions } from "@/components/product-detail/buy-buttons";
 import { GiftCardPurchaseForm } from "@/components/product-detail/gift-card-purchase-form";
@@ -70,12 +71,19 @@ export function ProductDetailSection({
           { name: product.title, path: `/products/${product.handle}` },
         ]}
       />
-      <div className="grid grid-cols-1 items-start desktop:grid-cols-[minmax(0,800fr)_minmax(0,592fr)] desktop:px-(--gutter)">
+      <div
+        className="grid grid-cols-1 items-start desktop:grid-cols-[minmax(0,800fr)_minmax(0,592fr)] desktop:px-(--gutter)"
+        data-slot="product-detail"
+      >
         <ProductMediaArea product={product} selectedOptions={selectedOptions} />
         <ProductInfoArea product={product} variantPromise={variantPromise} />
       </div>
     </>
   );
+}
+
+function InclusiveOfTaxes() {
+  return <p className="type-meta text-ink-muted">Inclusive of all taxes</p>;
 }
 
 function ProductMediaArea({
@@ -113,15 +121,21 @@ function ProductInfoArea({
   const hasOptions = options.some((option) => option.values.length > 1);
   return (
     <div className="px-(--gutter) pt-(--gutter) pb-10 desktop:sticky desktop:top-(--header-bar-h) desktop:max-h-[calc(100svh-var(--header-bar-h))] desktop:self-start desktop:overflow-y-auto desktop:px-20 desktop:pt-[calc(140px-var(--header-bar-h))] desktop:pb-[140px]">
-      <div className="mx-auto grid w-full max-w-[432px] gap-10">
+      <div className="mx-auto grid w-full max-w-[432px] gap-6 desktop:gap-8">
         <div className="grid gap-3" data-slot="product-info-header">
-          <h1 className="type-meta-semibold text-ink">{product.title}</h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="type-h2 min-w-0 text-ink desktop:type-display">{product.title}</h1>
+            <WishlistButton product={product} variant="text" />
+          </div>
           {product.hasUniformPricing ? (
-            <ProductPrice
-              amount={product.priceRange.minVariantPrice.amount}
-              currencyCode={product.priceRange.minVariantPrice.currencyCode}
-              compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
-            />
+            <div className="grid gap-1">
+              <ProductPrice
+                amount={product.priceRange.minVariantPrice.amount}
+                currencyCode={product.priceRange.minVariantPrice.currencyCode}
+                compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
+              />
+              <InclusiveOfTaxes />
+            </div>
           ) : null}
         </div>
 
@@ -215,10 +229,11 @@ function ProductInfoContent({
 
   return (
     <ProductForm product={formProduct}>
-      <div className="grid gap-10">
+      <div className="grid gap-6 desktop:gap-8">
         {!product.hasUniformPricing ? (
-          <div data-slot="product-info-price">
+          <div className="grid gap-1" data-slot="product-info-price">
             {priceSlot ?? <ProductFormPrice fallbackVariant={fallbackVariant} />}
+            <InclusiveOfTaxes />
           </div>
         ) : null}
         {hasOptions ? (
@@ -239,6 +254,7 @@ function ProductInfoContent({
               price: selectedVariant?.price ?? product.priceRange.minVariantPrice,
               title: product.title,
             }}
+            quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
             sizeOption={
               sizeOption
                 ? {
@@ -266,7 +282,7 @@ function ProductInfoFallback({
   showLabel: boolean;
 }) {
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-6 desktop:gap-8">
       {!product.hasUniformPricing ? <div className="h-7" aria-hidden /> : null}
       {hasOptions ? (
         <ProductInfoOptions
@@ -385,7 +401,7 @@ export function ProductDetailSkeleton() {
         </div>
       </div>
       <div className="px-(--gutter) pt-(--gutter) pb-10 desktop:sticky desktop:top-(--header-bar-h) desktop:px-20 desktop:pb-[140px] desktop:pt-[calc(140px-var(--header-bar-h))]">
-        <div className="mx-auto grid w-full max-w-[432px] gap-10">
+        <div className="mx-auto grid w-full max-w-[432px] gap-6 desktop:gap-8">
           <div className="grid gap-3">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-24" />

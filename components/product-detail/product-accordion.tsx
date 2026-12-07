@@ -22,17 +22,17 @@ export function ProductAccordion({ descriptionHtml }: { descriptionHtml: string 
       ),
       defaultOpen: true,
       id: "description",
-      label: "description",
+      label: "Description",
     },
     {
       content: <p className="type-body-sm text-ink-muted">{STATIC_CONTENT.details}</p>,
       id: "details",
-      label: "details",
+      label: "Details",
     },
     {
       content: <p className="type-body-sm text-ink-muted">{STATIC_CONTENT.shipping}</p>,
       id: "shipping",
-      label: "shipping",
+      label: "Shipping",
     },
   ];
 

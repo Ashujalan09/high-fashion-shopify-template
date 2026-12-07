@@ -25,12 +25,12 @@ export function OptionPicker({
 }: OptionPickerProps) {
   const isSize = option.name.toLowerCase().includes("size");
   return (
-    <div className={cn("grid gap-3", className)} {...props}>
-      <div className="flex items-center justify-between gap-3">
+    <div className={cn("grid gap-2", className)} {...props}>
+      <div className="flex items-center justify-between gap-2">
         <span className="type-control text-ink">{option.name}</span>
         {isSize ? <SizeGuide category={sizeGuideCategory} /> : null}
       </div>
-      <div className={cn("flex flex-wrap gap-3", compact && "gap-x-1 gap-y-1")}>
+      <div className={cn("flex flex-wrap gap-2", compact && "gap-x-1 gap-y-1")}>
         {option.values.map((value) => {
           const targetClass = "focus-ring inline-flex min-h-9 min-w-9 cursor-pointer items-center";
           const boxClass = cn(
@@ -38,7 +38,7 @@ export function OptionPicker({
             isSize
               ? compact
                 ? "type-body-sm size-8"
-                : "type-label size-9 desktop:size-11"
+                : "type-label size-9 desktop:size-10"
               : compact
                 ? "type-body-sm min-h-8 px-2"
                 : "type-label min-h-[26px] px-1.5 desktop:h-11 desktop:px-4",
@@ -85,7 +85,7 @@ export function OptionPicker({
           );
         })}
       </div>
-      {footnote ? <p className="type-control pt-3 text-ink">{footnote}</p> : null}
+      {footnote ? <p className="type-control pt-2 text-ink">{footnote}</p> : null}
     </div>
   );
 }

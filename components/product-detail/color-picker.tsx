@@ -27,7 +27,7 @@ function SwatchVisual({
     <span
       aria-hidden="true"
       className={cn(
-        "relative block size-4 overflow-hidden border transition-colors",
+        "relative block size-5 overflow-hidden border transition-colors desktop:size-6",
         selected ? "border-ink ring-1 ring-ink ring-offset-1 ring-offset-paper" : "border-ink/20",
       )}
       title={label}
@@ -51,9 +51,13 @@ export function ColorPicker({
   className,
   ...props
 }: ColorPickerProps) {
+  const selectedName = option.values.find((value) => value.selected)?.name;
   return (
-    <div className={cn("grid gap-3", className)} {...props}>
-      <span className="type-control text-ink">{option.name}</span>
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)} {...props}>
+      <span className="type-control text-ink">
+        {option.name}
+        {selectedName ? <span className="text-ink-muted">: {selectedName}</span> : null}
+      </span>
       <div className="flex flex-wrap gap-2">
         {option.values.map((value) => {
           const color = value.swatch?.color ?? getColorSwatch(value.name);

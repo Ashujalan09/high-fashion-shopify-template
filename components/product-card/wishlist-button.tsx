@@ -9,11 +9,12 @@ import { toggleWishlist, useIsWishlisted } from "@/lib/wishlist/client";
 interface WishlistButtonProps {
   className?: string;
   product: ProductCard;
-  variant?: "card" | "inline";
+  variant?: "card" | "inline" | "text";
 }
 
 export function WishlistButton({ className, product, variant = "card" }: WishlistButtonProps) {
   const saved = useIsWishlisted(product.id);
+  const isText = variant === "text";
   const button = (
     <button
       aria-label={
@@ -24,7 +25,10 @@ export function WishlistButton({ className, product, variant = "card" }: Wishlis
         "focus-ring z-10 flex cursor-pointer items-center justify-center text-ink",
         variant === "card"
           ? "absolute bottom-2 left-2 size-11 bg-paper/90 opacity-0 backdrop-blur-sm transition-opacity duration-(--motion-base) ease-(--ease-standard) group-has-[:focus-visible]/card:opacity-100 group-hover/card:opacity-100 hover:bg-paper focus-visible:opacity-100 pointer-coarse:opacity-100"
-          : "absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2",
+          : isText
+            ? "min-h-9 shrink-0 gap-2 text-ink-muted transition-colors hover:text-ink"
+            : "absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2",
+        saved && isText && "text-ink",
         className,
       )}
       onClick={(event) => {
@@ -36,10 +40,11 @@ export function WishlistButton({ className, product, variant = "card" }: Wishlis
       type="button"
     >
       <Bookmark
-        className={variant === "card" ? "size-4.5" : "size-5"}
+        className={variant === "card" ? "size-4.5" : isText ? "size-4" : "size-5"}
         fill={saved ? "currentColor" : "none"}
-        strokeWidth={1.25}
+        strokeWidth={isText ? 1.5 : 1.25}
       />
+      {isText ? <span className="type-control">{saved ? "Saved" : "Save"}</span> : null}
     </button>
   );
 
