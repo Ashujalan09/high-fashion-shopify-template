@@ -5,10 +5,10 @@ Deployed baseline: `https://high-fashion-shopify-template.vercel.app` on 7 Decem
 
 ## UX 027 — contact details and the unsupported call option
 
-| State    | Evidence                                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Deployed | [contact 1440](deployed/contact-1440.png) · [contact 390](deployed/contact-390.png)                                             |
-| Deployed | The page shows “Call us”, the placeholder `+91 90000 00000`, `hello@loremipsum.example` and `123 Example Street, Mumbai, India`. |
+| State    | Evidence                                                                                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deployed | [contact 1440](deployed/contact-1440.png) · [contact 390](deployed/contact-390.png)                                                                                    |
+| Deployed | The page shows “Call us”, the placeholder `+91 90000 00000`, `hello@loremipsum.example` and `123 Example Street, Mumbai, India`.                                       |
 | Branch   | Phone channel removed. Email and address come from the merchant's Shopify store. WhatsApp renders only when the shop metafield `custom.support_whatsapp` has a number. |
 
 The store's Shopify Admin has `uniplusdev@gmail.com` as its contact email and
