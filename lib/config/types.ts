@@ -83,7 +83,6 @@ export interface ShopConfig {
       email: string;
       hours: string;
       mapUrl: string;
-      phone: string;
     };
     description: string;
     name: string;

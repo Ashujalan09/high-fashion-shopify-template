@@ -71,7 +71,6 @@ export const shopConfig = {
       hours: "Monday – Sunday, 11am – 8pm IST",
       mapUrl:
         "https://www.google.com/maps/search/?api=1&query=Hiranandani+Service+Road+Sector+7+Kharghar+Panvel+Maharashtra+410210",
-      phone: "+91 90000 00000",
     },
     description: "A high-fashion Shopify storefront template built with Next.js and Eve.",
     name: "Lorem Ipsum",
