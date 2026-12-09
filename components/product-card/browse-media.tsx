@@ -61,7 +61,7 @@ function imageClassName(view: CardView) {
 }
 
 const ARROW_CLASS =
-  "focus-ring pointer-events-auto flex size-10 cursor-pointer items-center justify-center bg-transparent opacity-0 transition-[opacity,background-color] duration-(--motion-base) ease-(--ease-standard) focus-visible:bg-paper focus-visible:text-ink focus-visible:opacity-100 group-has-[:focus-visible]/media:opacity-100 group-hover/card:opacity-100 pointer-coarse:opacity-100 desktop:size-11 motion-reduce:transition-none";
+  "focus-ring pointer-events-auto flex size-10 cursor-pointer items-center justify-center bg-transparent opacity-0 transition-[opacity,background-color] duration-(--motion-base) ease-(--ease-standard) focus-visible:bg-paper focus-visible:text-ink focus-visible:opacity-100 group-has-[:focus-visible]/media:opacity-100 group-hover/card:opacity-100 max-tablet:pointer-coarse:pointer-events-none tablet:pointer-coarse:opacity-100 desktop:size-11 motion-reduce:transition-none";
 
 const SIZE_CLASS =
   "type-label pointer-events-auto inline-flex min-h-9 min-w-9 flex-1 items-center justify-center px-2 transition-colors duration-(--motion-fast) ease-(--ease-standard) motion-reduce:transition-none";
@@ -416,6 +416,22 @@ function BrowseProductMediaGallery({
             ),
           )}
         </div>
+      ) : null}
+
+      {hasGallery ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-2.5 z-10 flex justify-center gap-1 tablet:hidden"
+          data-slot="gallery-dots"
+        >
+          {images.map((image, imageIndex) => (
+            <span
+              className="h-1 w-1 rounded-full bg-ink/30 transition-[width,background-color] duration-(--motion-base) ease-(--ease-standard) data-[active=true]:w-3 data-[active=true]:bg-ink motion-reduce:transition-none"
+              data-active={imageIndex === activeIndex}
+              key={image.url}
+            />
+          ))}
+        </span>
       ) : null}
 
       {hasGallery ? (

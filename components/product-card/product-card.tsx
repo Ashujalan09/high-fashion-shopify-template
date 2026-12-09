@@ -8,6 +8,7 @@ import {
   ColorSwitchProvider,
   SelectedColorLink,
   SelectedColorName,
+  SelectedColorNote,
 } from "@/components/product-card/color-switch";
 import { QuickShop } from "@/components/product-card/quick-shop";
 import { WishlistButton } from "@/components/product-card/wishlist-button";
@@ -103,6 +104,17 @@ function cardSizes(product: ProductCardType) {
   );
 }
 
+const SIZE_NOTE_CLASS = "type-label text-ink tablet:hidden";
+
+// Silent when every size is in stock; a fully sold-out card already carries the badge.
+function sizeAvailabilityNote(sizes: Array<{ available: boolean; name: string }>) {
+  const inStock = sizes.filter((size) => size.available).map((size) => size.name);
+  if (inStock.length === 0 || inStock.length === sizes.length) return undefined;
+  if (inStock.length <= 2) return `Only ${inStock.join(", ")} left`;
+  const soldOut = sizes.filter((size) => !size.available).map((size) => size.name);
+  return `Sold out in ${soldOut.join(", ")}`;
+}
+
 function swatchStyle(swatch: { color?: string; image?: string } | undefined) {
   if (!swatch) return undefined;
   return {
@@ -179,6 +191,10 @@ export function ProductCard({
   const colorHrefs = switchColors.length
     ? Object.fromEntries(Object.entries(colorMedia).map(([name, media]) => [name, media.href]))
     : undefined;
+  const sizeNote = sizeAvailabilityNote(sizeHrefs);
+  const colorSizeNotes = Object.fromEntries(
+    Object.entries(colorMedia).map(([name, media]) => [name, sizeAvailabilityNote(media.sizes)]),
+  );
   // Four swatches fit the corner; the card's own colour always stays among them.
   const currentColorIndex = switchColors.findIndex((color) => color.name === product.colorName);
   const visibleSwitchColors =
@@ -316,10 +332,11 @@ export function ProductCard({
           ) : null}
         </div>
       ) : isBrowse ? (
-        <div className="grid gap-1 px-6 pt-2 desktop:pt-6">
+        <div className="grid gap-0.5 px-3 pt-2.5 tablet:gap-1 tablet:px-6 desktop:pt-6">
           <div className="flex min-w-0 items-start justify-between gap-2">
             <h3 className="type-caption min-w-0 flex-1 text-ink">
               <ProductTitleLink
+                className="min-h-6 tablet:min-h-9"
                 colorHrefs={colorHrefs}
                 colorName={product.colorName}
                 href={href}
@@ -329,22 +346,20 @@ export function ProductCard({
             </h3>
             {showActions ? <WishlistButton product={product} variant="inline" /> : null}
           </div>
-          {product.colorName ? (
-            <p aria-hidden="true" className="type-body-sm truncate text-ink-muted">
-              <SelectedColorName fallback={product.colorName} />
-            </p>
-          ) : null}
-          {showPrice ? (
+          {showPrice || product.colorName ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">
-              {product.maxPrice.amount !== product.price.amount ? (
+              {showPrice && product.maxPrice.amount !== product.price.amount ? (
                 <span className="type-body-sm text-ink-muted">From</span>
               ) : null}
-              <Price
-                amount={product.price.amount}
-                className="type-body-sm text-ink"
-                currencyCode={product.price.currencyCode}
-              />
-              {product.compareAtPrice &&
+              {showPrice ? (
+                <Price
+                  amount={product.price.amount}
+                  className="type-body-sm text-ink"
+                  currencyCode={product.price.currencyCode}
+                />
+              ) : null}
+              {showPrice &&
+              product.compareAtPrice &&
               Number(product.compareAtPrice.amount) > Number(product.price.amount) ? (
                 <Price
                   amount={product.compareAtPrice.amount}
@@ -352,12 +367,22 @@ export function ProductCard({
                   currencyCode={product.compareAtPrice.currencyCode}
                 />
               ) : null}
+              {product.colorName ? (
+                <span aria-hidden="true" className="type-body-sm min-w-0 truncate text-ink-muted">
+                  {showPrice ? <span className="mr-1.5">·</span> : null}
+                  <SelectedColorName fallback={product.colorName} />
+                </span>
+              ) : null}
             </div>
           ) : null}
-          {sizeHrefs.length > 0 ? (
-            <p className="type-label line-clamp-2 text-ink-muted tablet:hidden">
-              Sizes {sizeHrefs.map((size) => size.name).join(" ")}
-            </p>
+          {colorHrefs ? (
+            <SelectedColorNote
+              className={SIZE_NOTE_CLASS}
+              fallback={sizeNote}
+              notes={colorSizeNotes}
+            />
+          ) : sizeNote ? (
+            <p className={SIZE_NOTE_CLASS}>{sizeNote}</p>
           ) : null}
         </div>
       ) : captionLayout === "compact" ? (

@@ -37,6 +37,18 @@ export function SelectedColorName({ fallback }: { fallback: string }) {
   return useSelectedColor() ?? fallback;
 }
 
+interface SelectedColorNoteProps {
+  className?: string;
+  fallback?: string;
+  notes: Record<string, string | undefined>;
+}
+
+export function SelectedColorNote({ className, fallback, notes }: SelectedColorNoteProps) {
+  const selected = useSelectedColor();
+  const note = selected && selected in notes ? notes[selected] : fallback;
+  return note ? <p className={className}>{note}</p> : null;
+}
+
 interface SelectedColorLinkProps extends Omit<ComponentProps<typeof Link>, "href"> {
   fallbackHref: string;
   hrefs: Record<string, string>;
