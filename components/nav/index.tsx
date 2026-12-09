@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { shopConfig } from "@/lib/config";
+import { getSupportWhatsApp } from "@/lib/contact/server";
 
 import { NavAccount, NavAccountFallback } from "./account";
 import { CartIcon, CartIconFallback } from "./cart";
@@ -8,7 +9,9 @@ import { ContactDrawer } from "./contact-drawer";
 import { NavChrome } from "./nav-chrome";
 import { NavWishlist } from "./wishlist";
 
-export function Nav() {
+export async function Nav() {
+  const whatsapp = await getSupportWhatsApp();
+
   return (
     <NavChrome
       actions={
@@ -17,7 +20,7 @@ export function Nav() {
           <Suspense fallback={<CartIconFallback />}>
             <CartIcon />
           </Suspense>
-          <ContactDrawer />
+          <ContactDrawer whatsapp={whatsapp} />
           {shopConfig.auth.isEnabled && (
             <Suspense fallback={<NavAccountFallback />}>
               <NavAccount />

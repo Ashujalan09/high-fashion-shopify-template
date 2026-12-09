@@ -419,8 +419,9 @@ verification.
   Next.js because they need forms, local state or a client-side size finder. Navigation remains
   code-owned in `lib/nav/index.ts`. Do not add local static routes for Shopify handles; see
   [`CONTENT.md`](./CONTENT.md).
-- **Forms:** the contact form and both newsletter forms only show a local success state. They do not
-  send mail, create a Shopify customer or post to a marketing provider.
+- **Forms:** the contact forms validate through a Server Action and prepare a `mailto:` handoff; they
+  do not send mail, create a Shopify customer or post to a marketing provider until the shopper sends
+  the prepared message. Both newsletter forms show an unavailable status.
 - **Hosted commerce surfaces:** checkout, payment failure, order status and customer account sign-in
   are Shopify-hosted. Customer accounts use Shopify's Customer Account API and require credentials
   plus registered callback URLs.

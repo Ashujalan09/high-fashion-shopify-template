@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { shopConfig } from "@/lib/config";
+import { getSupportWhatsApp } from "@/lib/contact/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 const DESCRIPTION = `Contact the ${shopConfig.site.name} concierge, track an order and find help with shipping, returns, sizing and care.`;
@@ -34,8 +35,9 @@ const QUICK_ANSWERS = [
   { href: "/support/atelier", label: "Inside the atelier" },
 ];
 
-export default function SupportHubPage() {
+export default async function SupportHubPage() {
   const { contact } = shopConfig.site;
+  const whatsapp = await getSupportWhatsApp();
 
   return (
     <SupportPage
@@ -60,21 +62,35 @@ export default function SupportHubPage() {
         </SupportCard>
         <SupportCard title="Talk to the concierge">
           <p>Choose the channel that suits you.</p>
-          <Button
-            className="w-full"
-            render={
-              <a href={contact.whatsappHref} rel="noreferrer" target="_blank">
+          {whatsapp ? (
+            <>
+              <Button
+                className="w-full"
+                render={
+                  <a href={whatsapp.href} rel="noreferrer" target="_blank">
+                    Start a Conversation
+                  </a>
+                }
+                size="lg"
+              >
                 Start a Conversation
-              </a>
-            }
-            size="lg"
-          >
-            Start a Conversation
-          </Button>
-          <p className="type-body-sm text-ink">
-            Email{" "}
-            <SupportInlineLink href={`mailto:${contact.email}`}>{contact.email}</SupportInlineLink>
-          </p>
+              </Button>
+              <p className="type-body-sm text-ink">
+                Email{" "}
+                <SupportInlineLink href={`mailto:${contact.email}`}>
+                  {contact.email}
+                </SupportInlineLink>
+              </p>
+            </>
+          ) : (
+            <Button
+              className="w-full"
+              render={<a href={`mailto:${contact.email}`}>Email the concierge</a>}
+              size="lg"
+            >
+              Email the concierge
+            </Button>
+          )}
           <p>We reply to the email address you provide.</p>
         </SupportCard>
         <div className="grid gap-6">

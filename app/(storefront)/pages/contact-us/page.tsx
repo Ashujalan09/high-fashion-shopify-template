@@ -1,46 +1,20 @@
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 
 import { ContactForm } from "@/components/content/contact-form";
 import { ContentPage, ContentSection } from "@/components/content/content-page";
 import { Link } from "@/components/ui/link";
 import { shopConfig } from "@/lib/config";
+import { getSupportWhatsApp } from "@/lib/contact/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 const { contact } = shopConfig.site;
 
-const CHANNELS = [
-  {
-    href: contact.phoneHref,
-    icon: Phone,
-    label: "Call us",
-    lines: [contact.phone, "Monday – Sunday, 11AM to 8PM IST"],
-  },
-  {
-    href: contact.whatsappHref,
-    icon: MessageCircle,
-    label: "WhatsApp",
-    lines: [contact.phone, "Monday – Sunday, 11AM to 8PM IST"],
-  },
-  {
-    href: `mailto:${contact.email}`,
-    icon: Mail,
-    label: "Email",
-    lines: [contact.email, "We reply within one working day."],
-  },
-  {
-    href: contact.mapUrl,
-    icon: MapPin,
-    label: "Visit us",
-    lines: [contact.address, "Open daily, 11am – 8pm"],
-  },
-];
-
 export const metadata: Metadata = {
   alternates: buildAlternates({ pathname: "/pages/contact-us" }),
-  description: `Contact ${shopConfig.site.name} about orders, sizing, returns and appointments.`,
+  description: `Contact ${shopConfig.site.name} about orders, sizing, returns and appointments by WhatsApp, email or at the studio.`,
   openGraph: buildOpenGraph({
-    description: `Contact ${shopConfig.site.name} about orders, sizing, returns and appointments.`,
+    description: `Contact ${shopConfig.site.name} about orders, sizing, returns and appointments by WhatsApp, email or at the studio.`,
     title: "Contact Us",
     type: "website",
     url: "/pages/contact-us",
@@ -48,13 +22,40 @@ export const metadata: Metadata = {
   title: "Contact Us",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const whatsapp = await getSupportWhatsApp();
+
+  const channels = [
+    ...(whatsapp
+      ? [
+          {
+            href: whatsapp.href,
+            icon: MessageCircle,
+            label: "WhatsApp",
+            lines: [whatsapp.number, contact.hours],
+          },
+        ]
+      : []),
+    {
+      href: `mailto:${contact.email}`,
+      icon: Mail,
+      label: "Email",
+      lines: [contact.email, "We reply within one working day."],
+    },
+    {
+      href: contact.mapUrl,
+      icon: MapPin,
+      label: "Visit us",
+      lines: [contact.address, contact.hours],
+    },
+  ];
+
   return (
     <ContentPage title="Need help?">
       <ContentSection>
         <p>
           Our team is here for product and sizing questions, orders, returns and anything else.
-          Reach us on the phone, on WhatsApp or by e-mail — or send a message below.
+          Reach us {whatsapp ? "on WhatsApp or " : ""}by e-mail — or send a message below.
         </p>
       </ContentSection>
 
@@ -68,12 +69,12 @@ export default function ContactPage() {
         </p>
       </ContentSection>
 
-      <div className="grid gap-8 tablet:grid-cols-2">
-        {CHANNELS.map((channel) => {
+      <div className="grid gap-8 tablet:grid-cols-2 desktop:grid-cols-3">
+        {channels.map((channel) => {
           const Icon = channel.icon;
           return (
             <a
-              className="grid content-start gap-3 border-t border-rule pt-4 transition-opacity hover:opacity-80"
+              className="focus-ring grid min-h-9 content-start gap-3 border-t border-rule pt-4 transition-opacity hover:opacity-80"
               href={channel.href}
               key={channel.label}
               rel={channel.href.startsWith("http") ? "noreferrer" : undefined}
@@ -95,10 +96,6 @@ export default function ContactPage() {
 
       <ContentSection heading="Send us a message">
         <ContactForm />
-        <p className="type-label text-ink-muted">
-          For career enquiries write to {contact.careersEmail}, and for collaborations to{" "}
-          {contact.communityEmail}.
-        </p>
       </ContentSection>
     </ContentPage>
   );

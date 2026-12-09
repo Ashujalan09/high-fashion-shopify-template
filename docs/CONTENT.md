@@ -68,6 +68,12 @@ serve the Shopify blog. The seeder creates nine pages; Shopify's pre-existing `c
 12. **Deleted routes stay deleted.** If a Shopify page is removed, add a redirect or a 404; do not
     restore a local static route. The exception is an app-owned tool that was never Shopify
     content.
+13. **Contact details have one code source and one optional Shopify field.** The support email,
+    address and hours live in `shopConfig.site.contact`. WhatsApp comes from the shop metafield
+    `custom.support_whatsapp`; leave the metafield empty to hide the channel. The Storefront API
+    exposes no structured shop phone or address, so do not parse them out of a policy body. The
+    metafield read is cached under the `shop-contact` tag; call `/api/revalidate?tag=shop-contact`
+    after changing the number.
 
 ## Seeding commands
 
