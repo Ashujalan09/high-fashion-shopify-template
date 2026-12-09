@@ -201,6 +201,7 @@ function MediaVideo({
       }
       previewImageFetchPriority={priority ? "high" : "auto"}
       previewImageLoading={priority ? "eager" : "lazy"}
+      previewImageSizes={HERO_IMAGE_SIZES}
       className={cn("h-full w-full scale-[1.04] object-cover", className)}
     />
   );
@@ -234,7 +235,10 @@ function Carousel({
         tabIndex={0}
       >
         {mediaItems.map((item, idx) => (
-          <Morph key={`${mediaKey(item)}-${idx}`} name={idx === 0 ? morphName : undefined}>
+          <Morph
+            key={`${mediaKey(item)}-${idx}`}
+            name={idx === activeIndex ? morphName : undefined}
+          >
             <CarouselSlide
               item={item}
               title={title}
@@ -280,7 +284,7 @@ function GridItem({
       ) : item.type === "placeholder" ? (
         <ImagePlaceholder className="size-full" />
       ) : (
-        <LightboxTrigger image={item.image}>
+        <LightboxTrigger image={item.image} label={`Enlarge ${title}`}>
           <MediaImage
             item={item}
             title={title}
@@ -350,7 +354,7 @@ function Grid({
               ) : hero.type === "placeholder" ? (
                 <ImagePlaceholder className="size-full" />
               ) : (
-                <LightboxTrigger image={hero.image}>
+                <LightboxTrigger image={hero.image} label={`Enlarge ${title}`}>
                   <MediaImage
                     item={hero}
                     title={title}

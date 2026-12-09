@@ -57,11 +57,20 @@ export function Lightbox({ label, children }: { label: string; children: ReactNo
   );
 }
 
-export function LightboxTrigger({ image, children }: { image: ImageType; children: ReactNode }) {
+export function LightboxTrigger({
+  children,
+  image,
+  label,
+}: {
+  children: ReactNode;
+  image: ImageType;
+  label?: string;
+}) {
   const open = useContext(LightboxContext);
   return (
     <button
       type="button"
+      aria-label={label}
       onClick={() => open?.(image)}
       className="group/zoom focus-ring relative h-full w-full cursor-zoom-in"
     >

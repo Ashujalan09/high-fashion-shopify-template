@@ -55,6 +55,7 @@ export function BuyButtons({
   const [quantity, setQuantity] = useState(1);
   const [purchaseOption, setPurchaseOption] = useState("");
   const [showStickyAction, setShowStickyAction] = useState(false);
+  // The fly animation delays the drawer, so a second click in that window must not submit again.
   // The wrapper renders only once a variant resolves, so track it in state rather than reading a ref on mount.
   const [addToCartNode, setAddToCartNode] = useState<HTMLDivElement | null>(null);
   const formId = useId();
@@ -162,9 +163,16 @@ export function BuyButtons({
               event.preventDefault();
               return;
             }
+            // Disabling the submitter before React re-renders closes the double-click window during the fly.
+            const submitter = event.submitter instanceof HTMLButtonElement ? event.submitter : null;
+            if (submitter) submitter.disabled = true;
             onAddToCart?.();
             // The bag opens after the thumbnail lands, because the drawer covers the header bag.
-            void flyToBag(event.submitter, galleryImageUrl()).then(openOverlay);
+            void flyToBag(submitter, galleryImageUrl())
+              .then(openOverlay)
+              .finally(() => {
+                if (submitter) submitter.disabled = false;
+              });
           },
         })}
         className="grid gap-6"

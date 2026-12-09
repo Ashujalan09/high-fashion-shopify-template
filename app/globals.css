@@ -191,6 +191,7 @@
   --grid-row-gap: 24px;
   --card-inset: 8px;
   --header-bar-h: 56px;
+  --header-offset: var(--header-bar-h);
   --header-total-h: 56px;
   --drawer-search: 100%;
   --drawer-filter: 100%;
@@ -647,8 +648,16 @@
   animation-duration: var(--motion-morph);
 }
 
+/* The sub-1100px sticky action bar covers the fold, so focused content must scroll clear of it. */
+@media (width < 1100px) {
+  html:has([data-slot="sticky-add-to-cart"]) {
+    scroll-padding-block-end: 5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
+  ::view-transition-image-pair(*),
   ::view-transition-new(*),
   ::view-transition-old(*) {
     animation-delay: 0s !important;
@@ -662,6 +671,7 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

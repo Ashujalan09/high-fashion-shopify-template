@@ -30,6 +30,8 @@ export function flyToBag(origin: Element | null | undefined, imageUrl: string | 
 
   const from = origin.getBoundingClientRect();
   const to = bag.getBoundingClientRect();
+  // A translated-off-screen header still reports client rects, so the thumbnail must land somewhere visible.
+  if (to.bottom <= 0 || to.top >= window.innerHeight) return Promise.resolve();
   const width = THUMB_WIDTH;
   const height = width * 1.5;
   const startX = from.left + from.width / 2 - width / 2;

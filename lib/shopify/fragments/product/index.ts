@@ -197,10 +197,22 @@ export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
         height
       }
     }
-    # Per-colour stock: firstSelectableVariant ignores availability, so cards read it from the variants.
+    # Per-colour stock and price: firstSelectableVariant ignores availability, so cards read the variants.
     variants(first: 100) {
+      pageInfo {
+        hasNextPage
+      }
       nodes {
         availableForSale
+        compareAtPrice {
+          amount
+          currencyCode
+        }
+        price {
+          amount
+          currencyCode
+        }
+        quantityAvailable
         selectedOptions {
           name
           value
@@ -223,9 +235,9 @@ export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
           availableForSale
           image {
             url
-        altText
-        width
-        height
+            altText
+            width
+            height
           }
           selectedOptions {
             name

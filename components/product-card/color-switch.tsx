@@ -82,7 +82,7 @@ export function ColorSwatchButtons({
         <button
           aria-label={color.available ? color.name : `${color.name}, sold out`}
           aria-pressed={selected === color.name}
-          className="group/swatch focus-ring flex size-6 cursor-pointer items-center justify-center disabled:cursor-not-allowed"
+          className="group/swatch focus-ring flex size-9 cursor-pointer items-center justify-center disabled:cursor-not-allowed"
           data-selected={selected === color.name}
           disabled={!color.available}
           key={color.name}
@@ -101,7 +101,7 @@ export function ColorSwatchButtons({
       {moreCount > 0 ? (
         <Link
           aria-label={`${moreCount} more colours for ${title}`}
-          className="type-label focus-ring ml-1 flex h-4 min-w-4 items-center justify-center bg-paper/85 px-1 text-ink-strong"
+          className="type-label focus-ring ml-1 flex min-h-9 min-w-9 items-center justify-center bg-paper/85 px-2 text-ink-strong"
           href={moreHref}
           prefetch={false}
         >

@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { Morph } from "@/components/motion/morph";
 import { type BrowseColorMedia, BrowseProductMedia } from "@/components/product-card/browse-media";
+import { ColorAwareBadge, ColorAwarePrice } from "@/components/product-card/color-summary";
 import {
   ColorSwatchButtons,
   ColorSwitchProvider,
@@ -184,6 +185,7 @@ export function ProductCard({
       featuredImage: color.image,
       ghost: color.media.ghost,
       href: buildProductUrl(product.handle, colorCard.defaultVariantSelectedOptions ?? []),
+      hoverImage: colorCard.hoverImage,
       model: color.media.model,
       sizes: cardSizes(colorCard),
     };
@@ -262,7 +264,13 @@ export function ProductCard({
           </Morph>
         )}
 
-        {!isCart ? <ProductBadge product={product} soldOutLabel={outOfStockText} /> : null}
+        {!isCart ? (
+          switchColors.length > 0 ? (
+            <ColorAwareBadge outOfStockText={outOfStockText} product={product} />
+          ) : (
+            <ProductBadge product={product} soldOutLabel={outOfStockText} />
+          )
+        ) : null}
 
         {showSwatches && !isCart && switchColors.length > 1 ? (
           <div className="absolute top-1 right-1 z-10">
@@ -273,7 +281,7 @@ export function ProductCard({
                 style: swatchStyle(cardSwatch(color)),
               }))}
               moreCount={switchColors.length - visibleSwitchColors.length}
-              moreHref={href}
+              moreHref={buildProductUrl(product.handle, [])}
               title={product.title}
             />
           </div>
@@ -336,7 +344,7 @@ export function ProductCard({
           <div className="flex min-w-0 items-start justify-between gap-2">
             <h3 className="type-caption min-w-0 flex-1 text-ink">
               <ProductTitleLink
-                className="min-h-6 tablet:min-h-9"
+                className="min-h-9"
                 colorHrefs={colorHrefs}
                 colorName={product.colorName}
                 href={href}
@@ -348,24 +356,29 @@ export function ProductCard({
           </div>
           {showPrice || product.colorName ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">
-              {showPrice && product.maxPrice.amount !== product.price.amount ? (
-                <span className="type-body-sm text-ink-muted">From</span>
-              ) : null}
               {showPrice ? (
-                <Price
-                  amount={product.price.amount}
-                  className="type-body-sm text-ink"
-                  currencyCode={product.price.currencyCode}
-                />
-              ) : null}
-              {showPrice &&
-              product.compareAtPrice &&
-              Number(product.compareAtPrice.amount) > Number(product.price.amount) ? (
-                <Price
-                  amount={product.compareAtPrice.amount}
-                  className="type-body-sm text-ink-muted line-through"
-                  currencyCode={product.compareAtPrice.currencyCode}
-                />
+                switchColors.length > 0 ? (
+                  <ColorAwarePrice layout="browse" product={product} />
+                ) : (
+                  <>
+                    {product.maxPrice.amount !== product.price.amount ? (
+                      <span className="type-body-sm text-ink-muted">From</span>
+                    ) : null}
+                    <Price
+                      amount={product.price.amount}
+                      className="type-body-sm text-ink"
+                      currencyCode={product.price.currencyCode}
+                    />
+                    {product.compareAtPrice &&
+                    Number(product.compareAtPrice.amount) > Number(product.price.amount) ? (
+                      <Price
+                        amount={product.compareAtPrice.amount}
+                        className="type-body-sm text-ink-muted line-through"
+                        currencyCode={product.compareAtPrice.currencyCode}
+                      />
+                    ) : null}
+                  </>
+                )
               ) : null}
               {product.colorName ? (
                 <span aria-hidden="true" className="type-body-sm min-w-0 truncate text-ink-muted">
@@ -401,11 +414,15 @@ export function ProductCard({
             </p>
           ) : null}
           {showPrice ? (
-            <Price
-              amount={product.price.amount}
-              className="type-label text-ink"
-              currencyCode={product.price.currencyCode}
-            />
+            switchColors.length > 0 ? (
+              <ColorAwarePrice layout="compact" product={product} />
+            ) : (
+              <Price
+                amount={product.price.amount}
+                className="type-label text-ink"
+                currencyCode={product.price.currencyCode}
+              />
+            )
           ) : null}
         </div>
       ) : captionLayout === "row" ? (

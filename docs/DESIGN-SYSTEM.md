@@ -163,10 +163,13 @@ template leftover and should be removed unless it is the shared modal elevation.
 
 | Token                | Value                         | Use                                    |
 | -------------------- | ----------------------------- | -------------------------------------- |
-| `--ease-standard`    | `cubic-bezier(.2, .6, .2, 1)` | All authored motion                    |
+| `--ease-standard`    | `cubic-bezier(.2, .6, .2, 1)` | All authored motion except the accent  |
+| `--ease-accent`      | `cubic-bezier(.5, 0, 0, 1)`   | Hero rise-in, card↔PDP morph           |
 | `--motion-fast`      | 100ms                         | Small colour and opacity tweaks        |
 | `--motion-base`      | 300ms                         | Header, mega menu, drawers, dialogs    |
 | `--motion-long`      | 500ms                         | Announcement swap, image crossfade     |
+| `--motion-morph`     | 500ms                         | Card↔PDP view transition               |
+| `--motion-fly`       | 650ms                         | Add-to-bag thumbnail                   |
 | `--motion-image`     | 600ms                         | Editorial and product-card image scale |
 | `--motion-underline` | 350ms                         | Nav underline                          |
 
@@ -354,11 +357,12 @@ tokens. Do not move domain types into `components/ui/`.
 **Product card**
 
 - Media 2:3, `bg-surface` placeholder, second image crossfades on hover/focus over 500ms.
-- Featured image scales 1.03 over 600ms with `--ease-standard`; reduced motion disables the scale.
-- Colour cards: a product with two or more colours in stock or on a filter match lists one card per
-  colour. Each card shows that colour's photos (`custom.model_images`, `custom.ghost_images` variant
-  metafields); the hover peek uses the same-colour second photo. Products with one colour show no swatches.
-- Swatches are 24px buttons around a 12px dot, `aria-pressed`, and visually hidden colour names. Hover
+- The hover photo settles from 1.03 to 1 over 500ms with `--ease-standard`; reduced motion keeps it still.
+- Colour cards: a product with two or more colours in stock lists one card per in-stock colour; a
+  colour filter narrows the set. Each card shows that colour's photos (`custom.model_images`,
+  `custom.ghost_images` variant metafields); untagged colours fall back to the product's second photo
+  for the hover peek. Products with one colour show no swatches.
+- Swatches are 36px targets around a 12px dot, `aria-pressed`, and visually hidden colour names. Hover
   with a fine pointer selects the colour; click does the same on touch. Sold-out colours are disabled.
   At most four swatches show, then a `+N` link to the product.
 - The listing view toggle offers `model` and `item` only. The `image` view is hidden until outdoor
@@ -391,7 +395,7 @@ tokens. Do not move domain types into `components/ui/`.
 **Product detail**
 
 - 50/50 split at desktop. Gallery 720px wide, stacked 2:3 images; mobile is a full-width
-  scroll-snap strip with 6px dots, a `1 / N` counter at the bottom-right of the photo (`type-label`
+  scroll-snap strip with a `1 / N` counter at the bottom-right of the photo (`type-label`
   on `bg-paper/85`), and 36px hit areas.
 - Desktop photos zoom to 1.5× on hover with a fine pointer; the transform origin follows the cursor.
   Click still opens the lightbox. Video does not zoom. Reduced motion keeps the photo still.
@@ -420,23 +424,27 @@ tokens. Do not move domain types into `components/ui/`.
 
 ## 6. Motion and interaction
 
-| Surface             | Trigger             | Motion                                         |
-| ------------------- | ------------------- | ---------------------------------------------- |
-| Announcement        | 3s timer            | 500ms opacity + 4px translate                  |
-| Header collapse     | scroll > 24px       | 300ms height/opacity with `--ease-standard`    |
-| Nav underline       | hover/focus/open    | 350ms scaleX from the left                     |
-| Mega menu           | hover/focus-visible | 500ms clip-path wipe, in and out               |
-| Drawers and dialogs | open/close          | 300ms transform/opacity; overlay 300ms opacity |
-| Newsletter          | open/close          | 300ms fade + 4px/2% scale                      |
-| Product image       | card hover/focus    | 600ms scale 1.03; second image 500ms crossfade |
-| Editorial image     | tile hover/focus    | 600ms scale 1.03                               |
-| Button colour       | hover               | 300ms colour; no press state                   |
-| Swatch switch       | swatch pointer enter | colour and photos swap in place; no transition |
-| PDP photo zoom      | photo hover (fine pointer) | `--motion-long` scale 1.5, origin follows cursor |
-| Free-shipping bar   | subtotal change     | 500ms width (documented exception)             |
-| Accordion/chevron   | open/close          | 200ms chevron rotation; panel opens instantly  |
-| Tabs                | selection           | instant underline; no content slide            |
-| Rail scroll         | arrow key/button    | smooth scroll; instant under reduced motion    |
+| Surface             | Trigger                    | Motion                                            |
+| ------------------- | -------------------------- | ------------------------------------------------- |
+| Announcement        | 3s timer                   | 500ms opacity + 4px translate                     |
+| Header hide/show    | scroll > 4px               | 300ms translate; down hides, up reveals           |
+| Nav underline       | hover/focus/open           | 350ms scaleX from the left                        |
+| Mega menu           | hover/focus-visible        | 500ms clip-path wipe, in and out                  |
+| Drawers and dialogs | open/close                 | 300ms transform/opacity; overlay 300ms opacity    |
+| Newsletter          | open/close                 | 300ms fade + 4px/2% scale                         |
+| Product image       | card hover/focus           | 600ms scale 1.03; second image 500ms crossfade    |
+| Editorial image     | tile hover/focus           | 600ms scale 1.03                                  |
+| Button colour       | hover                      | 300ms colour; 100ms press scale 0.97              |
+| Swatch switch       | swatch pointer enter       | colour and photos swap in place; no transition    |
+| PDP photo zoom      | photo hover (fine pointer) | `--motion-long` scale 1.5, origin follows cursor  |
+| Hero copy           | first paint                | 600ms rise-in (opacity + 16px), CTA delayed 100ms |
+| Card ↔ PDP photo    | navigation                 | 500ms view-transition morph with 2px blur         |
+| Add to bag          | add to cart                | 650ms thumbnail arc into the bag                  |
+| Navigation line     | page navigation            | 8s scale from the left, 150ms delay               |
+| Free-shipping bar   | subtotal change            | 500ms width (documented exception)                |
+| Accordion/chevron   | open/close                 | 200ms chevron rotation; panel opens instantly     |
+| Tabs                | selection                  | instant underline; no content slide               |
+| Rail scroll         | arrow key/button           | smooth scroll; instant under reduced motion       |
 
 Interaction rules:
 
@@ -466,8 +474,8 @@ Interaction rules:
 - **Swatches.** Each dot has a visually hidden colour name; active state uses `aria-pressed` and a
   ring, not colour alone. Hover-to-switch is a convenience; the click path is the accessible one.
 - **Images.** Meaningful alt text for product/editorial images; empty alt for decorative hover images.
-- **Contrast.** Ink on white and `#4d4d4d` on white pass AA for body copy. Do not place white labels
-  on light imagery without a scrim.
+- **Contrast.** Ink on white and `#4d4d4d` on white pass AA for body copy. Text over imagery needs a
+  measured 4.5:1 (3:1 for large text) against every frame, or a paper surface/scrim behind it.
 - **Motion.** Respect `prefers-reduced-motion`; provide no autoplay that cannot be paused.
 
 ## 8. Performance

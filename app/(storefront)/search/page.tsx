@@ -138,7 +138,6 @@ async function SearchResults({
               captionLayout: "compact",
               className: "[&>div:first-child]:aspect-[348/447]",
               showActions: false,
-              showSwatches: false,
             }}
             initialPageInfo={results.pageInfo}
             initialProductIds={results.products.map((product) => product.id)}
@@ -182,7 +181,6 @@ function SearchProductCard({
       priority={priority}
       product={product}
       showActions={false}
-      showSwatches={false}
     />
   );
 }

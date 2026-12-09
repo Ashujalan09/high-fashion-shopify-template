@@ -241,11 +241,15 @@ export function applyCardColor(product: ProductCard, color: ProductCardColor): P
     ...product,
     availableForSale: color.available,
     colorName: color.name,
+    compareAtPrice: color.compareAtPrice,
     defaultVariantSelectedOptions: color.selectedOptions,
     featuredImage,
     hoverImage: otherImages[0] ?? null,
     images: featuredImage ? [featuredImage, ...otherImages] : otherImages,
+    maxPrice: color.maxPrice,
     options: color.options,
+    price: color.price,
+    totalInventory: color.totalInventory,
   };
 }
 

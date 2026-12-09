@@ -35,6 +35,7 @@ export function Header({
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const lastScrollY = useRef(0);
 
   const overlayOpen = searchOpen || searchPinned || menuOpen || mobileMenuOpen;
@@ -49,6 +50,12 @@ export function Header({
       if (currentY <= 0) {
         setHidden(false);
         lastScrollY.current = 0;
+        return;
+      }
+      // Hiding a header that holds focus would move the focused control off-screen.
+      if (headerRef.current?.contains(document.activeElement)) {
+        setHidden(false);
+        lastScrollY.current = currentY;
         return;
       }
       const delta = currentY - lastScrollY.current;
@@ -88,6 +95,7 @@ export function Header({
         isHidden && "-translate-y-full",
       )}
       data-app-header
+      ref={headerRef}
       data-hidden={isHidden || undefined}
       data-scrolled={solid}
       data-search-open={searchOpen || undefined}

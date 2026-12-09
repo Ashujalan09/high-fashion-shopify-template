@@ -19,6 +19,7 @@ interface AutoPlayVideoProps extends Omit<
   previewImageFetchPriority?: "auto" | "high" | "low";
   previewImageLoading?: "eager" | "lazy";
   priority?: boolean;
+  previewImageSizes?: string;
 }
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -38,6 +39,7 @@ export function AutoPlayVideo({
   previewImage,
   previewImageFetchPriority,
   previewImageLoading,
+  previewImageSizes = "100vw",
   priority = false,
   className,
   ...props
@@ -92,9 +94,10 @@ export function AutoPlayVideo({
           alt={previewImage.alt}
           fill
           className={cn("object-cover", className)}
-          sizes="(min-width: 1100px) 800px, 100vw"
+          sizes={previewImageSizes}
           fetchPriority={previewImageFetchPriority}
           loading={previewImageLoading}
+          preload={previewImageFetchPriority === "high"}
           draggable={false}
         />
       )}

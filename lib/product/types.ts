@@ -58,16 +58,20 @@ export interface OptionGroupState {
 
 export interface ProductCardColor {
   available: boolean;
+  compareAtPrice?: Money;
   image: Image | null;
   /** True when an active colour filter selects this colour. */
   isFilterMatch: boolean;
   /** This colour's own photos, from variant metafields; empty until the merchant tags them. */
   media: { ghost: Image[]; model: Image[] };
+  maxPrice: Money;
   name: string;
   /** Option values with stock counted within this colour only. */
   options: ProductCard["options"];
+  price: Money;
   selectedOptions: SelectedOption[];
   swatch?: OptionValueSwatch;
+  totalInventory?: number | null;
 }
 
 export interface ProductCard {

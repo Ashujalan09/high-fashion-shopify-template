@@ -24,6 +24,7 @@ export interface BrowseColorMedia {
   featuredImage: StorefrontImage | null;
   ghost: StorefrontImage[];
   href: string;
+  hoverImage?: StorefrontImage | null;
   model: StorefrontImage[];
   sizes: BrowseProductSize[];
 }
@@ -84,23 +85,24 @@ export function BrowseProductMedia({
   const color = selectedColor ? colorMedia?.[selectedColor] : undefined;
   // A colour card shows only its own photos for the current view; the product's other colours never appear.
   const colorPhotos = color ? (view === "item" ? color.ghost : color.model) : undefined;
+  // Untagged colours keep the product's second photo so the hover peek still has an image.
   const colorGallery =
     color && colorPhotos
       ? colorPhotos.length > 0
         ? colorPhotos
-        : color.featuredImage
-          ? [color.featuredImage]
-          : []
+        : [color.featuredImage, color.hoverImage].filter(
+            (image): image is StorefrontImage => image !== null && image !== undefined,
+          )
       : undefined;
 
   return (
     <BrowseProductMediaGallery
+      colorName={selectedColor}
       featuredImage={colorGallery ? (colorGallery[0] ?? null) : featuredImage}
       hoverImage={colorGallery ? null : hoverImage}
       href={color?.href ?? href}
       images={colorGallery ?? images}
       imageSizes={imageSizes}
-      key={selectedColor}
       loading={loading}
       morphName={morphName}
       priority={priority}
@@ -112,6 +114,7 @@ export function BrowseProductMedia({
 }
 
 function BrowseProductMediaGallery({
+  colorName,
   featuredImage,
   hoverImage,
   href,
@@ -123,7 +126,7 @@ function BrowseProductMediaGallery({
   sizes,
   title,
   view,
-}: BrowseProductMediaProps & { view: CardView }) {
+}: BrowseProductMediaProps & { colorName?: string; view: CardView }) {
   const images =
     propImages && propImages.length > 0
       ? propImages
@@ -142,6 +145,13 @@ function BrowseProductMediaGallery({
     setLastView(view);
     setSlide(null);
     setIndex(view === "image" && images.length > 1 ? 1 : 0);
+  }
+  // A colour change reopens on that colour's first photo without remounting, so the hover peek stays armed.
+  const [lastColor, setLastColor] = useState(colorName);
+  if (lastColor !== colorName) {
+    setLastColor(colorName);
+    setSlide(null);
+    setIndex(0);
   }
   const activeIndex = Math.min(index, Math.max(images.length - 1, 0));
   const activeImage = images[activeIndex];
