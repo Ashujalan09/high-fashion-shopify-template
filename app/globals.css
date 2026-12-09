@@ -205,6 +205,8 @@
   --motion-long: 500ms;
   --motion-image: 600ms;
   --motion-underline: 350ms;
+  --motion-morph: 500ms;
+  --motion-fly: 650ms;
 
   --animate-carousel-in-next: carousel-in-next var(--motion-base) var(--ease-standard) both;
   --animate-carousel-out-next: carousel-out-next var(--motion-base) var(--ease-standard) both;
@@ -578,7 +580,71 @@
   animation: tw-shimmer var(--shimmer-duration, 2s) linear infinite;
 }
 
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    clip-path: inset(18% 0 0 0);
+  }
+}
+
+@keyframes morph-soften {
+  40% {
+    filter: blur(2px);
+  }
+}
+
+@keyframes navigation-line {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 0.9 1;
+  }
+}
+
+@utility rise-in {
+  animation: rise-in var(--motion-image) var(--ease-accent) both;
+}
+
+/* Scroll-driven, so the image finishes revealing as it settles into view; LCP media never carries it. */
+@utility reveal-on-scroll {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: reveal-up linear both;
+      animation-range: entry 0% entry 80%;
+      animation-timeline: view();
+    }
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: var(--motion-morph);
+  animation-timing-function: var(--ease-accent);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-name: morph-soften;
+  animation-duration: var(--motion-morph);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-new(*),
+  ::view-transition-old(*) {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+  }
+
   html {
     scroll-behavior: auto !important;
   }

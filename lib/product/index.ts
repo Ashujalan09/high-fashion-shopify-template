@@ -4,6 +4,7 @@ import type { Image, MediaItem } from "@/lib/media/types";
 import type {
   OptionValueSwatch,
   ProductCard,
+  ProductCardColor,
   ProductDetails,
   ProductOption,
   ProductVariant,
@@ -216,6 +217,36 @@ export function buildProductUrl(
 function isOptionParam(key: string, selectedOptions: readonly SelectedOption[]): boolean {
   const lower = key.toLowerCase();
   return selectedOptions.some((option) => option.name.toLowerCase() === lower);
+}
+
+// A colour filter keeps only matching colours; sold-out colours drop out unless all are sold out, which leaves one card.
+export function splitProductCardByColor(product: ProductCard): ProductCard[] {
+  const colors = product.colors ?? [];
+  const candidates = colors.some((color) => color.isFilterMatch)
+    ? colors.filter((color) => color.isFilterMatch)
+    : colors;
+  const inStock = candidates.filter((color) => color.available);
+  const shown = inStock.length > 0 ? inStock : candidates.slice(0, 1);
+  if (shown.length === 0) return [product];
+  return shown.map((color) => applyCardColor(product, color));
+}
+
+export function applyCardColor(product: ProductCard, color: ProductCardColor): ProductCard {
+  const featuredImage = color.image ?? product.featuredImage;
+  const featuredUrl = featuredImage?.url.split("?")[0];
+  const otherImages = (product.images ?? []).filter(
+    (image) => image.url.split("?")[0] !== featuredUrl,
+  );
+  return {
+    ...product,
+    availableForSale: color.available,
+    colorName: color.name,
+    defaultVariantSelectedOptions: color.selectedOptions,
+    featuredImage,
+    hoverImage: otherImages[0] ?? null,
+    images: featuredImage ? [featuredImage, ...otherImages] : otherImages,
+    options: color.options,
+  };
 }
 
 export function getSizeGuideCategory(productType?: string): string | undefined {

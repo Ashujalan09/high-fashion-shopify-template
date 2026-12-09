@@ -56,8 +56,25 @@ export interface OptionGroupState {
   values: OptionValueState[];
 }
 
+export interface ProductCardColor {
+  available: boolean;
+  image: Image | null;
+  /** True when an active colour filter selects this colour. */
+  isFilterMatch: boolean;
+  /** This colour's own photos, from variant metafields; empty until the merchant tags them. */
+  media: { ghost: Image[]; model: Image[] };
+  name: string;
+  /** Option values with stock counted within this colour only. */
+  options: ProductCard["options"];
+  selectedOptions: SelectedOption[];
+  swatch?: OptionValueSwatch;
+}
+
 export interface ProductCard {
   availableForSale: boolean;
+  /** Set on the per-colour cards collection and search grids render. */
+  colorName?: string;
+  colors?: ProductCardColor[];
   compareAtPrice?: Money;
   defaultVariantSelectedOptions?: SelectedOption[];
   featuredImage: Image | null;

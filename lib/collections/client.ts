@@ -15,8 +15,9 @@ const DEFAULT_DENSITY: CardDensity = "compact";
 let cache: CardView | null = null;
 let densityCache: CardDensity | null = null;
 
+// "image" has no toggle button, so a stored "image" falls back to the default view.
 function isCardView(value: unknown): value is CardView {
-  return value === "image" || value === "item" || value === "model";
+  return value === "item" || value === "model";
 }
 
 function read(): CardView {

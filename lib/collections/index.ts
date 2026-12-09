@@ -9,8 +9,23 @@ import {
 import type { BrowseState, Collection, SortValue } from "@/lib/collections/types";
 import { shopConfig } from "@/lib/config";
 import { summarizeText } from "@/lib/content";
+import { splitProductCardByColor } from "@/lib/product";
+import type { ProductCard } from "@/lib/product/types";
 
 export const PRODUCTS_PER_PAGE = 40;
+
+// Collection and search grids show one card per colour; only a product's first card may carry its morph name.
+export function toColorCards(
+  products: readonly ProductCard[],
+): Array<{ card: ProductCard; isFirstColor: boolean }> {
+  return products.flatMap((product) =>
+    splitProductCardByColor(product).map((card, index) => ({ card, isFirstColor: index === 0 })),
+  );
+}
+
+export function colorCardKey(card: ProductCard): string {
+  return card.colorName ? `${card.id}:${card.colorName}` : card.id;
+}
 
 // The gender hubs use the standard Women/Men labels instead of the merchandising titles.
 const COLLECTION_TITLE_OVERRIDES: Record<string, string> = {

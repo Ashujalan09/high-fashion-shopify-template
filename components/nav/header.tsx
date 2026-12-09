@@ -1,13 +1,15 @@
 "use client";
 
 import { cn } from "cn";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
 
 import { MobileMenu } from "./mobile-menu";
 import { SearchPanel } from "./search-panel";
 import { SearchTrigger } from "./search-trigger";
+
+const SCROLL_DELTA_THRESHOLD = 4;
 
 interface HeaderProps {
   actions: ReactNode;
@@ -31,10 +33,30 @@ export function Header({
   searchPinned = false,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
-  const solid = scrolled || searchOpen || searchPinned || menuOpen;
+  const [hidden, setHidden] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const lastScrollY = useRef(0);
+
+  const overlayOpen = searchOpen || searchPinned || menuOpen || mobileMenuOpen;
+  const solid = scrolled || overlayOpen;
+  const isHidden = hidden && scrolled && !overlayOpen;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0);
+    lastScrollY.current = Math.max(0, window.scrollY);
+    const onScroll = () => {
+      const currentY = Math.max(0, window.scrollY);
+      setScrolled(currentY > 0);
+      if (currentY <= 0) {
+        setHidden(false);
+        lastScrollY.current = 0;
+        return;
+      }
+      const delta = currentY - lastScrollY.current;
+      if (Math.abs(delta) >= SCROLL_DELTA_THRESHOLD) {
+        setHidden(delta > 0);
+        lastScrollY.current = currentY;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -44,20 +66,37 @@ export function Header({
     };
   }, []);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--header-offset", isHidden ? "0px" : "var(--header-bar-h)");
+    root.toggleAttribute("data-header-hidden", isHidden);
+    return () => {
+      root.style.removeProperty("--header-offset");
+      root.removeAttribute("data-header-hidden");
+    };
+  }, [isHidden]);
+
   function openSearch() {
     onSearchOpenChange(true);
   }
 
   return (
     <header
-      className="group/header pointer-events-none sticky top-0 z-(--z-header) h-(--header-bar-h)"
+      className={cn(
+        "group/header pointer-events-none sticky top-0 z-(--z-header) h-(--header-bar-h) transition-transform duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none",
+        (searchOpen || mobileMenuOpen) && "transition-none",
+        isHidden && "-translate-y-full",
+      )}
       data-app-header
+      data-hidden={isHidden || undefined}
       data-scrolled={solid}
       data-search-open={searchOpen || undefined}
+      onFocusCapture={() => setHidden(false)}
     >
       <div
         className={cn(
-          "pointer-events-auto h-full transition-colors duration-(--motion-fast) ease-(--ease-standard) group-data-[search-open]/header:transition-none",
+          "h-full transition-colors duration-(--motion-fast) ease-(--ease-standard) group-data-[search-open]/header:transition-none",
+          isHidden ? "pointer-events-none" : "pointer-events-auto",
           solid ? "bg-paper" : "bg-transparent",
         )}
       >
@@ -66,7 +105,7 @@ export function Header({
           <div className="flex shrink-0 items-center gap-0">
             {searchEnabled ? <SearchTrigger open={searchOpen} variant="icon" /> : null}
             {mobileActions}
-            <MobileMenu onSearchOpen={openSearch} />
+            <MobileMenu onOpenChange={setMobileMenuOpen} onSearchOpen={openSearch} />
           </div>
         </div>
 

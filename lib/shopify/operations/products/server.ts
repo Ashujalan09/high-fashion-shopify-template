@@ -41,7 +41,7 @@ import type {
 } from "@/lib/shopify/operations/products/types";
 import { storefront } from "@/lib/shopify/storefront/server";
 import {
-  getSelectedColorFilterLabel,
+  getSelectedColorFilterLabels,
   transformShopifyFilters,
 } from "@/lib/shopify/transforms/filters";
 import {
@@ -418,11 +418,11 @@ export async function fetchSearchIndexProducts(
   const shopifyProducts = data.search.edges.flatMap((edge) =>
     edge.node.__typename === "Product" ? [edge.node] : [],
   );
-  const selectedColor = getSelectedColorFilterLabel(filters, data.search.productFilters);
+  const selectedColors = getSelectedColorFilterLabels(filters, data.search.productFilters);
   return {
     pageInfo: data.search.pageInfo,
     products: shopifyProducts.map((product) =>
-      transformFilteredShopifyProductCard(product, selectedColor),
+      transformFilteredShopifyProductCard(product, selectedColors),
     ),
   };
 }
@@ -550,9 +550,9 @@ export async function fetchCollectionProducts(
     };
   }
   const shopifyProducts = flattenConnection(data.collection.products);
-  const selectedColor = getSelectedColorFilterLabel(filters, data.collection.products.filters);
+  const selectedColors = getSelectedColorFilterLabels(filters, data.collection.products.filters);
   const products = shopifyProducts.map((product) =>
-    transformFilteredShopifyProductCard(product, selectedColor),
+    transformFilteredShopifyProductCard(product, selectedColors),
   );
   return {
     facets: transformShopifyFilters(data.collection.products.filters, {

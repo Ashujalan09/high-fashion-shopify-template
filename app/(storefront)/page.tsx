@@ -3,6 +3,8 @@ import Image from "next/image";
 
 import { MediaTile } from "@/components/home/media-tile";
 import { ProductRow } from "@/components/home/product-row";
+import { AutoPlayVideo } from "@/components/ui/auto-play-video";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { shopConfig } from "@/lib/config";
@@ -45,19 +47,28 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function HomePage() {
   return (
     <Page className="-mt-(--header-total-h) pt-0">
-      <section aria-label="Campaign" className="relative">
+      <section aria-labelledby="campaign-heading" className="relative">
         <div className="relative aspect-[4/5] overflow-hidden bg-surface-strong desktop:aspect-[1440/812]">
-          <Image
-            alt=""
-            className="object-cover object-[60%_50%] mix-blend-color-burn desktop:object-center"
-            fill
-            fetchPriority="high"
-            loading="eager"
-            preload
-            sizes="100vw"
-            src="/reference/design-i/home/hero-desktop.jpg"
+          <AutoPlayVideo
+            aria-label="Campaign film"
+            className="absolute inset-0 size-full object-cover object-[60%_50%] desktop:object-center"
+            previewImage={{ src: "/reference/design-i/home/hero-desktop.jpg", alt: "" }}
+            previewImageFetchPriority="high"
+            previewImageLoading="eager"
+            src="/brand/hero-landing.webm"
           />
-          <h1 className="sr-only">Control Your Nurrative</h1>
+          <div className="absolute inset-x-0 top-0 grid justify-items-start gap-5 px-(--gutter) pt-[calc(var(--header-total-h)+var(--page-top))] desktop:pt-[calc(var(--header-total-h)+var(--section-gap))]">
+            <h1 className="type-display-lg rise-in text-ink-strong" id="campaign-heading">
+              Control Your Narrative
+            </h1>
+            <Button
+              className="rise-in [animation-delay:var(--motion-fast)]"
+              render={<Link href="/collections/all" />}
+              size="lg"
+            >
+              Shop the collection
+            </Button>
+          </div>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 hidden desktop:block"
@@ -82,7 +93,7 @@ export default function HomePage() {
         <div className="grid tablet:grid-cols-2 tablet:gap-6 tablet:px-6">
           {CATEGORY_TILES.map((tile) => (
             <MediaTile
-              className="aspect-square tablet:aspect-[684/700]"
+              className="reveal-on-scroll aspect-square tablet:aspect-[684/700]"
               href={tile.href}
               image={tile.image}
               key={tile.href}
@@ -93,7 +104,7 @@ export default function HomePage() {
         </div>
         <Link
           aria-label="Explore the campaign"
-          className="relative mx-(--gutter) mt-6 block aspect-[4/3] overflow-hidden bg-ink tablet:aspect-[2/1] desktop:aspect-[1392/369]"
+          className="reveal-on-scroll relative mx-(--gutter) mt-6 block aspect-[4/3] overflow-hidden bg-ink tablet:aspect-[2/1] desktop:aspect-[1392/369]"
           href="/collections/new-in"
         >
           <Image

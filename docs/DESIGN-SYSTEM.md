@@ -355,7 +355,14 @@ tokens. Do not move domain types into `components/ui/`.
 
 - Media 2:3, `bg-surface` placeholder, second image crossfades on hover/focus over 500ms.
 - Featured image scales 1.03 over 600ms with `--ease-standard`; reduced motion disables the scale.
-- Colour dots 10px, 8px gap, 14px top/right inset, each with a visually hidden colour name.
+- Colour cards: a product with two or more colours in stock or on a filter match lists one card per
+  colour. Each card shows that colour's photos (`custom.model_images`, `custom.ghost_images` variant
+  metafields); the hover peek uses the same-colour second photo. Products with one colour show no swatches.
+- Swatches are 24px buttons around a 12px dot, `aria-pressed`, and visually hidden colour names. Hover
+  with a fine pointer selects the colour; click does the same on touch. Sold-out colours are disabled.
+  At most four swatches show, then a `+N` link to the product.
+- The listing view toggle offers `model` and `item` only. The `image` view is hidden until outdoor
+  shoots exist; a stored `image` value falls back to `model`.
 - Info inset 8px. Title 12/16 400 uppercase truncates on one line; price 12/16 300 muted always on
   its own row under the title. Sizes 12/18 300 muted plain text, not disabled controls.
 - Wishlist and quick-shop controls reveal on hover/focus; on touch they are always visible. Both
@@ -384,7 +391,12 @@ tokens. Do not move domain types into `components/ui/`.
 **Product detail**
 
 - 50/50 split at desktop. Gallery 720px wide, stacked 2:3 images; mobile is a full-width
-  scroll-snap strip with 6px dots and 36px hit areas.
+  scroll-snap strip with 6px dots, a `1 / N` counter at the bottom-right of the photo (`type-label`
+  on `bg-paper/85`), and 36px hit areas.
+- Desktop photos zoom to 1.5× on hover with a fine pointer; the transform origin follows the cursor.
+  Click still opens the lightbox. Video does not zoom. Reduced motion keeps the photo still.
+- A sticky Add to cart bar appears under 1100px after the main button scrolls past the header and
+  hides while it is visible. It uses the existing `fixed` bottom layer (`--z-mega`).
 - Info column 408px, centered in the right panel, 64px top padding, sticky below the 76px header.
 - Title 22/29 400; price 22/29 400 with 0.05em tracking; wishlist 20px glyph in a 36px target.
 - Labels 12/16 400. Swatches 10px with a 1px active ring. Sizes 12/18 300 (`type-body-sm`), active
@@ -419,6 +431,8 @@ tokens. Do not move domain types into `components/ui/`.
 | Product image       | card hover/focus    | 600ms scale 1.03; second image 500ms crossfade |
 | Editorial image     | tile hover/focus    | 600ms scale 1.03                               |
 | Button colour       | hover               | 300ms colour; no press state                   |
+| Swatch switch       | swatch pointer enter | colour and photos swap in place; no transition |
+| PDP photo zoom      | photo hover (fine pointer) | `--motion-long` scale 1.5, origin follows cursor |
 | Free-shipping bar   | subtotal change     | 500ms width (documented exception)             |
 | Accordion/chevron   | open/close          | 200ms chevron rotation; panel opens instantly  |
 | Tabs                | selection           | instant underline; no content slide            |
@@ -449,7 +463,8 @@ Interaction rules:
   count, clear announcement.
 - **Live regions.** Announcement, search result count, infinite-load additions and the free-shipping
   message are live; filter results and cart count are not.
-- **Swatches.** Each dot has a visually hidden colour name; active state is not colour alone.
+- **Swatches.** Each dot has a visually hidden colour name; active state uses `aria-pressed` and a
+  ring, not colour alone. Hover-to-switch is a convenience; the click path is the accessible one.
 - **Images.** Meaningful alt text for product/editorial images; empty alt for decorative hover images.
 - **Contrast.** Ink on white and `#4d4d4d` on white pass AA for body copy. Do not place white labels
   on light imagery without a scrim.
