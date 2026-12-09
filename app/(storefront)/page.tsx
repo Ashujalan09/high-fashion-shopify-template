@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { CampaignFilm } from "@/components/home/campaign-film";
 import { MediaTile } from "@/components/home/media-tile";
 import { ProductRow } from "@/components/home/product-row";
-import { AutoPlayVideo } from "@/components/ui/auto-play-video";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
@@ -46,39 +46,34 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function HomePage() {
   return (
-    <Page className="-mt-(--header-total-h) pt-0">
+    <Page className="-mt-(--header-total-h) pt-0" data-header-overlay="">
       <section aria-labelledby="campaign-heading" className="relative">
-        <div className="relative aspect-[4/5] overflow-hidden bg-surface-strong desktop:aspect-[1440/812]">
-          <AutoPlayVideo
-            aria-label="Campaign film"
-            className="absolute inset-0 size-full object-cover object-[60%_50%] desktop:object-center"
-            previewImage={{ src: "/reference/design-i/home/hero-desktop.jpg", alt: "" }}
-            previewImageFetchPriority="high"
-            previewImageLoading="eager"
-            src="/brand/hero-landing.webm"
-          />
-          <div className="absolute inset-x-0 top-0 grid justify-items-start gap-5 px-(--gutter) pt-[calc(var(--header-total-h)+var(--page-top))] desktop:pt-[calc(var(--header-total-h)+var(--section-gap))]">
-            <h1 className="type-display-lg rise-in text-ink-strong" id="campaign-heading">
-              Control Your Narrative
-            </h1>
-            <Button
-              className="rise-in [animation-delay:var(--motion-fast)]"
-              render={<Link href="/collections/all" />}
-              size="lg"
-            >
-              Shop the collection
-            </Button>
-          </div>
+        <div className="relative h-svh min-h-140 overflow-hidden bg-ink-strongdesktop:h-[min(100svh,940px)] desktop:min-h-160">
+          <CampaignFilm />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden desktop:block"
-          >
-            <span className="absolute top-[75%] left-[45.07%] flex size-6 items-center justify-center rounded-full bg-paper/60">
-              <span className="size-[15.11px] rounded-full bg-paper/60" />
-            </span>
-            <span className="absolute top-[85.96%] left-[18.68%] flex size-6 items-center justify-center rounded-full bg-paper/60">
-              <span className="size-[15.11px] rounded-full bg-paper/60" />
-            </span>
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-paper/70 from-0% via-paper/25 via-30% to-transparent to-55%"
+          />
+          <div className="absolute inset-x-0 bottom-0 grid justify-items-start gap-6 px-(--gutter) pb-8 desktop:gap-8 desktop:pb-16">
+            <h1 className="type-display-hero rise-in text-ink-strong" id="campaign-heading">
+              <span className="block">Control</span> <span className="block">Your Narrative</span>
+            </h1>
+            <div className="rise-in grid w-full justify-items-start gap-4 [animation-delay:var(--motion-fast)] tablet:flex tablet:items-center tablet:gap-7">
+              <Button
+                className="w-full tablet:w-auto"
+                render={<Link href="/collections/all" />}
+                size="xl"
+                variant="emphasis"
+              >
+                Shop the collection
+              </Button>
+              <Link
+                className="type-nav text-ink-strong uppercase underline underline-offset-4 hover:opacity-80"
+                href="/collections/womenswear"
+              >
+                Shop Women
+              </Link>
+            </div>
           </div>
         </div>
       </section>

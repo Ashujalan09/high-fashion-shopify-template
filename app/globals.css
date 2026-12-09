@@ -48,6 +48,9 @@
 
   --font-sans: var(--font-dm-sans);
 
+  --text-display-hero: clamp(2.75rem, 1.4rem + 5vw, 6rem);
+  --text-display-hero--line-height: 0.95;
+  --text-display-hero--letter-spacing: -0.025em;
   --text-display-lg: 2.25rem;
   --text-display-lg--line-height: 3.375rem;
   --text-display-lg--letter-spacing: 0;
@@ -233,6 +236,13 @@
     --drawer-cart: 440px;
     --modal-narrow: 448px;
   }
+}
+
+@utility type-display-hero {
+  font-size: var(--text-display-hero);
+  line-height: var(--text-display-hero--line-height);
+  font-weight: 400;
+  letter-spacing: var(--text-display-hero--letter-spacing);
 }
 
 @utility type-display-lg {

@@ -23,6 +23,11 @@
       "size": "1.375rem",
       "weight": 400
     },
+    "display-hero": {
+      "lineHeight": "0.95",
+      "size": "clamp(2.75rem, 1.4rem + 5vw, 6rem)",
+      "weight": 400
+    },
     "display-lg": {
       "lineHeight": "3.375rem",
       "size": "2.25rem",

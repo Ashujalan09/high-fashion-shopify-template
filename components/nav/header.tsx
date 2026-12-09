@@ -97,7 +97,8 @@ export function Header({
         className={cn(
           "h-full transition-colors duration-(--motion-fast) ease-(--ease-standard) group-data-[search-open]/header:transition-none",
           isHidden ? "pointer-events-none" : "pointer-events-auto",
-          solid ? "bg-paper" : "bg-transparent",
+          // Only a page that sits its hero under the header opts into the clear bar; scroll state lags a frame behind paint.
+          solid ? "bg-paper" : "bg-paper in-[body:has([data-header-overlay])]:bg-transparent",
         )}
       >
         <div className="flex h-full items-center justify-between gap-3 px-(--gutter) desktop:hidden">
