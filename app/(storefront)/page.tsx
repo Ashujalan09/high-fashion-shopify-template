@@ -48,7 +48,7 @@ export default function HomePage() {
   return (
     <Page className="-mt-(--header-total-h) pt-0" data-header-overlay="">
       <section aria-labelledby="campaign-heading" className="relative">
-        <div className="relative h-svh min-h-140 overflow-hidden bg-ink-strongdesktop:h-[min(100svh,940px)] desktop:min-h-160">
+        <div className="relative h-svh min-h-140 overflow-hidden bg-ink-strong desktop:h-[min(100svh,940px)] desktop:min-h-160">
           <CampaignFilm />
           <div
             aria-hidden="true"
