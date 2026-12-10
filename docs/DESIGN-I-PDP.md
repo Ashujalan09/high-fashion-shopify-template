@@ -38,7 +38,7 @@ Mobile: 390x585 hero, 26px chip visuals on 36px targets, 342x40 CTA, no page ove
 
 ## States
 
-- **Selection** — the first available variant is seeded, so the CTA is enabled on load; "Select size" appears only while the live variant resolves.
+- **Selection** — the first available variant is seeded, so the CTA is enabled on load; "Select size" appears only when no variant is seeded; a colour switch keeps the CTA disabled, with its normal label, until the live variant resolves.
 - **Selected size** — 48px filled CTA, selected chip `#353535` fill with white label.
 - **Sold out size** — chip on `surface` with muted strikethrough label and a disabled target.
 - **Out of stock** — an outlined "Notify me when available" CTA opens the Notify me panel; the panel preselects the current size, lets the shopper choose another, and confirms locally.
@@ -57,7 +57,7 @@ The try-on image studio from the reference repo is intentionally not part of thi
 - The disabled CTA uses `surface` + `ink-muted` instead of `#DFDFDF` + white for contrast.
 - The buy column is sticky (not drawn) so the CTA stays reachable beside the tall gallery.
 - Quantity is not rendered: Design I draws no quantity control in the buy box.
-- The PDP seeds the first available variant, so the default frame's unselected size row is not the first paint; the "select size" state remains for an unresolved selection.
+- The PDP seeds the first available variant, so the default frame's unselected size row is not the first paint; the "select size" state remains only when no variant is seeded.
 - The low-stock line uses ink instead of the frame's amber; the design system keeps amber out of storefront commerce copy.
 - The Notify me panel confirms locally and stores nothing; a restock-list provider replaces it (see `STUBS.md`).
 - Notify me and Size guide are full-width right sheets on mobile, consistent with the storefront's other drawers, rather than bottom sheets at y=100.
