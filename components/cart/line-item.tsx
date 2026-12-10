@@ -161,7 +161,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                     {displayOptions.map((option, index) => (
                       <span className="whitespace-nowrap" key={`${option.label}:${option.value}`}>
                         {index > 0 ? <span aria-hidden="true"> · </span> : null}
-                        {option.label}: {option.value}
+                        <span className="text-ink-muted">{option.label}:</span> {option.value}
                       </span>
                     ))}
                   </p>
