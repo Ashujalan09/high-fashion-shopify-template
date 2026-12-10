@@ -143,7 +143,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
         {(register) => (
           <>
             <div className="flex items-start justify-between gap-4">
-              <div className="grid min-w-0 gap-2">
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
                 {href ? (
                   <Link
                     className="focus-ring -my-2.5 flex min-h-9 min-w-0 items-center"
@@ -245,7 +245,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                     <button
                       {...register("remove")}
                       aria-label={`Move ${lineName} to wishlist`}
-                      className="focus-ring flex min-h-9 min-w-9 cursor-pointer items-start justify-center px-0 text-ink transition-colors hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
+                      className="focus-ring hidden min-h-9 min-w-9 cursor-pointer items-start justify-center px-0 text-ink transition-colors tablet:flex hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
                       disabled={isOptimistic}
                       onClick={() => {
                         saveToWishlist();
