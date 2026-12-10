@@ -21,12 +21,12 @@ function isColorKey(value: string): boolean {
   return value.toLowerCase().includes("colo");
 }
 
-export function getSelectedColorFilterLabel(
+export function getSelectedColorFilterLabels(
   filters: ProductFilter[],
   shopifyFilters: Array<{
     values: Array<Pick<ShopifyFilterValue, "input" | "label">>;
   }>,
-): string | undefined {
+): string[] {
   const selectedValues = new Set(
     filters.flatMap((filter) => {
       if (filter.variantOption && isColorKey(filter.variantOption.name)) {
@@ -39,17 +39,15 @@ export function getSelectedColorFilterLabel(
     }),
   );
 
-  if (selectedValues.size !== 1) return undefined;
-  const selectedValue = selectedValues.values().next().value;
-  if (!selectedValue) return undefined;
-
-  for (const filter of shopifyFilters) {
-    for (const value of filter.values) {
-      if (parseShopifyFilterValue(value.input) === selectedValue) return value.label;
+  return [...selectedValues].flatMap((selectedValue) => {
+    if (!selectedValue) return [];
+    for (const filter of shopifyFilters) {
+      for (const value of filter.values) {
+        if (parseShopifyFilterValue(value.input) === selectedValue) return value.label;
+      }
     }
-  }
-
-  return selectedValue;
+    return selectedValue;
+  });
 }
 
 function getParamKeyFromShopifyId(filterId: string): string {

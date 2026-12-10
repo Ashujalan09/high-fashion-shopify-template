@@ -7,6 +7,7 @@ import type {
   OptionValue,
   OptionValueSwatch,
   ProductCard,
+  ProductCardColor,
   ProductDetails,
   ProductOption,
   ProductVariant,
@@ -190,7 +191,7 @@ function transformOption(option: ShopifyOption): ProductOption {
 
 function transformProductCard(
   product: ShopifyProductCard,
-  selectedOptionValue?: string,
+  selectedColors: readonly string[] = [],
 ): ProductCard {
   const defaultVariant = product.selectedOrFirstAvailableVariant;
   const colorOption = product.options?.find(
@@ -198,10 +199,44 @@ function transformProductCard(
       option.name.toLowerCase().includes("colo") ||
       option.optionValues.some((value) => value.swatch?.color || value.swatch?.image),
   );
-  const matchedVariant = colorOption?.optionValues.find(
-    (value) => value.name.toLowerCase() === selectedOptionValue?.toLowerCase(),
+  const selected = new Set(selectedColors.map((color) => color.toLowerCase()));
+  const matchedVariant = colorOption?.optionValues.find((value) =>
+    selected.has(value.name.toLowerCase()),
   )?.firstSelectableVariant;
-  const cardVariant = matchedVariant ?? defaultVariant;
+  const variantsConnection = product.variants;
+  const variants = variantsConnection?.nodes;
+  // A truncated variant page cannot decide per-colour stock, so it falls back to the first variant.
+  const variantsComplete = variantsConnection?.pageInfo?.hasNextPage === false;
+  const colors = colorOption?.optionValues.flatMap((value): ProductCardColor[] => {
+    const firstVariant = value.firstSelectableVariant;
+    if (!firstVariant) return [];
+    const colorVariants = variants?.filter((variant) =>
+      hasOptionValue(variant, colorOption.name, value.name),
+    );
+    const knownVariants = variantsComplete && colorVariants?.length ? colorVariants : undefined;
+    const firstAvailable = knownVariants?.find((variant) => variant.availableForSale);
+    const summary = knownVariants ? summarizeCardVariants(knownVariants) : undefined;
+    return [
+      {
+        available: knownVariants ? Boolean(firstAvailable) : firstVariant.availableForSale,
+        compareAtPrice: summary?.compareAtPrice ?? product.compareAtPriceRange.minVariantPrice,
+        image: transformImage(firstVariant.image),
+        isFilterMatch: selected.has(value.name.toLowerCase()),
+        maxPrice: summary?.maxPrice ?? product.priceRange.maxVariantPrice,
+        media: {
+          ghost: transformReferencedImages(firstVariant.ghostImages),
+          model: transformReferencedImages(firstVariant.modelImages),
+        },
+        name: value.name,
+        options: transformCardOptions(product, knownVariants),
+        price: summary?.price ?? product.priceRange.minVariantPrice,
+        selectedOptions: (firstAvailable ?? firstVariant).selectedOptions,
+        swatch: transformSwatch(value.swatch),
+        totalInventory: summary?.totalInventory ?? product.totalInventory,
+      },
+    ];
+  });
+  const matchedColor = colors?.find((color) => color.isFilterMatch);
   const featuredImage = matchedVariant?.image ?? product.featuredImage;
   // Shopify appends CDN rendition parameters; strip them so the carousel never repeats the featured image.
   const featuredUrl = featuredImage?.url.split("?")[0];
@@ -223,20 +258,11 @@ function transformProductCard(
     title: product.title,
     tags: product.tags,
     totalInventory: product.totalInventory,
+    colors,
     featuredImage: transformedFeatured,
     hoverImage: extraImages[0] ?? null,
     images,
-    options: product.options?.map((option) => {
-      const values = option.optionValues.map((value) => ({
-        available: value.firstSelectableVariant?.availableForSale ?? true,
-        name: value.name,
-        swatch: transformSwatch(value.swatch),
-      }));
-      return {
-        name: option.name,
-        values: isSizeOption(option.name) ? sortSizeValues(values) : values,
-      };
-    }),
+    options: transformCardOptions(product, variantsComplete ? variants : undefined),
     price: product.priceRange.minVariantPrice,
     maxPrice: product.priceRange.maxVariantPrice,
     compareAtPrice: product.compareAtPriceRange.minVariantPrice,
@@ -244,15 +270,97 @@ function transformProductCard(
     vendor: product.vendor || undefined,
     availableForSale: product.availableForSale,
     isGiftCard: product.isGiftCard,
-    defaultVariantSelectedOptions: cardVariant?.selectedOptions ?? [],
+    defaultVariantSelectedOptions:
+      matchedColor?.selectedOptions ?? defaultVariant?.selectedOptions ?? [],
   };
+}
+
+type ShopifyCardVariant = NonNullable<ShopifyProductCard["variants"]>["nodes"][number];
+
+// Price and stock for one colour, taken from that colour's variants only.
+function summarizeCardVariants(variants: readonly ShopifyCardVariant[]) {
+  const [first] = variants;
+  if (!first) return undefined;
+  let price = first.price;
+  let maxPrice = first.price;
+  let compareAtPrice: ShopifyCardVariant["compareAtPrice"] = null;
+  let inventory = 0;
+  let inventoryKnown = true;
+  for (const variant of variants) {
+    if (Number(variant.price.amount) < Number(price.amount)) price = variant.price;
+    if (Number(variant.price.amount) > Number(maxPrice.amount)) maxPrice = variant.price;
+    const compareAt = variant.compareAtPrice;
+    if (
+      compareAt &&
+      Number(compareAt.amount) > Number(variant.price.amount) &&
+      (!compareAtPrice || Number(compareAt.amount) < Number(compareAtPrice.amount))
+    ) {
+      compareAtPrice = compareAt;
+    }
+    if (variant.quantityAvailable === null || variant.quantityAvailable === undefined) {
+      inventoryKnown = false;
+    } else {
+      inventory += variant.quantityAvailable;
+    }
+  }
+  return {
+    compareAtPrice,
+    maxPrice,
+    price,
+    totalInventory: inventoryKnown ? inventory : undefined,
+  };
+}
+
+type ShopifyReferencedImages =
+  | {
+      references?: {
+        nodes: ReadonlyArray<{ __typename: string; image?: ShopifyImage | null }>;
+      } | null;
+    }
+  | null
+  | undefined;
+
+// Only MediaImage references count; other reference types carry no photo.
+function transformReferencedImages(metafield: ShopifyReferencedImages): Image[] {
+  return (metafield?.references?.nodes ?? []).flatMap((node) => {
+    if (node.__typename !== "MediaImage") return [];
+    const image = transformImage(node.image);
+    return image ? [image] : [];
+  });
+}
+
+function hasOptionValue(variant: ShopifyCardVariant, name: string, value: string): boolean {
+  return variant.selectedOptions.some((option) => option.name === name && option.value === value);
+}
+
+// Without variants an option value's stock falls back to its first variant, which ignores the other options.
+function transformCardOptions(
+  product: ShopifyProductCard,
+  variants: readonly ShopifyCardVariant[] | undefined,
+): ProductCard["options"] {
+  return product.options?.map((option) => {
+    const values = option.optionValues.map((value) => ({
+      available: variants
+        ? variants.some(
+            (variant) =>
+              variant.availableForSale && hasOptionValue(variant, option.name, value.name),
+          )
+        : (value.firstSelectableVariant?.availableForSale ?? true),
+      name: value.name,
+      swatch: transformSwatch(value.swatch),
+    }));
+    return {
+      name: option.name,
+      values: isSizeOption(option.name) ? sortSizeValues(values) : values,
+    };
+  });
 }
 
 export function transformFilteredShopifyProductCard(
   product: ShopifyProductCard,
-  selectedOptionValue?: string,
+  selectedColors: readonly string[],
 ): ProductCard {
-  return transformProductCard(product, selectedOptionValue);
+  return transformProductCard(product, selectedColors);
 }
 
 export function transformShopifyProductCard(product: ShopifyProductCard): ProductCard {

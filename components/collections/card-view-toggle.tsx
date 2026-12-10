@@ -8,7 +8,6 @@ import type { CardView } from "@/lib/collections/types";
 
 const OPTIONS: Array<{ label: string; value: CardView }> = [
   { label: "model", value: "model" },
-  { label: "image", value: "image" },
   { label: "item", value: "item" },
 ];
 

@@ -6,25 +6,38 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useCardViewValue } from "@/components/collections/card-view-provider";
+import { Morph } from "@/components/motion/morph";
+import { useSelectedColor } from "@/components/product-card/color-switch";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import type { CardView } from "@/lib/collections/types";
 import { type EdgeTones, readEdgeTones } from "@/lib/media/tone/client";
 import type { Image as StorefrontImage } from "@/lib/media/types";
 
-interface BrowseProductSize {
+export interface BrowseProductSize {
   available: boolean;
   href: string;
   name: string;
 }
 
+export interface BrowseColorMedia {
+  featuredImage: StorefrontImage | null;
+  ghost: StorefrontImage[];
+  href: string;
+  hoverImage?: StorefrontImage | null;
+  model: StorefrontImage[];
+  sizes: BrowseProductSize[];
+}
+
 interface BrowseProductMediaProps {
+  colorMedia?: Record<string, BrowseColorMedia>;
   featuredImage: StorefrontImage | null;
   hoverImage?: StorefrontImage | null;
   href: string;
   images?: StorefrontImage[];
   imageSizes: string;
   loading: "eager" | "lazy";
+  morphName?: string;
   priority?: boolean;
   sizes: BrowseProductSize[];
   title: string;
@@ -49,34 +62,51 @@ function imageClassName(view: CardView) {
 }
 
 const ARROW_CLASS =
-  "focus-ring pointer-events-auto flex size-10 cursor-pointer items-center justify-center bg-transparent opacity-0 transition-[opacity,background-color] duration-(--motion-base) ease-(--ease-standard) focus-visible:bg-paper focus-visible:text-ink focus-visible:opacity-100 group-has-[:focus-visible]/media:opacity-100 group-hover/card:opacity-100 pointer-coarse:opacity-100 desktop:size-11 motion-reduce:transition-none";
+  "focus-ring pointer-events-auto flex size-10 cursor-pointer items-center justify-center bg-transparent opacity-0 transition-[opacity,background-color] duration-(--motion-base) ease-(--ease-standard) focus-visible:bg-paper focus-visible:text-ink focus-visible:opacity-100 group-has-[:focus-visible]/media:opacity-100 group-hover/card:opacity-100 max-tablet:pointer-coarse:pointer-events-none tablet:pointer-coarse:opacity-100 desktop:size-11 motion-reduce:transition-none";
 
 const SIZE_CLASS =
   "type-label pointer-events-auto inline-flex min-h-9 min-w-9 flex-1 items-center justify-center px-2 transition-colors duration-(--motion-fast) ease-(--ease-standard) motion-reduce:transition-none";
 
 export function BrowseProductMedia({
+  colorMedia,
   featuredImage,
   hoverImage,
   href,
   images,
   imageSizes,
   loading,
+  morphName,
   priority,
   sizes,
   title,
 }: BrowseProductMediaProps) {
   const view = useCardViewValue();
+  const selectedColor = useSelectedColor();
+  const color = selectedColor ? colorMedia?.[selectedColor] : undefined;
+  // A colour card shows only its own photos for the current view; the product's other colours never appear.
+  const colorPhotos = color ? (view === "item" ? color.ghost : color.model) : undefined;
+  // Untagged colours keep the product's second photo so the hover peek still has an image.
+  const colorGallery =
+    color && colorPhotos
+      ? colorPhotos.length > 0
+        ? colorPhotos
+        : [color.featuredImage, color.hoverImage].filter(
+            (image): image is StorefrontImage => image !== null && image !== undefined,
+          )
+      : undefined;
 
   return (
     <BrowseProductMediaGallery
-      featuredImage={featuredImage}
-      hoverImage={hoverImage}
-      href={href}
-      images={images}
+      colorName={selectedColor}
+      featuredImage={colorGallery ? (colorGallery[0] ?? null) : featuredImage}
+      hoverImage={colorGallery ? null : hoverImage}
+      href={color?.href ?? href}
+      images={colorGallery ?? images}
       imageSizes={imageSizes}
       loading={loading}
+      morphName={morphName}
       priority={priority}
-      sizes={sizes}
+      sizes={color?.sizes ?? sizes}
       title={title}
       view={view}
     />
@@ -84,17 +114,19 @@ export function BrowseProductMedia({
 }
 
 function BrowseProductMediaGallery({
+  colorName,
   featuredImage,
   hoverImage,
   href,
   images: propImages,
   imageSizes,
   loading,
+  morphName,
   priority,
   sizes,
   title,
   view,
-}: BrowseProductMediaProps & { view: CardView }) {
+}: BrowseProductMediaProps & { colorName?: string; view: CardView }) {
   const images =
     propImages && propImages.length > 0
       ? propImages
@@ -114,6 +146,13 @@ function BrowseProductMediaGallery({
     setSlide(null);
     setIndex(view === "image" && images.length > 1 ? 1 : 0);
   }
+  // A colour change reopens on that colour's first photo without remounting, so the hover peek stays armed.
+  const [lastColor, setLastColor] = useState(colorName);
+  if (lastColor !== colorName) {
+    setLastColor(colorName);
+    setSlide(null);
+    setIndex(0);
+  }
   const activeIndex = Math.min(index, Math.max(images.length - 1, 0));
   const activeImage = images[activeIndex];
   const outgoingImage =
@@ -131,6 +170,9 @@ function BrowseProductMediaGallery({
   const clicksBlockedUntil = useRef(0);
   const engaged = useRef(false);
   const [tones, setTones] = useState<EdgeTones>(DEFAULT_TONES);
+  // The hover photo is requested only after a mouse enters, so grids don't download every second photo.
+  const [peekReady, setPeekReady] = useState(false);
+  const peekImage = hasGallery ? images[activeIndex === 0 ? 1 : 0] : undefined;
 
   const step = useCallback(
     (direction: 1 | -1) => {
@@ -225,73 +267,99 @@ function BrowseProductMediaGallery({
         if (!start?.swiped) return;
         finishGesture(start.travel || event.clientX - start.x);
       }}
-      onPointerEnter={() => {
+      onPointerEnter={(event) => {
         engaged.current = true;
+        if (event.pointerType === "mouse") setPeekReady(true);
         measureTones();
       }}
       role="group"
     >
-      <Link
-        aria-hidden="true"
-        className="focus-none absolute inset-0 block overflow-hidden"
-        href={href}
-        tabIndex={-1}
-      >
-        {activeImage ? (
-          // Render only the active image (plus outgoing during a slide) so extra photos load on arrow/swipe intent.
-          <>
-            {outgoingImage ? (
+      <Morph name={morphName}>
+        <Link
+          aria-hidden="true"
+          className="focus-none absolute inset-0 block overflow-hidden"
+          data-morph-name={morphName}
+          href={href}
+          tabIndex={-1}
+        >
+          {activeImage ? (
+            // Render only the active image (plus outgoing during a slide) so extra photos load on arrow/swipe intent.
+            <>
+              {outgoingImage ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-0 block motion-reduce:animate-none",
+                    slide?.direction === 1
+                      ? "animate-carousel-out-next"
+                      : "animate-carousel-out-prev",
+                  )}
+                  key={`out-${slide?.key}-${outgoingImage.url}`}
+                >
+                  <Image
+                    alt=""
+                    className={imageClassName(view)}
+                    draggable={false}
+                    fill
+                    loading="eager"
+                    sizes={imageSizes}
+                    src={outgoingImage.url}
+                  />
+                </span>
+              ) : null}
               <span
-                aria-hidden="true"
                 className={cn(
                   "absolute inset-0 block motion-reduce:animate-none",
-                  slide?.direction === 1
-                    ? "animate-carousel-out-next"
-                    : "animate-carousel-out-prev",
+                  outgoingImage
+                    ? slide?.direction === 1
+                      ? "animate-carousel-in-next"
+                      : "animate-carousel-in-prev"
+                    : undefined,
                 )}
-                key={`out-${slide?.key}-${outgoingImage.url}`}
+                key={activeImage.url}
+                onAnimationEnd={outgoingImage ? () => setSlide(null) : undefined}
               >
                 <Image
-                  alt=""
+                  alt={activeIndex === 0 ? activeImage.altText || title : ""}
                   className={imageClassName(view)}
                   draggable={false}
                   fill
-                  loading="eager"
+                  loading={outgoingImage || activeIndex !== 0 ? "eager" : loading}
+                  onLoad={sampleOnLoad}
+                  fetchPriority={priority && activeIndex === 0 ? "high" : undefined}
+                  ref={imageRef}
                   sizes={imageSizes}
-                  src={outgoingImage.url}
+                  src={activeImage.url}
                 />
               </span>
-            ) : null}
+            </>
+          ) : (
+            <ImagePlaceholder className="size-full" />
+          )}
+          {peekReady && peekImage ? (
+            // Hover-only layer: the classes below fade and settle it in on a mouse; touch never matches the hover variant.
             <span
+              aria-hidden="true"
               className={cn(
-                "absolute inset-0 block motion-reduce:animate-none",
-                outgoingImage
-                  ? slide?.direction === 1
-                    ? "animate-carousel-in-next"
-                    : "animate-carousel-in-prev"
-                  : undefined,
+                "absolute inset-0 block opacity-0 transition-[opacity,transform] duration-(--motion-long) ease-(--ease-standard) group-hover/media:opacity-100 motion-reduce:transition-none",
+                view === "item"
+                  ? undefined
+                  : "scale-103 group-hover/media:scale-100 motion-reduce:scale-100",
               )}
-              key={activeImage.url}
-              onAnimationEnd={outgoingImage ? () => setSlide(null) : undefined}
             >
               <Image
-                alt={activeIndex === 0 ? activeImage.altText || title : ""}
-                className={imageClassName(view)}
+                alt=""
+                className="object-cover"
                 draggable={false}
                 fill
-                loading={outgoingImage || activeIndex !== 0 ? "eager" : loading}
-                onLoad={sampleOnLoad}
-                fetchPriority={priority && activeIndex === 0 ? "high" : undefined}
-                ref={imageRef}
+                loading="eager"
                 sizes={imageSizes}
-                src={activeImage.url}
+                src={peekImage.url}
               />
             </span>
-          </>
-        ) : (
-          <ImagePlaceholder className="size-full" />
-        )}
-      </Link>
+          ) : null}
+        </Link>
+      </Morph>
 
       {hasGallery ? (
         <div
@@ -358,6 +426,22 @@ function BrowseProductMediaGallery({
             ),
           )}
         </div>
+      ) : null}
+
+      {hasGallery ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-2.5 z-10 flex justify-center gap-1 tablet:hidden"
+          data-slot="gallery-dots"
+        >
+          {images.map((image, imageIndex) => (
+            <span
+              className="h-1 w-1 rounded-full bg-ink/30 transition-[width,background-color] duration-(--motion-base) ease-(--ease-standard) data-[active=true]:w-3 data-[active=true]:bg-ink motion-reduce:transition-none"
+              data-active={imageIndex === activeIndex}
+              key={image.url}
+            />
+          ))}
+        </span>
       ) : null}
 
       {hasGallery ? (

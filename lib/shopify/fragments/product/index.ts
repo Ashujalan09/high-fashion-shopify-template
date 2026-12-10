@@ -197,6 +197,28 @@ export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
         height
       }
     }
+    # Per-colour stock and price: firstSelectableVariant ignores availability, so cards read the variants.
+    variants(first: 100) {
+      pageInfo {
+        hasNextPage
+      }
+      nodes {
+        availableForSale
+        compareAtPrice {
+          amount
+          currencyCode
+        }
+        price {
+          amount
+          currencyCode
+        }
+        quantityAvailable
+        selectedOptions {
+          name
+          value
+        }
+      }
+    }
     options {
       name
       optionValues {
@@ -213,13 +235,43 @@ export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
           availableForSale
           image {
             url
-        altText
-        width
-        height
+            altText
+            width
+            height
           }
           selectedOptions {
             name
             value
+          }
+          modelImages: metafield(namespace: "custom", key: "model_images") {
+            references(first: 3) {
+              nodes {
+                __typename
+                ... on MediaImage {
+                  image {
+                    url
+                    altText
+                    width
+                    height
+                  }
+                }
+              }
+            }
+          }
+          ghostImages: metafield(namespace: "custom", key: "ghost_images") {
+            references(first: 3) {
+              nodes {
+                __typename
+                ... on MediaImage {
+                  image {
+                    url
+                    altText
+                    width
+                    height
+                  }
+                }
+              }
+            }
           }
         }
       }

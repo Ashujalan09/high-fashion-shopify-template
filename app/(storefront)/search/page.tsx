@@ -13,7 +13,7 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PRODUCTS_PER_PAGE } from "@/lib/collections";
+import { colorCardKey, PRODUCTS_PER_PAGE, toColorCards } from "@/lib/collections";
 import { readBrowseState } from "@/lib/collections/server";
 import type { BrowseResults, BrowseState } from "@/lib/collections/types";
 import { fetchClosestSearchResults, fetchSearchResults } from "@/lib/search/server";
@@ -138,19 +138,19 @@ async function SearchResults({
               captionLayout: "compact",
               className: "[&>div:first-child]:aspect-[348/447]",
               showActions: false,
-              showSwatches: false,
             }}
             initialPageInfo={results.pageInfo}
             initialProductIds={results.products.map((product) => product.id)}
             showEndMessage={false}
             source={results.source}
           >
-            {results.products.map((product, index) => (
+            {toColorCards(results.products).map(({ card, isFirstColor }, index) => (
               <SearchProductCard
-                key={product.id}
+                key={colorCardKey(card)}
                 loading={index < 4 ? "eager" : "lazy"}
+                morph={isFirstColor}
                 priority={index === 0}
-                product={product}
+                product={card}
               />
             ))}
           </InfiniteProductGrid>
@@ -163,10 +163,12 @@ async function SearchResults({
 
 function SearchProductCard({
   loading,
+  morph = true,
   priority,
   product,
 }: {
   loading?: "eager" | "lazy";
+  morph?: boolean;
   priority?: boolean;
   product: BrowseResults["products"][number];
 }) {
@@ -175,10 +177,10 @@ function SearchProductCard({
       captionLayout="compact"
       className="[&>div:first-child]:aspect-[348/447]"
       loading={loading}
+      morph={morph}
       priority={priority}
       product={product}
       showActions={false}
-      showSwatches={false}
     />
   );
 }

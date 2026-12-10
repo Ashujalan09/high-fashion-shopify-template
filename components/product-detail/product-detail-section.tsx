@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { type ReactNode, Suspense } from "react";
 
+import { MorphHandoffSlot } from "@/components/motion/morph-handoff";
 import { WishlistButton } from "@/components/product-card/wishlist-button";
 import { BundleComponents, BundleParents } from "@/components/product-detail/bundle-components";
 import { BuyButtons, PurchaseOptions } from "@/components/product-detail/buy-buttons";
@@ -22,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { shopConfig } from "@/lib/config";
+import { productMorphName } from "@/lib/motion";
 import {
   getLowStockLabel,
   getProductPurchaseOptions,
@@ -94,13 +96,20 @@ function ProductMediaArea({
   selectedOptions: SelectedOptions;
 }) {
   if (!hasColorImagePartitioning(product.options)) {
-    return <ProductMedia media={product.media} title={product.title} />;
+    return (
+      <ProductMedia
+        media={product.media}
+        morphName={productMorphName(product.handle)}
+        title={product.title}
+      />
+    );
   }
 
   return (
     <ProductMedia
       colorImage={getSelectedColorImage(product, selectedOptions)}
       media={getSharedMedia(product.media, product.options)}
+      morphName={productMorphName(product.handle)}
       title={product.title}
     />
   );
@@ -391,9 +400,11 @@ export function ProductDetailSkeleton() {
       className="grid grid-cols-1 items-start desktop:grid-cols-[minmax(0,800fr)_minmax(0,592fr)] desktop:px-(--gutter)"
     >
       <div>
-        <div className="aspect-[2/3] w-full bg-surface desktop:hidden" />
+        <div className="desktop:hidden">
+          <MorphHandoffSlot layout="mobile" />
+        </div>
         <div className="hidden desktop:block desktop:pt-[75px]">
-          <div className="aspect-[2/3] w-full bg-surface" />
+          <MorphHandoffSlot layout="desktop" />
           <div className="grid grid-cols-2">
             <div className="aspect-[2/3] w-full bg-surface" />
             <div className="aspect-[2/3] w-full bg-surface" />

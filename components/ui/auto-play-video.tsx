@@ -12,11 +12,14 @@ interface AutoPlayVideoPreviewImage {
 
 interface AutoPlayVideoProps extends Omit<
   ComponentProps<"video">,
-  "autoPlay" | "loop" | "muted" | "onCanPlay" | "playsInline" | "ref"
+  "autoPlay" | "loop" | "muted" | "onCanPlay" | "playsInline" | "preload" | "ref"
 > {
+  controlClassName?: string;
   previewImage?: AutoPlayVideoPreviewImage | null;
   previewImageFetchPriority?: "auto" | "high" | "low";
   previewImageLoading?: "eager" | "lazy";
+  priority?: boolean;
+  previewImageSizes?: string;
 }
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -32,9 +35,12 @@ function prefersReducedMotion() {
 }
 
 export function AutoPlayVideo({
+  controlClassName,
   previewImage,
   previewImageFetchPriority,
   previewImageLoading,
+  previewImageSizes = "100vw",
+  priority = false,
   className,
   ...props
 }: AutoPlayVideoProps) {
@@ -47,6 +53,12 @@ export function AutoPlayVideo({
     () => false,
   );
   const playing = playRequested ?? !reducedMotion;
+
+  useEffect(() => {
+    const el = videoRef.current;
+    // A priority video can start playing from the server HTML before hydration attaches onPlaying.
+    if (el && !el.paused && el.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) setVideoReady(true);
+  }, []);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -82,25 +94,34 @@ export function AutoPlayVideo({
           alt={previewImage.alt}
           fill
           className={cn("object-cover", className)}
-          sizes="(min-width: 1100px) 800px, 100vw"
+          sizes={previewImageSizes}
           fetchPriority={previewImageFetchPriority}
           loading={previewImageLoading}
+          preload={previewImageFetchPriority === "high"}
           draggable={false}
         />
       )}
       <video
         ref={videoRef}
+        autoPlay={priority}
         muted
         loop
         playsInline
-        onCanPlay={() => setVideoReady(true)}
+        preload={priority ? "auto" : "metadata"}
+        onLoadedData={() => {
+          if (!playing) setVideoReady(true);
+        }}
+        onPlaying={() => setVideoReady(true)}
         className={cn(className, !videoReady && "opacity-0")}
         {...props}
       />
       <button
         type="button"
         aria-label={playing ? "Pause video" : "Play video"}
-        className="focus-ring absolute right-2.5 bottom-2.5 flex size-9 cursor-pointer items-center justify-center bg-paper/80 text-ink backdrop-blur-sm transition-colors hover:bg-paper"
+        className={cn(
+          "focus-ring absolute right-2.5 bottom-2.5 z-10 flex size-9 cursor-pointer items-center justify-center bg-paper/80 text-ink backdrop-blur-sm transition-colors hover:bg-paper",
+          controlClassName,
+        )}
         onClick={() => setPlayRequested(!playing)}
       >
         {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}

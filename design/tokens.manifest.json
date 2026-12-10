@@ -23,6 +23,11 @@
       "size": "1.375rem",
       "weight": 400
     },
+    "display-hero": {
+      "lineHeight": "0.95",
+      "size": "clamp(2.75rem, 1.4rem + 5vw, 6rem)",
+      "weight": 400
+    },
     "display-lg": {
       "lineHeight": "3.375rem",
       "size": "2.25rem",
@@ -167,8 +172,10 @@
     "--ease-standard": "cubic-bezier(0.2, 0.6, 0.2, 1)",
     "--motion-base": "300ms",
     "--motion-fast": "100ms",
+    "--motion-fly": "650ms",
     "--motion-image": "600ms",
     "--motion-long": "500ms",
+    "--motion-morph": "500ms",
     "--motion-underline": "350ms"
   },
   "breakpoints": {

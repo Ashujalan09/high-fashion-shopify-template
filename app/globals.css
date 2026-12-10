@@ -48,6 +48,9 @@
 
   --font-sans: var(--font-dm-sans);
 
+  --text-display-hero: clamp(2.75rem, 1.4rem + 5vw, 6rem);
+  --text-display-hero--line-height: 0.95;
+  --text-display-hero--letter-spacing: -0.025em;
   --text-display-lg: 2.25rem;
   --text-display-lg--line-height: 3.375rem;
   --text-display-lg--letter-spacing: 0;
@@ -188,6 +191,7 @@
   --grid-row-gap: 24px;
   --card-inset: 8px;
   --header-bar-h: 56px;
+  --header-offset: var(--header-bar-h);
   --header-total-h: 56px;
   --drawer-search: 100%;
   --drawer-filter: 100%;
@@ -205,6 +209,8 @@
   --motion-long: 500ms;
   --motion-image: 600ms;
   --motion-underline: 350ms;
+  --motion-morph: 500ms;
+  --motion-fly: 650ms;
 
   --animate-carousel-in-next: carousel-in-next var(--motion-base) var(--ease-standard) both;
   --animate-carousel-out-next: carousel-out-next var(--motion-base) var(--ease-standard) both;
@@ -231,6 +237,13 @@
     --drawer-cart: 440px;
     --modal-narrow: 448px;
   }
+}
+
+@utility type-display-hero {
+  font-size: var(--text-display-hero);
+  line-height: var(--text-display-hero--line-height);
+  font-weight: 400;
+  letter-spacing: var(--text-display-hero--letter-spacing);
 }
 
 @utility type-display-lg {
@@ -578,7 +591,79 @@
   animation: tw-shimmer var(--shimmer-duration, 2s) linear infinite;
 }
 
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    clip-path: inset(18% 0 0 0);
+  }
+}
+
+@keyframes morph-soften {
+  40% {
+    filter: blur(2px);
+  }
+}
+
+@keyframes navigation-line {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 0.9 1;
+  }
+}
+
+@utility rise-in {
+  animation: rise-in var(--motion-image) var(--ease-accent) both;
+}
+
+/* Scroll-driven, so the image finishes revealing as it settles into view; LCP media never carries it. */
+@utility reveal-on-scroll {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: reveal-up linear both;
+      animation-range: entry 0% entry 80%;
+      animation-timeline: view();
+    }
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: var(--motion-morph);
+  animation-timing-function: var(--ease-accent);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-name: morph-soften;
+  animation-duration: var(--motion-morph);
+}
+
+/* The sub-1100px sticky action bar covers the fold, so focused content must scroll clear of it. */
+@media (width < 1100px) {
+  html:has([data-slot="sticky-add-to-cart"]) {
+    scroll-padding-block-end: 5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-new(*),
+  ::view-transition-old(*) {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+  }
+
   html {
     scroll-behavior: auto !important;
   }
@@ -586,6 +671,7 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

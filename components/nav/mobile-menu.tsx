@@ -23,20 +23,29 @@ const PANEL_ICON_CLASS = "focus-ring flex size-9 items-center justify-center tex
 const PANEL_LINK_CLASS = "type-h4 focus-ring flex transition-colors hover:text-ink-muted";
 
 interface MobileMenuProps {
+  onOpenChange?: (open: boolean) => void;
   onSearchOpen: () => void;
 }
 
-export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
+export function MobileMenu({ onOpenChange, onSearchOpen }: MobileMenuProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const item = MAIN_NAV[activeIndex];
 
+  const setMenuOpen = useCallback(
+    (nextOpen: boolean) => {
+      setOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+    },
+    [onOpenChange],
+  );
+
   const closeMenu = useCallback(() => {
-    setOpen(false);
+    setMenuOpen(false);
     triggerRef.current?.focus();
-  }, []);
+  }, [setMenuOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,7 +88,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
         aria-expanded={open}
         aria-label="Open menu"
         className="focus-ring flex size-9 items-center justify-center text-ink"
-        onClick={() => setOpen(true)}
+        onClick={() => setMenuOpen(true)}
         ref={triggerRef}
         type="button"
       >
@@ -126,7 +135,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
                 aria-label="Search"
                 className={PANEL_ICON_CLASS}
                 onClick={() => {
-                  setOpen(false);
+                  setMenuOpen(false);
                   onSearchOpen();
                 }}
                 type="button"
@@ -138,7 +147,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
               aria-label="Bag"
               className={PANEL_ICON_CLASS}
               href="/cart"
-              onClick={() => setOpen(false)}
+              onClick={() => setMenuOpen(false)}
             >
               <ShoppingBag className="size-5" strokeWidth={1.5} />
             </Link>
@@ -146,7 +155,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
               aria-label="Account"
               className={PANEL_ICON_CLASS}
               href="/account"
-              onClick={() => setOpen(false)}
+              onClick={() => setMenuOpen(false)}
             >
               <UserRoundPlus className="size-5" strokeWidth={1.5} />
             </Link>
@@ -175,7 +184,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
                   <Link
                     className={`${PANEL_LINK_CLASS} text-ink`}
                     href={link.href}
-                    onClick={() => setOpen(false)}
+                    onClick={() => setMenuOpen(false)}
                   >
                     {link.label}
                   </Link>
@@ -189,7 +198,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
                   <Link
                     className={`${PANEL_LINK_CLASS} text-ink-muted`}
                     href={link.href}
-                    onClick={() => setOpen(false)}
+                    onClick={() => setMenuOpen(false)}
                   >
                     {link.label}
                   </Link>
@@ -205,7 +214,7 @@ export function MobileMenu({ onSearchOpen }: MobileMenuProps) {
                   className="relative block aspect-[440/442] overflow-hidden bg-surface"
                   href={tile.href}
                   key={`${tile.href}-${tile.label}`}
-                  onClick={() => setOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                 >
                   <Image alt="" className="object-cover" fill sizes="100vw" src={tile.image} />
                   <span className="type-nav absolute bottom-6 left-(--gutter) text-inverse uppercase">

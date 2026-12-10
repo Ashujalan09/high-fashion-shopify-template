@@ -48,7 +48,7 @@ export function CollectionLayout({
             <CollectionTabs activeHandle={handle} />
           </Container>
           <div
-            className="sticky top-(--header-bar-h) z-(--z-mega) mt-6 border-b border-rule bg-paper pb-2"
+            className="sticky top-(--header-offset,var(--header-bar-h)) z-(--z-mega) mt-6 border-b border-rule bg-paper py-2 transition-[top] duration-(--motion-base) ease-(--ease-standard) in-[[data-header-hidden]]:transition-none motion-reduce:transition-none"
             data-slot="browse-controls"
           >
             <Container>

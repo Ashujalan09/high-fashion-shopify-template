@@ -40,6 +40,7 @@ async function Render({
           <ProductCard
             className={RELATED_CARD_CLASS}
             key={product.id}
+            morph
             outOfStockText="Out of stock"
             product={product}
             showActions={false}

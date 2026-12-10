@@ -3,10 +3,11 @@
 import { getShopPayButtonUrl } from "@shopify/hydrogen";
 import { cn } from "cn";
 import { Loader2, MinusIcon, PlusIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { useCartDrawer } from "@/components/cart/context";
 import { useDisplayPrice } from "@/components/currency/provider";
+import { flyToBag } from "@/components/motion/fly-to-bag";
 import {
   NotifyMe,
   type NotifyMeProduct,
@@ -30,6 +31,13 @@ interface BuyButtonsProps {
   submitLabel?: (variant: ProductFormVariant) => string;
 }
 
+function galleryImageUrl() {
+  const image = [
+    ...document.querySelectorAll<HTMLImageElement>('[data-slot="product-gallery"] img'),
+  ].find((element) => element.getClientRects().length > 0);
+  return image?.currentSrc || image?.src;
+}
+
 export function BuyButtons({
   availableForSale = true,
   buyWithShop = true,
@@ -47,7 +55,9 @@ export function BuyButtons({
   const [quantity, setQuantity] = useState(1);
   const [purchaseOption, setPurchaseOption] = useState("");
   const [showStickyAction, setShowStickyAction] = useState(false);
-  const addToCartRef = useRef<HTMLDivElement>(null);
+  // The fly animation delays the drawer, so a second click in that window must not submit again.
+  // The wrapper renders only once a variant resolves, so track it in state rather than reading a ref on mount.
+  const [addToCartNode, setAddToCartNode] = useState<HTMLDivElement | null>(null);
   const formId = useId();
   const { plans, selectedPlan } = getProductPurchaseOptions(selectedVariant, purchaseOption);
   const missingRequiredPlan = Boolean(selectedVariant?.requiresSellingPlan && !selectedPlan);
@@ -63,7 +73,7 @@ export function BuyButtons({
     return () => window.removeEventListener("pageshow", handlePageShow);
   }, []);
   useEffect(() => {
-    const target = addToCartRef.current;
+    const target = addToCartNode;
     const section = target?.closest('[data-slot="product-detail"]');
     if (!target || !section) return;
     let frame = 0;
@@ -83,7 +93,7 @@ export function BuyButtons({
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [addToCartNode]);
   const selectedSize = selectedVariant?.selectedOptions.find((option) =>
     isSizeOption(option.name),
   )?.value;
@@ -153,8 +163,16 @@ export function BuyButtons({
               event.preventDefault();
               return;
             }
+            // Disabling the submitter before React re-renders closes the double-click window during the fly.
+            const submitter = event.submitter instanceof HTMLButtonElement ? event.submitter : null;
+            if (submitter) submitter.disabled = true;
             onAddToCart?.();
-            openOverlay();
+            // The bag opens after the thumbnail lands, because the drawer covers the header bag.
+            void flyToBag(submitter, galleryImageUrl())
+              .then(openOverlay)
+              .finally(() => {
+                if (submitter) submitter.disabled = false;
+              });
           },
         })}
         className="grid gap-6"
@@ -210,7 +228,7 @@ export function BuyButtons({
             </div>
           </div>
         ) : null}
-        <div ref={addToCartRef}>
+        <div ref={setAddToCartNode}>
           <Button
             {...register("addToCart", {})}
             data-selection-unresolved={isSelectionUnresolved && !pending}
@@ -226,7 +244,7 @@ export function BuyButtons({
             aria-disabled={buyNowUrl ? undefined : true}
             aria-label="Buy it now"
             className={cn(
-              "type-control flex h-10 w-full cursor-pointer items-center justify-center bg-ink px-4 text-inverse transition-opacity hover:opacity-80 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+              "type-control flex h-10 w-full cursor-pointer items-center justify-center bg-ink px-4 text-inverse transition-[opacity,scale] duration-(--motion-base) ease-(--ease-standard) hover:opacity-80 active:scale-97 active:duration-(--motion-fast) motion-reduce:active:scale-100 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
               !availableForSale && "invisible",
             )}
             data-selection-unresolved={isSelectionUnresolved}

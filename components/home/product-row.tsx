@@ -68,6 +68,7 @@ async function ProductRowContent({
           imageSizes="(min-width: 1100px) 25vw, 46.4vw"
           key={product.id}
           loading={index === 0 ? "eager" : "lazy"}
+          morph
           product={product}
         />
       ))}

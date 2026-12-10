@@ -1,13 +1,23 @@
 import { cn } from "cn";
 import Image from "next/image";
 
-import { BrowseProductMedia } from "@/components/product-card/browse-media";
+import { Morph } from "@/components/motion/morph";
+import { type BrowseColorMedia, BrowseProductMedia } from "@/components/product-card/browse-media";
+import { ColorAwareBadge, ColorAwarePrice } from "@/components/product-card/color-summary";
+import {
+  ColorSwatchButtons,
+  ColorSwitchProvider,
+  SelectedColorLink,
+  SelectedColorName,
+  SelectedColorNote,
+} from "@/components/product-card/color-switch";
 import { QuickShop } from "@/components/product-card/quick-shop";
 import { WishlistButton } from "@/components/product-card/wishlist-button";
 import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
-import { buildProductUrl, getProductStatusBadge } from "@/lib/product";
+import { productMorphName } from "@/lib/motion";
+import { applyCardColor, buildProductUrl, getProductStatusBadge } from "@/lib/product";
 import { getColorSwatch } from "@/lib/product/color-swatches";
 import { isSizeOption } from "@/lib/product/sizes";
 import type { ProductCard as ProductCardType } from "@/lib/product/types";
@@ -21,6 +31,8 @@ export interface ProductCardProps {
   imageSizes?: string;
   loading?: "eager" | "lazy";
   mediaAspect?: "2/3" | "5/9";
+  /** Only one card per product may opt in on a page: duplicate morph names cancel the transition. */
+  morph?: boolean;
   outOfStockText?: string;
   priority?: boolean;
   product: ProductCardType;
@@ -38,27 +50,70 @@ export const PRODUCT_TITLE_LINK_CLASS = `focus-none ${PRODUCT_TITLE_MARK_CLASS}`
 // `truncate` on the heading cannot reach an atomic inline child, so the label carries its own ellipsis.
 function ProductTitleLink({
   className,
+  colorHrefs,
+  colorName,
   href,
   title,
   titleClassName,
 }: {
   className?: string;
+  colorHrefs?: Record<string, string>;
+  colorName?: string;
   href: string;
   title: string;
   titleClassName?: string;
 }) {
-  return (
-    <Link
-      className={cn(
-        PRODUCT_TITLE_LINK_CLASS,
-        "inline-flex min-h-9 max-w-full items-center overflow-hidden",
-        className,
-      )}
-      href={href}
-    >
+  const linkClassName = cn(
+    PRODUCT_TITLE_LINK_CLASS,
+    "inline-flex min-h-9 max-w-full items-center overflow-hidden",
+    className,
+  );
+  const label = (
+    <>
       <span className={cn("min-w-0", titleClassName ?? "truncate")}>{title}</span>
+      {colorName ? (
+        <span className="sr-only">
+          , <SelectedColorName fallback={colorName} />
+        </span>
+      ) : null}
+    </>
+  );
+  return colorHrefs ? (
+    <SelectedColorLink className={linkClassName} fallbackHref={href} hrefs={colorHrefs}>
+      {label}
+    </SelectedColorLink>
+  ) : (
+    <Link className={linkClassName} href={href}>
+      {label}
     </Link>
   );
+}
+
+function cardSizes(product: ProductCardType) {
+  const sizeOption = product.options?.find((option) => isSizeOption(option.name));
+  return (
+    sizeOption?.values.map((value) => ({
+      available: value.available ?? true,
+      href: buildProductUrl(product.handle, [
+        ...(product.defaultVariantSelectedOptions ?? []).filter(
+          (option) => option.name.toLowerCase() !== sizeOption.name.toLowerCase(),
+        ),
+        { name: sizeOption.name, value: value.name },
+      ]),
+      name: value.name,
+    })) ?? []
+  );
+}
+
+const SIZE_NOTE_CLASS = "type-label text-ink tablet:hidden";
+
+// Silent when every size is in stock; a fully sold-out card already carries the badge.
+function sizeAvailabilityNote(sizes: Array<{ available: boolean; name: string }>) {
+  const inStock = sizes.filter((size) => size.available).map((size) => size.name);
+  if (inStock.length === 0 || inStock.length === sizes.length) return undefined;
+  if (inStock.length <= 2) return `Only ${inStock.join(", ")} left`;
+  const soldOut = sizes.filter((size) => !size.available).map((size) => size.name);
+  return `Sold out in ${soldOut.join(", ")}`;
 }
 
 function swatchStyle(swatch: { color?: string; image?: string } | undefined) {
@@ -101,6 +156,7 @@ export function ProductCard({
   imageSizes = CARD_IMAGE_SIZES,
   loading = "lazy",
   mediaAspect = "2/3",
+  morph = false,
   outOfStockText = "Out of stock",
   priority = false,
   product,
@@ -112,25 +168,46 @@ export function ProductCard({
   const isBrowse = variant === "browse";
   const isCart = variant === "cart";
   const href = buildProductUrl(product.handle, product.defaultVariantSelectedOptions ?? []);
+  const morphName = morph && !isCart ? productMorphName(product.handle) : undefined;
   const colorOption = product.options?.find((option) =>
     option.values.some((value) => cardSwatch(value)),
   );
   const colorValues = colorOption?.values.filter((value) => cardSwatch(value)) ?? [];
   const visibleColorValues = colorValues.slice(0, 4);
-  const sizeOption = product.options?.find((option) => isSizeOption(option.name));
-  const sizeHrefs =
-    sizeOption?.values.map((value) => ({
-      available: value.available ?? true,
-      href: buildProductUrl(product.handle, [
-        ...(product.defaultVariantSelectedOptions ?? []).filter(
-          (option) => option.name.toLowerCase() !== sizeOption.name.toLowerCase(),
-        ),
-        { name: sizeOption.name, value: value.name },
-      ]),
-      name: value.name,
-    })) ?? [];
+  const sizeHrefs = cardSizes(product);
+  // Colour cards switch colour in place; only colours that can be bought are switchable.
+  const switchColors = product.colorName ? (product.colors ?? []) : [];
+  const colorMedia: Record<string, BrowseColorMedia> = {};
+  for (const color of switchColors) {
+    if (!color.available && color.name !== product.colorName) continue;
+    const colorCard = applyCardColor(product, color);
+    colorMedia[color.name] = {
+      featuredImage: color.image,
+      ghost: color.media.ghost,
+      href: buildProductUrl(product.handle, colorCard.defaultVariantSelectedOptions ?? []),
+      hoverImage: colorCard.hoverImage,
+      model: color.media.model,
+      sizes: cardSizes(colorCard),
+    };
+  }
+  const colorHrefs = switchColors.length
+    ? Object.fromEntries(Object.entries(colorMedia).map(([name, media]) => [name, media.href]))
+    : undefined;
+  const sizeNote = sizeAvailabilityNote(sizeHrefs);
+  const colorSizeNotes = Object.fromEntries(
+    Object.entries(colorMedia).map(([name, media]) => [name, sizeAvailabilityNote(media.sizes)]),
+  );
+  // Four swatches fit the corner; the card's own colour always stays among them.
+  const currentColorIndex = switchColors.findIndex((color) => color.name === product.colorName);
+  const visibleSwitchColors =
+    currentColorIndex >= 4
+      ? [
+          ...switchColors.slice(0, 3),
+          ...switchColors.slice(currentColorIndex, currentColorIndex + 1),
+        ]
+      : switchColors.slice(0, 4);
 
-  return (
+  const card = (
     <article
       className={cn("group/card relative flex h-full flex-col", className)}
       data-slot="product-card"
@@ -149,42 +226,68 @@ export function ProductCard({
       >
         {isBrowse ? (
           <BrowseProductMedia
+            colorMedia={colorHrefs ? colorMedia : undefined}
             featuredImage={product.featuredImage}
             hoverImage={product.hoverImage}
             href={href}
             images={product.images}
             imageSizes={imageSizes}
             loading={loading}
+            morphName={morphName}
             priority={priority}
             sizes={sizeHrefs}
             title={product.title}
           />
         ) : (
-          <Link
-            aria-hidden="true"
-            className="focus-none absolute inset-0 block"
-            href={href}
-            tabIndex={-1}
-          >
-            {product.featuredImage ? (
-              <Image
-                alt={product.featuredImage.altText || product.title}
-                className="object-cover"
-                fill
-                fetchPriority={priority ? "high" : undefined}
-                loading={loading}
-                sizes={imageSizes}
-                src={product.featuredImage.url}
-              />
-            ) : (
-              <ImagePlaceholder className="size-full" />
-            )}
-          </Link>
+          <Morph name={morphName}>
+            <Link
+              aria-hidden="true"
+              className="focus-none absolute inset-0 block"
+              data-morph-name={morphName}
+              href={href}
+              tabIndex={-1}
+            >
+              {product.featuredImage ? (
+                <Image
+                  alt={product.featuredImage.altText || product.title}
+                  className="object-cover"
+                  fill
+                  fetchPriority={priority ? "high" : undefined}
+                  loading={loading}
+                  sizes={imageSizes}
+                  src={product.featuredImage.url}
+                />
+              ) : (
+                <ImagePlaceholder className="size-full" />
+              )}
+            </Link>
+          </Morph>
         )}
 
-        {!isCart ? <ProductBadge product={product} soldOutLabel={outOfStockText} /> : null}
+        {!isCart ? (
+          switchColors.length > 0 ? (
+            <ColorAwareBadge outOfStockText={outOfStockText} product={product} />
+          ) : (
+            <ProductBadge product={product} soldOutLabel={outOfStockText} />
+          )
+        ) : null}
 
-        {showSwatches && !isCart && visibleColorValues.length > 0 ? (
+        {showSwatches && !isCart && switchColors.length > 1 ? (
+          <div className="absolute top-1 right-1 z-10">
+            <ColorSwatchButtons
+              colors={visibleSwitchColors.map((color) => ({
+                available: Boolean(colorMedia[color.name]),
+                name: color.name,
+                style: swatchStyle(cardSwatch(color)),
+              }))}
+              moreCount={switchColors.length - visibleSwitchColors.length}
+              moreHref={buildProductUrl(product.handle, [])}
+              title={product.title}
+            />
+          </div>
+        ) : null}
+
+        {showSwatches && !isCart && switchColors.length === 0 && colorValues.length > 1 ? (
           <span className="absolute top-2 right-2 z-10 flex items-center gap-1.5">
             {visibleColorValues.map((value) => (
               <span
@@ -237,10 +340,13 @@ export function ProductCard({
           ) : null}
         </div>
       ) : isBrowse ? (
-        <div className="grid gap-1 px-6 pt-2 desktop:pt-6">
+        <div className="grid gap-0.5 px-3 pt-2.5 tablet:gap-1 tablet:px-6 desktop:pt-6">
           <div className="flex min-w-0 items-start justify-between gap-2">
             <h3 className="type-caption min-w-0 flex-1 text-ink">
               <ProductTitleLink
+                className="min-h-9"
+                colorHrefs={colorHrefs}
+                colorName={product.colorName}
                 href={href}
                 title={product.title}
                 titleClassName="line-clamp-2 tablet:line-clamp-1"
@@ -248,43 +354,75 @@ export function ProductCard({
             </h3>
             {showActions ? <WishlistButton product={product} variant="inline" /> : null}
           </div>
-          {showPrice ? (
+          {showPrice || product.colorName ? (
             <div className="flex flex-wrap items-baseline gap-x-1.5">
-              {product.maxPrice.amount !== product.price.amount ? (
-                <span className="type-body-sm text-ink-muted">From</span>
+              {showPrice ? (
+                switchColors.length > 0 ? (
+                  <ColorAwarePrice layout="browse" product={product} />
+                ) : (
+                  <>
+                    {product.maxPrice.amount !== product.price.amount ? (
+                      <span className="type-body-sm text-ink-muted">From</span>
+                    ) : null}
+                    <Price
+                      amount={product.price.amount}
+                      className="type-body-sm text-ink"
+                      currencyCode={product.price.currencyCode}
+                    />
+                    {product.compareAtPrice &&
+                    Number(product.compareAtPrice.amount) > Number(product.price.amount) ? (
+                      <Price
+                        amount={product.compareAtPrice.amount}
+                        className="type-body-sm text-ink-muted line-through"
+                        currencyCode={product.compareAtPrice.currencyCode}
+                      />
+                    ) : null}
+                  </>
+                )
               ) : null}
-              <Price
-                amount={product.price.amount}
-                className="type-body-sm text-ink"
-                currencyCode={product.price.currencyCode}
-              />
-              {product.compareAtPrice &&
-              Number(product.compareAtPrice.amount) > Number(product.price.amount) ? (
-                <Price
-                  amount={product.compareAtPrice.amount}
-                  className="type-body-sm text-ink-muted line-through"
-                  currencyCode={product.compareAtPrice.currencyCode}
-                />
+              {product.colorName ? (
+                <span aria-hidden="true" className="type-body-sm min-w-0 truncate text-ink-muted">
+                  {showPrice ? <span className="mr-1.5">·</span> : null}
+                  <SelectedColorName fallback={product.colorName} />
+                </span>
               ) : null}
             </div>
           ) : null}
-          {sizeHrefs.length > 0 ? (
-            <p className="type-label line-clamp-2 text-ink-muted tablet:hidden">
-              Sizes {sizeHrefs.map((size) => size.name).join(" ")}
-            </p>
+          {colorHrefs ? (
+            <SelectedColorNote
+              className={SIZE_NOTE_CLASS}
+              fallback={sizeNote}
+              notes={colorSizeNotes}
+            />
+          ) : sizeNote ? (
+            <p className={SIZE_NOTE_CLASS}>{sizeNote}</p>
           ) : null}
         </div>
       ) : captionLayout === "compact" ? (
         <div className="grid gap-1 px-3 pt-3 desktop:px-6 desktop:pt-6">
           <h3 className="type-caption min-w-0 truncate text-ink">
-            <ProductTitleLink href={href} title={product.title} />
-          </h3>
-          {showPrice ? (
-            <Price
-              amount={product.price.amount}
-              className="type-label text-ink"
-              currencyCode={product.price.currencyCode}
+            <ProductTitleLink
+              colorHrefs={colorHrefs}
+              colorName={product.colorName}
+              href={href}
+              title={product.title}
             />
+          </h3>
+          {product.colorName ? (
+            <p aria-hidden="true" className="type-label truncate text-ink-muted">
+              <SelectedColorName fallback={product.colorName} />
+            </p>
+          ) : null}
+          {showPrice ? (
+            switchColors.length > 0 ? (
+              <ColorAwarePrice layout="compact" product={product} />
+            ) : (
+              <Price
+                amount={product.price.amount}
+                className="type-label text-ink"
+                currencyCode={product.price.currencyCode}
+              />
+            )
           ) : null}
         </div>
       ) : captionLayout === "row" ? (
@@ -333,6 +471,12 @@ export function ProductCard({
         </div>
       )}
     </article>
+  );
+
+  return product.colorName ? (
+    <ColorSwitchProvider initialColor={product.colorName}>{card}</ColorSwitchProvider>
+  ) : (
+    card
   );
 }
 

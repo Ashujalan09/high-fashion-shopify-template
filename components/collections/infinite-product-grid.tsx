@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "rea
 import { CardViewProvider } from "@/components/collections/card-view-provider";
 import { ProductCard, type ProductCardProps } from "@/components/product-card/product-card";
 import { Button } from "@/components/ui/button";
-import { getBrowseSearch } from "@/lib/collections";
+import { colorCardKey, getBrowseSearch, toColorCards } from "@/lib/collections";
 import { loadMoreBrowseProductsAction } from "@/lib/collections/action";
 import type { BrowseSource } from "@/lib/collections/types";
 import type { PageInfo } from "@/lib/pagination/types";
@@ -105,13 +105,14 @@ export function InfiniteProductGrid({
       <div className={gridClassName}>
         <CardViewProvider>
           {children}
-          {additionalProducts.map((product) => (
+          {toColorCards(additionalProducts).map(({ card, isFirstColor }) => (
             <ProductCard
-              key={product.id}
+              key={colorCardKey(card)}
+              morph={isFirstColor}
               outOfStockText="Out of stock"
               variant={cardVariant}
               {...cardProps}
-              product={product}
+              product={card}
             />
           ))}
         </CardViewProvider>

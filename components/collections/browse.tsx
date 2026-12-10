@@ -1,5 +1,5 @@
 import { ProductCard } from "@/components/product-card/product-card";
-import { PRODUCTS_PER_PAGE } from "@/lib/collections";
+import { colorCardKey, PRODUCTS_PER_PAGE, toColorCards } from "@/lib/collections";
 import type { BrowseResults } from "@/lib/collections/types";
 
 import { BrowseEmpty } from "./browse-empty";
@@ -51,12 +51,13 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
       initialProductIds={products.map((product) => product.id)}
       source={source}
     >
-      {products.map((product, index) => (
+      {toColorCards(products).map(({ card, isFirstColor }, index) => (
         <ProductCard
-          key={product.id}
+          key={colorCardKey(card)}
           loading={index < 4 ? "eager" : "lazy"}
+          morph={isFirstColor}
           outOfStockText="Out of stock"
-          product={product}
+          product={card}
           variant="browse"
         />
       ))}

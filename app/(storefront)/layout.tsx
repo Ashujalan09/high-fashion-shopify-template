@@ -5,6 +5,8 @@ import { AgentButton } from "@/components/agent/agent-button";
 import { CartUI } from "@/components/cart/cart-ui";
 import { Footer } from "@/components/footer";
 import { FooterGate } from "@/components/footer/gate";
+import { MorphHandoffListener } from "@/components/motion/morph-handoff";
+import { NavigationLine } from "@/components/motion/navigation-line";
 import { Nav } from "@/components/nav";
 import { NavFallback } from "@/components/nav/fallback";
 import { NewsletterPopup } from "@/components/newsletter/popup";
@@ -13,6 +15,10 @@ import { shopConfig } from "@/lib/config";
 export default function StorefrontLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <Suspense fallback={null}>
+        <NavigationLine />
+      </Suspense>
+      <MorphHandoffListener />
       <Suspense fallback={<NavFallback />}>
         <Nav />
       </Suspense>

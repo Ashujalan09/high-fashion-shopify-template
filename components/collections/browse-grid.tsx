@@ -7,7 +7,7 @@ export function BrowseProductCardSkeleton() {
   return (
     <div className="flex flex-col">
       <ImagePlaceholder className="aspect-[2/3] animate-pulse motion-reduce:animate-none" />
-      <div className="grid gap-1 px-6 pt-2 desktop:pt-6">
+      <div className="grid gap-1 px-3 pt-2.5 tablet:px-6 desktop:pt-6">
         <div className="h-4 w-2/3 animate-pulse bg-surface motion-reduce:animate-none" />
         <div className="h-4 w-1/3 animate-pulse bg-surface motion-reduce:animate-none" />
       </div>

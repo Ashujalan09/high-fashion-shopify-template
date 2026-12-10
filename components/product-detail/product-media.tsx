@@ -2,9 +2,10 @@
 
 import { cn } from "cn";
 import Image, { getImageProps } from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
 
+import { Morph } from "@/components/motion/morph";
 import { AutoPlayVideo } from "@/components/ui/auto-play-video";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import type { Image as ImageType, MediaItem } from "@/lib/media/types";
@@ -115,6 +116,22 @@ function useNearViewport(enabled: boolean, rootMargin = "300px 0px") {
   return [ref, enabled || near] as const;
 }
 
+function subscribeDesktop(onChange: () => void) {
+  const query = window.matchMedia(DESKTOP_MEDIA);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+// Both layouts are in the HTML, and two visible elements with one morph name cancel the transition, so only the shown layout takes it; hydration reads null.
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(DESKTOP_MEDIA).matches,
+    () => null,
+  );
+}
+
+// Hover zoom follows the pointer on fine pointers only; reduced motion keeps the photo still.
 function MediaImage({
   item,
   title,
@@ -122,6 +139,7 @@ function MediaImage({
   priority,
   sizes,
   className,
+  zoom = false,
 }: {
   item: Extract<MediaItem, { image: ImageType; type: "image" }>;
   title: string;
@@ -129,6 +147,7 @@ function MediaImage({
   priority: boolean;
   sizes: string;
   className?: string;
+  zoom?: boolean;
 }) {
   return (
     <Image
@@ -136,7 +155,23 @@ function MediaImage({
       alt={item.image.altText || `${title} image ${idx + 1}`}
       height={item.image.height}
       width={item.image.width}
-      className={cn("absolute inset-0 size-full object-cover", className)}
+      className={cn(
+        "absolute inset-0 size-full object-cover",
+        zoom &&
+          "transition-transform duration-(--motion-long) ease-(--ease-standard) pointer-fine:group-hover/zoom:scale-150 motion-reduce:transition-none motion-reduce:group-hover/zoom:scale-100",
+        className,
+      )}
+      onPointerMove={
+        zoom
+          ? (event) => {
+              if (event.pointerType !== "mouse") return;
+              const rect = event.currentTarget.getBoundingClientRect();
+              const x = ((event.clientX - rect.left) / rect.width) * 100;
+              const y = ((event.clientY - rect.top) / rect.height) * 100;
+              event.currentTarget.style.transformOrigin = `${x}% ${y}%`;
+            }
+          : undefined
+      }
       sizes={sizes}
       {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
       draggable={false}
@@ -166,33 +201,62 @@ function MediaVideo({
       }
       previewImageFetchPriority={priority ? "high" : "auto"}
       previewImageLoading={priority ? "eager" : "lazy"}
+      previewImageSizes={HERO_IMAGE_SIZES}
       className={cn("h-full w-full scale-[1.04] object-cover", className)}
     />
   );
 }
 
-function Carousel({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string }) {
+function Carousel({
+  mediaItems,
+  morphName,
+  title,
+}: {
+  mediaItems: MediaSlot[];
+  morphName?: string;
+  title: string;
+}) {
   const first = mediaItems[0];
   if (first?.type === "image") preloadMediaImage(first.image, SLIDE_IMAGE_SIZES, MOBILE_MEDIA);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <div
-      aria-label={`${title} images`}
-      className="focus-ring relative flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-hide"
-      role="region"
-      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      tabIndex={0}
-    >
-      {mediaItems.map((item, idx) => (
-        <CarouselSlide
-          key={`${mediaKey(item)}-${idx}`}
-          item={item}
-          title={title}
-          idx={idx}
-          priority={idx === 0}
-          sizes={idx === 0 ? HERO_IMAGE_SIZES : TILE_IMAGE_SIZES}
-        />
-      ))}
+    <div className="relative">
+      <div
+        aria-label={`${title} images`}
+        className="focus-ring relative flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-hide"
+        onScroll={(event) => {
+          const { clientWidth, scrollLeft } = event.currentTarget;
+          const next = clientWidth ? Math.round(scrollLeft / clientWidth) : 0;
+          setActiveIndex((current) => (current === next ? current : next));
+        }}
+        role="region"
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        tabIndex={0}
+      >
+        {mediaItems.map((item, idx) => (
+          <Morph
+            key={`${mediaKey(item)}-${idx}`}
+            name={idx === activeIndex ? morphName : undefined}
+          >
+            <CarouselSlide
+              item={item}
+              title={title}
+              idx={idx}
+              priority={idx === 0}
+              sizes={idx === 0 ? HERO_IMAGE_SIZES : TILE_IMAGE_SIZES}
+            />
+          </Morph>
+        ))}
+      </div>
+      {mediaItems.length > 1 ? (
+        <span
+          aria-hidden
+          className="type-label pointer-events-none absolute right-3 bottom-3 bg-paper/85 px-2 py-1 text-ink-strong tabular-nums"
+        >
+          {activeIndex + 1} / {mediaItems.length}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -220,13 +284,14 @@ function GridItem({
       ) : item.type === "placeholder" ? (
         <ImagePlaceholder className="size-full" />
       ) : (
-        <LightboxTrigger image={item.image}>
+        <LightboxTrigger image={item.image} label={`Enlarge ${title}`}>
           <MediaImage
             item={item}
             title={title}
             idx={idx}
             priority={priority}
             sizes={TILE_IMAGE_SIZES}
+            zoom
           />
         </LightboxTrigger>
       )}
@@ -266,26 +331,43 @@ function CarouselSlide({
   );
 }
 
-function Grid({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string }) {
+function Grid({
+  mediaItems,
+  morphName,
+  title,
+}: {
+  mediaItems: MediaSlot[];
+  morphName?: string;
+  title: string;
+}) {
   const visible = mediaItems.slice(0, DESKTOP_GRID_LIMIT);
   const [hero, ...tiles] = visible;
   if (hero?.type === "image") preloadMediaImage(hero.image, HERO_IMAGE_SIZES, DESKTOP_MEDIA);
   return (
     <Lightbox label={title}>
       <div className="grid grid-cols-2 gap-0">
-        <div className="relative col-span-2 aspect-[2/3] overflow-hidden">
-          {hero ? (
-            hero.type === "video" ? (
-              <MediaVideo item={hero} priority />
-            ) : hero.type === "placeholder" ? (
-              <ImagePlaceholder className="size-full" />
-            ) : (
-              <LightboxTrigger image={hero.image}>
-                <MediaImage item={hero} title={title} idx={0} priority sizes={HERO_IMAGE_SIZES} />
-              </LightboxTrigger>
-            )
-          ) : null}
-        </div>
+        <Morph name={morphName}>
+          <div className="relative col-span-2 aspect-[2/3] overflow-hidden">
+            {hero ? (
+              hero.type === "video" ? (
+                <MediaVideo item={hero} priority />
+              ) : hero.type === "placeholder" ? (
+                <ImagePlaceholder className="size-full" />
+              ) : (
+                <LightboxTrigger image={hero.image} label={`Enlarge ${title}`}>
+                  <MediaImage
+                    item={hero}
+                    title={title}
+                    idx={0}
+                    priority
+                    sizes={HERO_IMAGE_SIZES}
+                    zoom
+                  />
+                </LightboxTrigger>
+              )
+            ) : null}
+          </div>
+        </Morph>
         {tiles.map((item, idx) => (
           <GridItem
             className="aspect-[2/3]"
@@ -304,14 +386,17 @@ function Grid({ mediaItems, title }: { mediaItems: MediaSlot[]; title: string })
 export function ProductMedia({
   colorImage,
   media,
+  morphName,
   title,
   className,
 }: {
   colorImage?: ImageType | null;
   media: MediaItem[];
+  morphName?: string;
   title: string;
   className?: string;
 }) {
+  const isDesktop = useIsDesktop();
   const hasColorSlot = !!colorImage;
   const isEmpty = media.length === 0 && !hasColorSlot;
   const mediaItems = useMemo<MediaSlot[]>(() => {
@@ -374,10 +459,15 @@ export function ProductMedia({
   return (
     <div className={className} ref={rootRef} data-slot="product-gallery">
       <div className="desktop:hidden">
-        <Carousel key={mediaItems.map(mediaKey).join(",")} mediaItems={mediaItems} title={title} />
+        <Carousel
+          key={mediaItems.map(mediaKey).join(",")}
+          mediaItems={mediaItems}
+          morphName={isDesktop === false ? morphName : undefined}
+          title={title}
+        />
       </div>
       <div className="hidden desktop:block desktop:pt-[calc(75px-var(--header-bar-h))]">
-        <Grid mediaItems={mediaItems} title={title} />
+        <Grid mediaItems={mediaItems} morphName={isDesktop ? morphName : undefined} title={title} />
       </div>
     </div>
   );
