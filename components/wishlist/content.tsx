@@ -12,7 +12,12 @@ import { WishlistQuickAdd } from "@/components/wishlist/quick-add";
 import { buildProductUrl } from "@/lib/product";
 import { getWishlistColorLabel } from "@/lib/wishlist";
 import { refreshWishlistProductsAction } from "@/lib/wishlist/action";
-import { mergeWishlistProducts, removeWishlist, useWishlistItems } from "@/lib/wishlist/client";
+import {
+  mergeWishlistProducts,
+  removeWishlist,
+  useWishlistItems,
+  wishlistItemKey,
+} from "@/lib/wishlist/client";
 import type { WishlistItem } from "@/lib/wishlist/types";
 
 interface WishlistCardProps {
@@ -72,7 +77,7 @@ function WishlistCard({ index, item }: WishlistCardProps) {
           className="type-body-sm focus-ring inline-flex min-h-9 w-fit cursor-pointer items-center text-ink underline-offset-4 hover:underline"
           data-wishlist-remove
           onClick={() => {
-            removeWishlist(product.id);
+            removeWishlist(wishlistItemKey(item));
             requestAnimationFrame(() => {
               const buttons =
                 document.querySelectorAll<HTMLButtonElement>("[data-wishlist-remove]");
@@ -185,7 +190,7 @@ export function WishlistContent() {
       </p>
       <div className="grid grid-cols-2 gap-x-4 gap-y-(--grid-row-gap) tablet:grid-cols-3 desktop:gap-x-6">
         {items.map((item, index) => (
-          <WishlistCard index={index} item={item} key={item.product.id} />
+          <WishlistCard index={index} item={item} key={wishlistItemKey(item)} />
         ))}
       </div>
       <p className="type-body-sm text-ink-muted">

@@ -12,7 +12,7 @@ const PRODUCT_ID = /^gid:\/\/shopify\/Product\/\d+$/;
 const STORAGE_KEY = "wishlist";
 
 let cache: WishlistItem[] | null = null;
-let idCache: Set<string> | null = null;
+let keyCache: Set<string> | null = null;
 const listeners = new Set<() => void>();
 let listening = false;
 
@@ -118,7 +118,7 @@ function notify() {
 function onStorage(event: StorageEvent) {
   if (event.key !== null && event.key !== STORAGE_KEY) return;
   cache = null;
-  idCache = null;
+  keyCache = null;
   notify();
 }
 
@@ -139,7 +139,7 @@ function subscribe(listener: () => void) {
 
 function write(items: WishlistItem[]) {
   cache = items;
-  idCache = new Set(items.map((item) => item.product.id));
+  keyCache = new Set(items.map(wishlistItemKey));
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   } catch {
@@ -184,13 +184,23 @@ export function mergeWishlistProducts(products: ProductCard[], options: { prune?
   if (changed) write(merged);
 }
 
-export function removeWishlist(id: string) {
+export function wishlistKey(productId: string, selectedOptions: SelectedOption[]): string {
+  const options = selectedOptions.map(({ name, value }) => `${name}=${value}`).sort();
+  return [productId, ...options].join("|");
+}
+
+export function wishlistItemKey(item: WishlistItem): string {
+  return wishlistKey(item.product.id, item.selectedOptions);
+}
+
+export function removeWishlist(key: string) {
   const items = read();
-  const remaining = items.filter((item) => item.product.id !== id);
+  const remaining = items.filter((item) => wishlistItemKey(item) !== key);
   if (remaining.length !== items.length) write(remaining);
 }
 
 export function saveWishlistProduct(product: ProductCard, selectedOptions: SelectedOption[]) {
+  const key = wishlistKey(product.id, selectedOptions);
   const items = read();
   write([
     {
@@ -198,37 +208,41 @@ export function saveWishlistProduct(product: ProductCard, selectedOptions: Selec
       savedAt: new Date().toISOString(),
       selectedOptions,
     },
-    ...items.filter((item) => item.product.id !== product.id),
+    ...items.filter((item) => wishlistItemKey(item) !== key),
   ]);
 }
 
-export function toggleWishlist(product: ProductCard) {
+export function toggleWishlist(
+  product: ProductCard,
+  selectedOptions: SelectedOption[] = product.defaultVariantSelectedOptions ?? [],
+) {
+  const key = wishlistKey(product.id, selectedOptions);
   const items = read();
-  const exists = items.some((item) => item.product.id === product.id);
-  if (exists) {
-    write(items.filter((item) => item.product.id !== product.id));
+  if (items.some((item) => wishlistItemKey(item) === key)) {
+    write(items.filter((item) => wishlistItemKey(item) !== key));
     return;
   }
   write([
     {
       product,
       savedAt: new Date().toISOString(),
-      selectedOptions: product.defaultVariantSelectedOptions ?? [],
+      selectedOptions,
     },
     ...items,
   ]);
 }
 
-function savedIds(): Set<string> {
+function savedKeys(): Set<string> {
   read();
-  idCache ??= new Set((cache ?? EMPTY).map((item) => item.product.id));
-  return idCache;
+  keyCache ??= new Set((cache ?? EMPTY).map(wishlistItemKey));
+  return keyCache;
 }
 
-export function useIsWishlisted(id: string): boolean {
+export function useIsWishlisted(productId: string, selectedOptions: SelectedOption[]): boolean {
+  const key = wishlistKey(productId, selectedOptions);
   return useSyncExternalStore(
     subscribe,
-    () => savedIds().has(id),
+    () => savedKeys().has(key),
     () => false,
   );
 }
