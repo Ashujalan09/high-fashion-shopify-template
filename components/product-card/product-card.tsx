@@ -211,7 +211,7 @@ export function ProductCard({
 
   const card = (
     <article
-      className={cn("group/card relative flex h-full flex-col", className)}
+      className={cn("group/card relative flex h-full min-w-0 flex-col", className)}
       data-slot="product-card"
     >
       <div
@@ -342,7 +342,7 @@ export function ProductCard({
           ) : null}
         </div>
       ) : isBrowse ? (
-        <div className="grid gap-0.5 px-3 pt-2.5 tablet:gap-1 tablet:px-6 desktop:pt-6">
+        <div className="grid min-w-0 gap-0.5 px-3 pt-2.5 tablet:gap-1 tablet:px-6 desktop:pt-6">
           <div className="flex min-w-0 items-start justify-between gap-2">
             <h3 className="type-caption min-w-0 flex-1 text-ink">
               <ProductTitleLink
@@ -359,7 +359,7 @@ export function ProductCard({
             ) : null}
           </div>
           {showPrice || product.colorName ? (
-            <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
               {showPrice ? (
                 switchColors.length > 0 ? (
                   <ColorAwarePrice layout="browse" product={product} />

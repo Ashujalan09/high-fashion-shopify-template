@@ -80,7 +80,10 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
   const productTitle = merchandise?.product.title || "Bag item";
   const canEditVariant = typeof merchandise?.product.id === "string";
   const wishlistProduct = cartLineProductCard(item);
-  const isWishlisted = useIsWishlisted(wishlistProduct?.id ?? "", merchandise?.selectedOptions ?? []);
+  const isWishlisted = useIsWishlisted(
+    wishlistProduct?.id ?? "",
+    merchandise?.selectedOptions ?? [],
+  );
   const saveToWishlist = () => {
     if (!wishlistProduct) return;
     saveWishlistProduct(wishlistProduct, merchandise?.selectedOptions ?? []);
