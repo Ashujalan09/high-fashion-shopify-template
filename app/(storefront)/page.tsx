@@ -52,10 +52,6 @@ export default function HomePage() {
           <CampaignFilm />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-(--header-total-h) bg-gradient-to-b from-paper to-transparent"
-          />
-          <div
-            aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-paper/70 from-0% via-paper/25 via-30% to-transparent to-55%"
           />
           <div className="absolute inset-x-0 bottom-0 grid justify-items-start gap-6 px-(--gutter) pb-8 desktop:gap-8 desktop:pb-16">
