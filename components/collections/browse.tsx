@@ -46,6 +46,7 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
     <InfiniteProductGrid
       cardVariant="browse"
       gridClassName={BROWSE_GRID_CLASS}
+      initialCardCount={toColorCards(products).length}
       key={`${JSON.stringify(source)}?${dataSearch}`}
       initialPageInfo={pageInfo}
       initialProductIds={products.map((product) => product.id)}

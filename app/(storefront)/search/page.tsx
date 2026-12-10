@@ -139,6 +139,7 @@ async function SearchResults({
               className: "[&>div:first-child]:aspect-[348/447]",
               showActions: false,
             }}
+            initialCardCount={toColorCards(results.products).length}
             initialPageInfo={results.pageInfo}
             initialProductIds={results.products.map((product) => product.id)}
             showEndMessage={false}
