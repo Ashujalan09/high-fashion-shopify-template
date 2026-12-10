@@ -67,12 +67,6 @@ export default function HomePage() {
               >
                 Shop the collection
               </Button>
-              <Link
-                className="type-nav inline-flex min-h-9 items-center text-ink-strong uppercase underline underline-offset-4 hover:opacity-80"
-                href="/collections/womenswear"
-              >
-                Shop Women
-              </Link>
             </div>
           </div>
         </div>
