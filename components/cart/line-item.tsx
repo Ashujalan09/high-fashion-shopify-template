@@ -80,7 +80,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
   const productTitle = merchandise?.product.title || "Bag item";
   const canEditVariant = typeof merchandise?.product.id === "string";
   const wishlistProduct = cartLineProductCard(item);
-  const isWishlisted = useIsWishlisted(wishlistProduct?.id ?? "");
+  const isWishlisted = useIsWishlisted(wishlistProduct?.id ?? "", merchandise?.selectedOptions ?? []);
   const saveToWishlist = () => {
     if (!wishlistProduct) return;
     saveWishlistProduct(wishlistProduct, merchandise?.selectedOptions ?? []);
@@ -284,10 +284,15 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                 <div className="grid gap-1">
                   <div aria-label="Item quantity" className="flex items-center" role="group">
                     <button
-                      {...register("decrease")}
-                      aria-label={`Decrease quantity: ${lineName}`}
+                      {...(quantity <= 1 ? register("remove") : register("decrease"))}
+                      aria-label={
+                        quantity <= 1
+                          ? `Remove ${lineName} with the minus control`
+                          : `Decrease quantity: ${lineName}`
+                      }
                       className="type-body focus-ring flex size-9 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
-                      disabled={isOptimistic || quantity <= 1}
+                      disabled={isOptimistic}
+                      onClick={quantity <= 1 ? () => announceRemoval(item) : undefined}
                       type="submit"
                     >
                       -
