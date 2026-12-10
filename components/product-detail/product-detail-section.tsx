@@ -134,7 +134,7 @@ function ProductInfoArea({
         <div className="grid gap-3" data-slot="product-info-header">
           <div className="flex items-start justify-between gap-4">
             <h1 className="type-h2 min-w-0 text-ink desktop:type-display">{product.title}</h1>
-            <WishlistButton product={product} variant="text" />
+            <WishlistButton className="-my-1.5" product={product} variant="text" />
           </div>
           {product.hasUniformPricing ? (
             <div className="grid gap-1">

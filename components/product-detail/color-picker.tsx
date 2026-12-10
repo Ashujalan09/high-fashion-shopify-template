@@ -27,7 +27,7 @@ function SwatchVisual({
     <span
       aria-hidden="true"
       className={cn(
-        "relative block size-9 overflow-hidden border transition-colors desktop:size-10",
+        "relative block size-7 overflow-hidden border transition-colors desktop:size-8",
         selected ? "border-ink ring-1 ring-inset ring-ink" : "border-ink/20",
       )}
       title={label}
@@ -77,7 +77,7 @@ export function ColorPicker({
               <button
                 key={value.name}
                 aria-label={`${option.name}: ${value.name} (unavailable)`}
-                className="flex size-9 cursor-not-allowed items-center justify-center opacity-40 desktop:size-10"
+                className="relative flex size-7 cursor-not-allowed items-center justify-center opacity-40 desktop:size-8 before:absolute before:-inset-1 before:content-['']"
                 disabled
                 type="button"
               >
@@ -90,7 +90,7 @@ export function ColorPicker({
               key={value.name}
               href={value.href}
               scroll={false}
-              className="focus-ring flex size-9 cursor-pointer items-center justify-center desktop:size-10"
+              className="focus-ring relative flex size-7 cursor-pointer items-center justify-center desktop:size-8 before:absolute before:-inset-1 before:content-['']"
               aria-label={`Select ${option.name}: ${value.name}${value.available ? "" : " (sold out)"}`}
               aria-current={value.selected ? "true" : undefined}
               onClick={
