@@ -185,6 +185,43 @@ export const PRODUCT_CARD_FRAGMENT = gql(
 `,
 );
 
+// Colour options and variant stock only: enough to count the cards a collection grid renders, without images or prices.
+export const PRODUCT_COLOR_COUNT_FRAGMENT = gql(
+  `#graphql
+  fragment ProductColorCountFields on Product {
+    options {
+      name
+      optionValues {
+        name
+        swatch {
+          color
+          image {
+            previewImage {
+              url
+            }
+          }
+        }
+        firstSelectableVariant {
+          availableForSale
+        }
+      }
+    }
+    variants(first: 100) {
+      pageInfo {
+        hasNextPage
+      }
+      nodes {
+        availableForSale
+        selectedOptions {
+          name
+          value
+        }
+      }
+    }
+  }
+`,
+);
+
 export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
   `#graphql
   fragment FilterableProductCardFields on Product {
