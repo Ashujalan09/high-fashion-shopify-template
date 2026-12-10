@@ -275,7 +275,7 @@ export function ProductCard({
         ) : null}
 
         {showSwatches && !isCart && switchColors.length > 1 ? (
-          <div className="absolute top-1 right-1 z-10">
+          <div className="absolute top-2 right-2 z-10">
             <ColorSwatchButtons
               colors={visibleSwitchColors.map((color) => ({
                 available: Boolean(colorMedia[color.name]),
@@ -290,7 +290,7 @@ export function ProductCard({
         ) : null}
 
         {showSwatches && !isCart && switchColors.length === 0 && colorValues.length > 1 ? (
-          <span className="absolute top-2 right-2 z-10 flex items-center gap-1.5">
+          <span className="absolute top-2 right-2 z-10 flex flex-col items-center gap-1.5">
             {visibleColorValues.map((value) => (
               <span
                 className="size-3 ring-1 ring-ink/15"
