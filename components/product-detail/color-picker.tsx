@@ -27,8 +27,8 @@ function SwatchVisual({
     <span
       aria-hidden="true"
       className={cn(
-        "relative block size-5 overflow-hidden border transition-colors desktop:size-6",
-        selected ? "border-ink ring-1 ring-ink ring-offset-1 ring-offset-paper" : "border-ink/20",
+        "relative block size-9 overflow-hidden border transition-colors desktop:size-10",
+        selected ? "border-ink ring-1 ring-inset ring-ink" : "border-ink/20",
       )}
       title={label}
     >
@@ -53,10 +53,10 @@ export function ColorPicker({
 }: ColorPickerProps) {
   const selectedName = option.values.find((value) => value.selected)?.name;
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)} {...props}>
-      <span className="type-control text-ink">
+    <div className={cn("grid gap-2", className)} {...props}>
+      <span className="type-control text-ink-muted">
         {option.name}
-        {selectedName ? <span className="text-ink-muted">: {selectedName}</span> : null}
+        {selectedName ? <span className="text-ink">: {selectedName}</span> : null}
       </span>
       <div className="flex flex-wrap gap-2">
         {option.values.map((value) => {
@@ -72,12 +72,12 @@ export function ColorPicker({
               selected={value.selected}
             />
           );
-          if (!value.exists || (!value.available && !value.selected)) {
+          if (!value.exists) {
             return (
               <button
                 key={value.name}
                 aria-label={`${option.name}: ${value.name} (unavailable)`}
-                className="flex size-9 cursor-not-allowed items-center justify-center opacity-40 -my-2.5"
+                className="flex size-9 cursor-not-allowed items-center justify-center opacity-40 desktop:size-10"
                 disabled
                 type="button"
               >
@@ -90,7 +90,7 @@ export function ColorPicker({
               key={value.name}
               href={value.href}
               scroll={false}
-              className="focus-ring -my-2.5 flex size-9 cursor-pointer items-center justify-center"
+              className="focus-ring flex size-9 cursor-pointer items-center justify-center desktop:size-10"
               aria-label={`Select ${option.name}: ${value.name}${value.available ? "" : " (sold out)"}`}
               aria-current={value.selected ? "true" : undefined}
               onClick={

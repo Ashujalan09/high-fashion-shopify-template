@@ -149,7 +149,7 @@ export function NotifyMe({
                 {sizeOption && sizeOption.values.length > 1 ? (
                   <div className="grid gap-3">
                     <span className="type-control text-ink">select size (optional)</span>
-                    <div aria-label={sizeOption.name} className="flex flex-wrap gap-3" role="group">
+                    <div aria-label={sizeOption.name} className="flex flex-wrap gap-2" role="group">
                       {sizeOption.values.map((value) => {
                         const selected = size === value;
                         return (
@@ -162,10 +162,10 @@ export function NotifyMe({
                           >
                             <span
                               className={cn(
-                                "type-label inline-flex items-center justify-center border px-1.5 transition-colors desktop:h-11 desktop:px-4",
+                                "type-label inline-flex items-center justify-center border transition-colors size-9 desktop:size-10",
                                 selected
-                                  ? "border-ink bg-ink text-inverse"
-                                  : "border-rule text-ink-muted group-hover:border-ink group-hover:text-ink",
+                                  ? "border-ink bg-ink text-inverse desktop:border-rule"
+                                  : "border-ink text-ink desktop:border-rule desktop:text-ink-muted desktop:group-hover:border-ink desktop:group-hover:text-ink",
                               )}
                             >
                               {value}
