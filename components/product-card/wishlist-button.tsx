@@ -3,17 +3,26 @@
 import { cn } from "cn";
 import { Bookmark } from "lucide-react";
 
+import { useSelectedColor } from "@/components/product-card/color-switch";
 import type { ProductCard } from "@/lib/product/types";
 import { toggleWishlist, useIsWishlisted } from "@/lib/wishlist/client";
 
 interface WishlistButtonProps {
   className?: string;
+  colorProducts?: Record<string, ProductCard>;
   product: ProductCard;
   variant?: "card" | "inline" | "text";
 }
 
-export function WishlistButton({ className, product, variant = "card" }: WishlistButtonProps) {
-  const saved = useIsWishlisted(product.id);
+export function WishlistButton({
+  className,
+  colorProducts,
+  product: baseProduct,
+  variant = "card",
+}: WishlistButtonProps) {
+  const selectedColor = useSelectedColor();
+  const product = (selectedColor && colorProducts?.[selectedColor]) || baseProduct;
+  const saved = useIsWishlisted(product.id, product.defaultVariantSelectedOptions ?? []);
   const isText = variant === "text";
   const button = (
     <button

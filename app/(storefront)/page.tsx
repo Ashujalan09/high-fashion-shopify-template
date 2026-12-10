@@ -52,7 +52,7 @@ export default function HomePage() {
           <CampaignFilm />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-(--header-total-h) bg-gradient-to-b from-paper to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-(--header-total-h) bg-gradient-to-b from-paper/95 via-paper/70 to-transparent"
           />
           <div
             aria-hidden="true"
@@ -71,12 +71,6 @@ export default function HomePage() {
               >
                 Shop the collection
               </Button>
-              <Link
-                className="type-nav inline-flex min-h-9 items-center text-ink-strong uppercase underline underline-offset-4 hover:opacity-80"
-                href="/collections/womenswear"
-              >
-                Shop Women
-              </Link>
             </div>
           </div>
         </div>

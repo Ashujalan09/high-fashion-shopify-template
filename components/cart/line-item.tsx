@@ -80,7 +80,10 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
   const productTitle = merchandise?.product.title || "Bag item";
   const canEditVariant = typeof merchandise?.product.id === "string";
   const wishlistProduct = cartLineProductCard(item);
-  const isWishlisted = useIsWishlisted(wishlistProduct?.id ?? "");
+  const isWishlisted = useIsWishlisted(
+    wishlistProduct?.id ?? "",
+    merchandise?.selectedOptions ?? [],
+  );
   const saveToWishlist = () => {
     if (!wishlistProduct) return;
     saveWishlistProduct(wishlistProduct, merchandise?.selectedOptions ?? []);
@@ -143,7 +146,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
         {(register) => (
           <>
             <div className="flex items-start justify-between gap-4">
-              <div className="grid min-w-0 gap-2">
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
                 {href ? (
                   <Link
                     className="focus-ring -my-2.5 flex min-h-9 min-w-0 items-center"
@@ -161,7 +164,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                     {displayOptions.map((option, index) => (
                       <span className="whitespace-nowrap" key={`${option.label}:${option.value}`}>
                         {index > 0 ? <span aria-hidden="true"> · </span> : null}
-                        {option.label}: {option.value}
+                        <span className="text-ink-muted">{option.label}:</span> {option.value}
                       </span>
                     ))}
                   </p>
@@ -245,7 +248,7 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                     <button
                       {...register("remove")}
                       aria-label={`Move ${lineName} to wishlist`}
-                      className="focus-ring flex min-h-9 min-w-9 cursor-pointer items-start justify-center px-0 text-ink transition-colors hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
+                      className="focus-ring hidden min-h-9 min-w-9 cursor-pointer items-start justify-center px-0 text-ink transition-colors tablet:flex hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
                       disabled={isOptimistic}
                       onClick={() => {
                         saveToWishlist();
@@ -284,10 +287,15 @@ function CartLineItem({ item, priority }: CartLineItemProps) {
                 <div className="grid gap-1">
                   <div aria-label="Item quantity" className="flex items-center" role="group">
                     <button
-                      {...register("decrease")}
-                      aria-label={`Decrease quantity: ${lineName}`}
+                      {...(quantity <= 1 ? register("remove") : register("decrease"))}
+                      aria-label={
+                        quantity <= 1
+                          ? `Remove ${lineName} with the minus control`
+                          : `Decrease quantity: ${lineName}`
+                      }
                       className="type-body focus-ring flex size-9 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
-                      disabled={isOptimistic || quantity <= 1}
+                      disabled={isOptimistic}
+                      onClick={quantity <= 1 ? () => announceRemoval(item) : undefined}
                       type="submit"
                     >
                       -

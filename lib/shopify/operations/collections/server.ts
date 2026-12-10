@@ -5,11 +5,13 @@ import { shopConfig } from "@/lib/config";
 import type { CommerceLocale } from "@/lib/config/types";
 import { assertStorefrontOk } from "@/lib/shopify/errors/server";
 import { COLLECTION_FIELDS_FRAGMENT } from "@/lib/shopify/fragments/collection";
+import { PRODUCT_COLOR_COUNT_FRAGMENT } from "@/lib/shopify/fragments/product";
 import { storefront } from "@/lib/shopify/storefront/server";
 import {
   transformShopifyCollection,
   transformShopifyCollections,
 } from "@/lib/shopify/transforms/collection";
+import { countShopifyProductColorCards } from "@/lib/shopify/transforms/product";
 
 const GET_COLLECTION_QUERY = gql(
   `#graphql
@@ -43,7 +45,7 @@ const COLLECTION_PRODUCT_COUNT_QUERY = gql(
     collection(handle: $handle) {
       products(first: $first, after: $after) {
         nodes {
-          id
+          ...ProductColorCountFields
         }
         pageInfo {
           hasNextPage
@@ -53,10 +55,11 @@ const COLLECTION_PRODUCT_COUNT_QUERY = gql(
     }
   }
 `,
+  [PRODUCT_COLOR_COUNT_FRAGMENT],
 );
 
-const COUNT_PAGE_SIZE = 250;
-const COUNT_PAGE_LIMIT = 4;
+const COUNT_PAGE_SIZE = 100;
+const COUNT_PAGE_LIMIT = 10;
 
 async function fetchCollectionProductCountPage({
   after,
@@ -75,7 +78,7 @@ async function fetchCollectionProductCountPage({
   return response.data.collection?.products;
 }
 
-// The Storefront collection connection has no total; four pages cover a catalog without an unbounded walk.
+// The Storefront collection connection has no total; ten pages of 100 cover a catalog without an unbounded walk. Counts colour cards, matching the grid.
 export async function fetchCollectionProductCount({
   handle,
   locale = shopConfig.localization,
@@ -90,7 +93,10 @@ export async function fetchCollectionProductCount({
     const products = await fetchCollectionProductCountPage({ after, handle, locale });
     if (!products) return count;
 
-    count += products.nodes.length;
+    count += products.nodes.reduce(
+      (total, product) => total + countShopifyProductColorCards(product),
+      0,
+    );
     if (!products.pageInfo.hasNextPage || !products.pageInfo.endCursor) return count;
     after = products.pageInfo.endCursor;
   }

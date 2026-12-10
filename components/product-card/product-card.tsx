@@ -178,9 +178,11 @@ export function ProductCard({
   // Colour cards switch colour in place; only colours that can be bought are switchable.
   const switchColors = product.colorName ? (product.colors ?? []) : [];
   const colorMedia: Record<string, BrowseColorMedia> = {};
+  const colorProducts: Record<string, ProductCardType> = {};
   for (const color of switchColors) {
     if (!color.available && color.name !== product.colorName) continue;
     const colorCard = applyCardColor(product, color);
+    colorProducts[color.name] = colorCard;
     colorMedia[color.name] = {
       featuredImage: color.image,
       ghost: color.media.ghost,
@@ -209,7 +211,7 @@ export function ProductCard({
 
   const card = (
     <article
-      className={cn("group/card relative flex h-full flex-col", className)}
+      className={cn("group/card relative flex h-full min-w-0 flex-col", className)}
       data-slot="product-card"
     >
       <div
@@ -273,7 +275,7 @@ export function ProductCard({
         ) : null}
 
         {showSwatches && !isCart && switchColors.length > 1 ? (
-          <div className="absolute top-1 right-1 z-10">
+          <div className="absolute top-2 right-2 z-10">
             <ColorSwatchButtons
               colors={visibleSwitchColors.map((color) => ({
                 available: Boolean(colorMedia[color.name]),
@@ -288,7 +290,7 @@ export function ProductCard({
         ) : null}
 
         {showSwatches && !isCart && switchColors.length === 0 && colorValues.length > 1 ? (
-          <span className="absolute top-2 right-2 z-10 flex items-center gap-1.5">
+          <span className="absolute top-2 right-2 z-10 flex flex-col items-center gap-1.5">
             {visibleColorValues.map((value) => (
               <span
                 className="size-3 ring-1 ring-ink/15"
@@ -308,7 +310,7 @@ export function ProductCard({
 
         {showActions ? (
           <>
-            {!isBrowse ? <WishlistButton product={product} /> : null}
+            {!isBrowse ? <WishlistButton colorProducts={colorProducts} product={product} /> : null}
             {!isBrowse ? (
               <QuickShop
                 handle={product.handle}
@@ -340,7 +342,7 @@ export function ProductCard({
           ) : null}
         </div>
       ) : isBrowse ? (
-        <div className="grid gap-0.5 px-3 pt-2.5 tablet:gap-1 tablet:px-6 desktop:pt-6">
+        <div className="grid min-w-0 gap-0.5 px-3 pt-2.5 tablet:gap-1 tablet:px-6 desktop:pt-6">
           <div className="flex min-w-0 items-start justify-between gap-2">
             <h3 className="type-caption min-w-0 flex-1 text-ink">
               <ProductTitleLink
@@ -352,10 +354,12 @@ export function ProductCard({
                 titleClassName="line-clamp-2 tablet:line-clamp-1"
               />
             </h3>
-            {showActions ? <WishlistButton product={product} variant="inline" /> : null}
+            {showActions ? (
+              <WishlistButton colorProducts={colorProducts} product={product} variant="inline" />
+            ) : null}
           </div>
           {showPrice || product.colorName ? (
-            <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
               {showPrice ? (
                 switchColors.length > 0 ? (
                   <ColorAwarePrice layout="browse" product={product} />

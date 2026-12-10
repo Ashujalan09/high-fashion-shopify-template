@@ -2,6 +2,7 @@ import type { BUNDLE_COMPONENT_VARIANT_FRAGMENT } from "@/lib/shopify/fragments/
 import type {
   FILTERABLE_PRODUCT_CARD_FRAGMENT,
   PRODUCT_CARD_FRAGMENT,
+  PRODUCT_COLOR_COUNT_FRAGMENT,
   PRODUCT_FRAGMENT,
   PRODUCT_WITH_VARIANTS_FRAGMENT,
 } from "@/lib/shopify/fragments/product";
@@ -35,3 +36,4 @@ type ShopifyBaseProductCard = ResultOf<typeof PRODUCT_CARD_FRAGMENT>;
 type ShopifyFilterableProductCard = ResultOf<typeof FILTERABLE_PRODUCT_CARD_FRAGMENT>;
 export type ShopifyProductCard = ShopifyBaseProductCard &
   Partial<Pick<ShopifyFilterableProductCard, "images" | "options" | "variants">>;
+export type ShopifyColorCountProduct = ResultOf<typeof PRODUCT_COLOR_COUNT_FRAGMENT>;

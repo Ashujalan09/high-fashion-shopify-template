@@ -127,7 +127,7 @@ export function BuyButtons({
   });
   const getButtonText = () => {
     if (pending) return "Adding to cart…";
-    if (isSelectionUnresolved) return "Select size";
+    if (isSelectionUnresolved && !fallbackVariant) return "Select size";
     if (requiresBundleConfiguration) return "Choose bundle items";
     if (missingRequiredPlan) return "Subscription unavailable";
     if (isOutOfStock) return "Out of stock";
@@ -137,7 +137,7 @@ export function BuyButtons({
     "w-full justify-center disabled:opacity-100",
     isOutOfStock
       ? "h-[50px] border-ink bg-transparent text-ink hover:bg-transparent disabled:border-ink disabled:bg-transparent disabled:text-ink"
-      : isSelectionUnresolved || pending
+      : (isSelectionUnresolved && !fallbackVariant) || pending
         ? "h-10 disabled:bg-surface disabled:text-ink-muted"
         : "h-12",
   );

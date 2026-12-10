@@ -17,6 +17,7 @@ import type {
 import type {
   ShopifyBundleComponentVariant,
   ShopifyCategory,
+  ShopifyColorCountProduct,
   ShopifyImage,
   ShopifyMediaNode,
   ShopifyOption,
@@ -365,6 +366,33 @@ export function transformFilteredShopifyProductCard(
 
 export function transformShopifyProductCard(product: ShopifyProductCard): ProductCard {
   return transformProductCard(product);
+}
+
+// Mirrors transformProductCard and splitProductCardByColor: one card per in-stock colour, or one card when none is.
+export function countShopifyProductColorCards(product: ShopifyColorCountProduct): number {
+  const colorOption = product.options.find(
+    (option) =>
+      option.name.toLowerCase().includes("colo") ||
+      option.optionValues.some((value) => value.swatch?.color || value.swatch?.image),
+  );
+  if (!colorOption) return 1;
+  const variants = product.variants.nodes;
+  const variantsComplete = product.variants.pageInfo.hasNextPage === false;
+  const colorAvailability = colorOption.optionValues.flatMap((value) => {
+    const firstVariant = value.firstSelectableVariant;
+    if (!firstVariant) return [];
+    const colorVariants = variants.filter((variant) =>
+      variant.selectedOptions.some(
+        (option) => option.name === colorOption.name && option.value === value.name,
+      ),
+    );
+    if (variantsComplete && colorVariants.length > 0) {
+      return [colorVariants.some((variant) => variant.availableForSale)];
+    }
+    return [firstVariant.availableForSale];
+  });
+  if (colorAvailability.length === 0) return 1;
+  return Math.max(1, colorAvailability.filter(Boolean).length);
 }
 
 function hasUniformPriceRange(product: ShopifyProduct): boolean {

@@ -18,6 +18,7 @@ interface InfiniteProductGridProps {
   cardVariant?: ProductCardProps["variant"];
   children: ReactNode;
   gridClassName?: string;
+  initialCardCount: number;
   initialPageInfo: PageInfo;
   initialProductIds: string[];
   showEndMessage?: boolean;
@@ -32,6 +33,7 @@ export function InfiniteProductGrid({
   cardVariant,
   children,
   gridClassName = DEFAULT_GRID_CLASS,
+  initialCardCount,
   initialPageInfo,
   initialProductIds,
   showEndMessage = true,
@@ -67,10 +69,9 @@ export function InfiniteProductGrid({
         ...additionalProducts.map((product) => product.id),
       ]);
       const newProducts = result.products.filter((product) => !seen.has(product.id));
+      const newCards = toColorCards(newProducts).length;
       setAdditionalProducts((prev) => [...prev, ...newProducts]);
-      setAnnouncement(
-        `${newProducts.length} more ${newProducts.length === 1 ? "product" : "products"} loaded.`,
-      );
+      setAnnouncement(`${newCards} more ${newCards === 1 ? "product" : "products"} loaded.`);
       setPageInfo(result.pageInfo);
     } finally {
       setIsLoading(false);
@@ -80,7 +81,7 @@ export function InfiniteProductGrid({
 
   // Re-arm the observer per cursor so a sentinel still in view after a page lands triggers the next load.
   const { endCursor, hasNextPage } = pageInfo;
-  const count = initialProductIds.length + additionalProducts.length;
+  const count = initialCardCount + toColorCards(additionalProducts).length;
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasNextPage || !endCursor) return;
