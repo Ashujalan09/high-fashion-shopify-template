@@ -58,7 +58,7 @@ export function ColorPicker({
         {option.name}
         {selectedName ? <span className="text-ink">: {selectedName}</span> : null}
       </span>
-      <div className="-ml-1 flex flex-wrap gap-0 desktop:-ml-0.5">
+      <div className="flex flex-wrap gap-2">
         {option.values.map((value) => {
           const color = value.swatch?.color ?? getColorSwatch(value.name);
           const imageUrl = hideImages
@@ -77,7 +77,7 @@ export function ColorPicker({
               <button
                 key={value.name}
                 aria-label={`${option.name}: ${value.name} (unavailable)`}
-                className="relative flex size-9 cursor-not-allowed items-center justify-center opacity-40"
+                className="relative flex size-7 cursor-not-allowed items-center justify-center opacity-40 desktop:size-8 before:absolute before:-inset-1 before:content-['']"
                 disabled
                 type="button"
               >
@@ -90,7 +90,7 @@ export function ColorPicker({
               key={value.name}
               href={value.href}
               scroll={false}
-              className="focus-ring relative flex size-9 cursor-pointer items-center justify-center"
+              className="focus-ring relative flex size-7 cursor-pointer items-center justify-center desktop:size-8 before:absolute before:-inset-1 before:content-['']"
               aria-label={`Select ${option.name}: ${value.name}${value.available ? "" : " (sold out)"}`}
               aria-current={value.selected ? "true" : undefined}
               onClick={
