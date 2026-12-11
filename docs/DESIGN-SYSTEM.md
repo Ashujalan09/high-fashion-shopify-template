@@ -403,9 +403,8 @@ tokens. Do not move domain types into `components/ui/`.
   hides while it is visible. It uses the existing `fixed` bottom layer (`--z-mega`).
 - Info column 408px, centered in the right panel, 64px top padding, sticky below the 76px header.
 - Title 22/29 400; price 22/29 400 with 0.05em tracking; wishlist 20px glyph in a 36px target.
-- Labels 12/16 400. Swatches 28px on mobile and 32px on desktop with a 1px active ring, inside
-  36px targets. Sizes 12/18 300 (`type-body-sm`), active underline, sold-out disabled. `SIZE GUIDE`
-  right-aligned.
+- Labels 12/16 400. Swatches 10px with a 1px active ring. Sizes 12/18 300 (`type-body-sm`), active
+  underline, sold-out disabled. `SIZE GUIDE` right-aligned.
 - Quantity 96 × 36 with 36px buttons. Add to cart ~302 × 36 outlined; Buy it now 408 × 36 solid.
 - Tabs 11/16 400 with a complete tab keyboard model. Body copy 14/21 300. Size guide drawer 592px
   with the find-my-size form and measurement tables. `NEED HELP?` pinned bottom-right.
