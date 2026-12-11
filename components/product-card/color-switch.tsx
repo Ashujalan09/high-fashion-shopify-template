@@ -77,7 +77,11 @@ export function ColorSwatchButtons({
   const { select, selected } = context;
 
   return (
-    <div aria-label={`Colours for ${title}`} className="flex flex-col items-center gap-1.5" role="group">
+    <div
+      aria-label={`Colours for ${title}`}
+      className="flex flex-col items-center gap-1.5"
+      role="group"
+    >
       {colors.map((color) => (
         <button
           aria-label={color.available ? color.name : `${color.name}, sold out`}
